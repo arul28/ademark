@@ -3,8 +3,8 @@
   "ade": "paseo",
   "app": {
     "path": "/Applications/Paseo.app",
-    "version": "0.17.1",
-    "bundleSha256": "475d5f15853d084efdcf0df5126bbc88f63e487f0d6b793b82d343de4dc89180",
+    "version": "0.18.1",
+    "bundleSha256": "cf32be0c22418a70cc806e4733a29fe91174caa577c074f54cf121cdd372cbf2",
     "processNames": [
       "Paseo",
       "Paseo Helper",

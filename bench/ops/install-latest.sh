@@ -208,6 +208,71 @@ install_github() {
   if [ -n "$note" ]; then log "  note: $note"; fi
 }
 
+# install_url <key> <url> <sha256> <team-id> <target-app-name> <want-version>
+install_url() {
+  local key="$1" url="$2" want_sha="$3" team="$4" target="$5" want_version="$6"
+  log "== $key: $want_version -> $target"
+  if [ "$DRY_RUN" -eq 1 ]; then
+    plan "download $url (sha256 $want_sha, team $team), extract, verify, ditto to $APPS_DIR/$target"
+    return 0
+  fi
+  if [ "$(app_version "$APPS_DIR/$target")" = "$want_version" ]; then
+    log "  $key: already $want_version, skipped"
+    return 0
+  fi
+  check_disk
+  log "  url: $url"
+  local work ext=".bin" inst app old new got_sha got_team
+  work=$(mktemp -d /tmp/ademark-inst.XXXXXX)
+  case "$url" in
+    *.dmg) ext=".dmg" ;;
+    *.zip) ext=".zip" ;;
+  esac
+  inst="$work/installer$ext"
+  download "$url" "$inst"
+  got_sha=$(shasum -a 256 "$inst" | awk '{print $1}')
+  if [ "$got_sha" != "$want_sha" ]; then
+    log "  !! sha256 mismatch for $key: got $got_sha, want $want_sha"
+    rm -rf "$work"
+    return 1
+  fi
+  app=$(extract_app "$inst" "$work")
+  log "  extracted: $(basename "$app") as bundle $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist" 2>/dev/null || echo '?')"
+  verify_app "$app"
+  got_team=$(codesign -dv --verbose=4 "$app" 2>&1 | awk -F= '/^TeamIdentifier=/{print $2; exit}')
+  if [ "$got_team" != "$team" ]; then
+    log "  !! TeamIdentifier mismatch for $key: got $got_team, want $team"
+    rm -rf "$work"
+    return 1
+  fi
+  new=$(app_version "$app")
+  old=$(app_version "$APPS_DIR/$target" 2>/dev/null || echo "not installed")
+  if [ "$(basename "$app")" != "$target" ]; then
+    log "  !! the installer holds $(basename "$app"), not $target; stopping this app so the profile can be updated first"
+    rm -rf "$work"
+    return 1
+  fi
+  quit_app "${target%.app}"
+  local as=""
+  if [ -e "$APPS_DIR/$target" ] && [ "$(stat -f %u "$APPS_DIR/$target")" != "$(id -u)" ]; then as="sudo -n"; fi
+  local backup=""
+  if [ -d "$APPS_DIR/$target" ]; then
+    backup="$APPS_DIR/.previous-$target"
+    $as rm -rf "$backup"
+    $as mv "$APPS_DIR/$target" "$backup"
+  fi
+  if ! $as ditto "$app" "$APPS_DIR/$target" || ! codesign --verify --deep --strict "$APPS_DIR/$target"; then
+    log "  !! install of $target failed; restoring the previous bundle"
+    $as rm -rf "${APPS_DIR:?}/$target"
+    if [ -n "$backup" ]; then $as mv "$backup" "$APPS_DIR/$target"; fi
+    return 1
+  fi
+  if [ -n "$backup" ]; then $as rm -rf "$backup"; fi
+  log "  $key: $old -> $new"
+  archive_installer "$key" "$new" "$inst"
+  rm -rf "$work"
+}
+
 install_todo() { # <key> <reason>
   log "== $1: TODO - $2"
 }
@@ -224,11 +289,11 @@ main() {
   [ "$DRY_RUN" -eq 0 ] && check_disk
 
   if want t3code; then
-    install_github t3code pingdotgg/t3code v0.1.11 \
+    install_github t3code pingdotgg/t3code v0.1.13 \
       'T3-Code-.*-arm64\.dmg$' 'T3 Code (Beta).app'
   fi
   if want synara; then
-    install_github synara Emanuele-web04/synara v1.6.5 \
+    install_github synara Emanuele-web04/synara v1.6.8 \
       'Synara-.*-arm64\.dmg$' 'Synara.app'
   fi
   if want bb; then
@@ -236,7 +301,7 @@ main() {
       'bb-.*-arm64\.dmg$' 'bb.app'
   fi
   if want paseo; then
-    install_github paseo getpaseo/paseo v0.17.1 \
+    install_github paseo getpaseo/paseo v0.18.1 \
       'Paseo-.*-arm64\.dmg$' 'Paseo.app'
   fi
   if want traycer; then
@@ -244,7 +309,7 @@ main() {
       'traycer-desktop-macos-arm64\.dmg$' 'Traycer.app'
   fi
   if want orca; then
-    install_github orca stablyai/orca v1.4.269 \
+    install_github orca stablyai/orca v1.4.280 \
       'Orca-.*-arm64-mac\.zip$' 'Orca.app' \
       'release ships a zip, not a dmg; extracted .app is ditto-copied the same way'
   fi
@@ -253,35 +318,39 @@ main() {
       'emdash-arm64\.dmg$' 'Emdash.app'
   fi
   if want zeron; then
-    install_github zeron zeronsh/zeron v0.3.15 \
+    install_github zeron zeronsh/zeron v0.3.21 \
       'zeron-.*-macos-arm64\.dmg$' 'Zeron.app' \
-      'latest public tag on 22 Nov 2026'
+      'latest public tag on 27 Nov 2026'
   fi
   if want diri; then
     install_github diri cristicretu/diri v0.11.6 \
       'diri-.*-universal\.dmg$' 'diri.app'
   fi
   if want superset; then
-    # Paradev 2.x renamed the product. Prefer the Superset-named zip so the
-    # installed bundle stays Superset.app; fall back to the Paradev dmg and
-    # warn loudly, because a Paradev.app install changes profile paths
-    # (app path, bundle id, possibly ~/.paradev vs ~/.superset data dir).
+    # Stay on desktop-v2.0.11 while the profile targets Superset.app; desktop-v2.0.12
+    # ships Paradev.app even inside Superset-arm64-mac.zip, which needs a profile path/process migration.
     install_github superset paradevai/paradev desktop-v2.0.11 \
       'Superset-.*-arm64.*\.zip$|Paradev-.*-arm64\.dmg$' 'Superset.app' \
-      'if the extracted bundle is Paradev.app, profiles need: app.path -> /Applications/Paradev.app, app.bundleId, and a check whether the data dir moved from ~/.superset to ~/.paradev (2.0.8 still used ~/.superset)'
+      'desktop-v2.0.12 renames the bundle to Paradev.app'
   fi
   if want cloudroom; then
-    install_github cloudroom davidondrej/cloudroom gui-v162 \
+    install_github cloudroom davidondrej/cloudroom gui-v174 \
       'Cloudroom-v[0-9]+-arm64\.dmg$' 'Cloudroom.app'
   fi
   if want capy; then
-    install_todo capy 'capy.ai/download is JS-rendered; no direct installer URL verified. Find the real asset link on https://capy.ai/download (installed 0.9.2 already matches the v2 target)'
+    install_todo capy 'capy.ai/download is JS-rendered; installed 0.10.0 already matches the latest build'
   fi
   if want claude; then
-    install_todo claude 'claude.com/download is JS-rendered. The Homebrew cask API (https://formulae.brew.sh/api/cask/claude.json) gives the official downloads.claude.ai zip and its sha256: check the hash, codesign, notarization and team Q6L2SF6YDW before replacing the bundle (6.28899.6 on 22 Nov 2026)'
+    install_url claude \
+      'https://downloads.claude.ai/releases/darwin/universal/7.37095.0/Claude-bc368c812ec26d3a5740519cc4d5cb69bbe43025.zip' \
+      '800806556cacece6bdacbb9f3aef1849a9ed8d6fc2ee0eb2ed881a098d094eab' \
+      'Q6L2SF6YDW' 'Claude.app' '7.37095.0'
   fi
   if want super-engineering; then
-    install_todo super-engineering 'nightly only. https://releases.super.engineering/latest-v2.json gives the dmg and its sha256 per bundle id (use engineering.super.app): check the hash, codesign, notarization and team MR38E36N26 before replacing the bundle (dc0520a9 on 22 Nov 2026)'
+    install_url super-engineering \
+      'https://releases.super.engineering/nightly/super.engineering-nightly-53f6d61c-arm64.dmg' \
+      '0de06996cfe4ea71b07b2629b13ecf894be229943c7a50c7a321e796bda6e33d' \
+      'MR38E36N26' 'super.engineering.app' '53f6d61c'
   fi
 
   log "done."

@@ -3,8 +3,8 @@
   "ade": "super-engineering",
   "app": {
     "path": "/Applications/super.engineering.app",
-    "version": "dc0520a9",
-    "bundleSha256": "77d2940ad5983a7884ab1abf7547dbb6f25e01d8aca33470016f738bcb6ac8dd",
+    "version": "53f6d61c",
+    "bundleSha256": "f0167c652c1d751d60d0e19d08a868ec83b379464e1dbab449f8417a6b4fa67d",
     "processNames": [
       "super.engineering"
     ]
