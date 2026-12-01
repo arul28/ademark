@@ -3,8 +3,8 @@
   "ade": "synara",
   "app": {
     "path": "/Applications/Synara.app",
-    "version": "1.6.8",
-    "bundleSha256": "4b8d6200436b6f1ad43eecd3a73821e8de158e5e181667ac79cd820e5bd1cb99",
+    "version": "1.7.0",
+    "bundleSha256": "724d70ef5b93d26244dbe3fa21ce2802432e03b6dde22dc9eb936c48eb6f2116",
     "processNames": [
       "Synara",
       "Synara Helper",

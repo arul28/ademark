@@ -55,7 +55,7 @@ check_disk() {
 
 spacefs_root() {
   # SpaceFS mount point changes; read it live. Empty output = not mounted.
-  mount | grep -i spacefs | awk '{print $3}' | head -1
+  mount | { grep -i spacefs || true; } | awk '{print $3}' | head -1
 }
 
 # gh_asset_url <owner/repo> <tag> <name-regex>
@@ -293,7 +293,7 @@ main() {
       'T3-Code-.*-arm64\.dmg$' 'T3 Code (Beta).app'
   fi
   if want synara; then
-    install_github synara Emanuele-web04/synara v1.6.8 \
+    install_github synara Emanuele-web04/synara v1.7.0 \
       'Synara-.*-arm64\.dmg$' 'Synara.app'
   fi
   if want bb; then
@@ -301,7 +301,7 @@ main() {
       'bb-.*-arm64\.dmg$' 'bb.app'
   fi
   if want paseo; then
-    install_github paseo getpaseo/paseo v0.18.1 \
+    install_github paseo getpaseo/paseo v0.18.2 \
       'Paseo-.*-arm64\.dmg$' 'Paseo.app'
   fi
   if want traycer; then
@@ -309,7 +309,7 @@ main() {
       'traycer-desktop-macos-arm64\.dmg$' 'Traycer.app'
   fi
   if want orca; then
-    install_github orca stablyai/orca v1.4.280 \
+    install_github orca stablyai/orca v1.4.284 \
       'Orca-.*-arm64-mac\.zip$' 'Orca.app' \
       'release ships a zip, not a dmg; extracted .app is ditto-copied the same way'
   fi
@@ -334,7 +334,7 @@ main() {
       'desktop-v2.0.12 renames the bundle to Paradev.app'
   fi
   if want cloudroom; then
-    install_github cloudroom davidondrej/cloudroom gui-v174 \
+    install_github cloudroom davidondrej/cloudroom gui-v179 \
       'Cloudroom-v[0-9]+-arm64\.dmg$' 'Cloudroom.app'
   fi
   if want capy; then
@@ -348,9 +348,9 @@ main() {
   fi
   if want super-engineering; then
     install_url super-engineering \
-      'https://releases.super.engineering/nightly/super.engineering-nightly-53f6d61c-arm64.dmg' \
-      '0de06996cfe4ea71b07b2629b13ecf894be229943c7a50c7a321e796bda6e33d' \
-      'MR38E36N26' 'super.engineering.app' '53f6d61c'
+      'https://releases.superconductor.so/nightly/super.engineering-nightly-5357c018-arm64.dmg' \
+      '686ea1896510b44615a5ae85086a884c498b68ef7a5b11235922ab064d7cbd47' \
+      'MR38E36N26' 'super.engineering.app' '5357c018'
   fi
 
   log "done."
