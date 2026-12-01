@@ -19,7 +19,7 @@ read -r -d '' body <<'EOF'
 export PATH="$HOME/.local/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 unset CLAUDECODE CLAUDE_CODE_ENTRYPOINT
 for v in ${(k)parameters[(I)CODEX_*]}; do unset "$v"; done
-fail() { echo; echo "ADEMark Auto: $1"; echo "Nothing was started. This window stays open for 1 hour."; sleep 3600; exit 1; }
+fail() { echo; echo "ADEMark: $1"; echo "Nothing was started. This window stays open for 1 hour."; sleep 3600; exit 1; }
 cd "$1" || fail "the ADEMark folder is missing"
 branch=$(git branch --show-current)
 if [[ $branch != main ]]; then
