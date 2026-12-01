@@ -98,7 +98,7 @@ const REPAIR_BUDGET_MS = 240 * 60_000;
 // Since 2026-11-07 the agent rehearses every app before it is measured and fixes positions and shortcuts in seconds
 // (bench/agent). Claude's code repairs spent hours and the Claude plan the apps need, so they run only on request.
 // `~/.config/ademark/claude-repair` with the word `on` turns them on too, so a watchdog restart (which carries no
-// environment) keeps the choice of ADEMark Auto.
+// environment) keeps the choice of the one button.
 export function claudeRepairs(): boolean {
   if (process.env.ADEMARK_CLAUDE_REPAIR === "on") return true;
   if (process.env.ADEMARK_CLAUDE_REPAIR === "off") return false;

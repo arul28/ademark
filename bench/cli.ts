@@ -573,7 +573,7 @@ async function cmdControl(args: string[]): Promise<number> {
   console.log(`ADEMark Control: ${control.url}`);
   open(control.url);
   if (has(args, "--continue")) control.continueRun();
-  // `--start` is the Start button with no click (ADEMark Auto): it goes on with the open night, begins one, or after the
+  // `--start` is the Start button with no click (the ADEMark Control app): it goes on with the open night, begins one, or after the
   // first pass measures what is missing. It never ends an open night, so a second press loses nothing.
   else if (has(args, "--start")) control.start();
   await new Promise<void>((done) => {

@@ -54,9 +54,10 @@ the running step goes back to the queue and repeats from its beginning in a new 
 
 Nothing runs during a measurement: steps run one at a time. Close the browser window after Start.
 
-## ADEMark Auto (since 2026-12-01)
+## One button (since 2026-12-01)
 
-`bench/control/launcher/auto` is the one button: the `ADEMark Auto` app on the `ademark` Desktop runs it. In Ghostty it
+`bench/control/launcher/auto` is the one button: a double-click on `ADEMark Control` on the `ademark` Desktop runs it.
+When Control already runs, it only opens the panel. In Ghostty it
 switches the repo to `main` and pulls, builds the helper when stale, writes `on` to `~/.config/ademark/claude-repair`
 (Claude repairs a failing app at the end of the pass, also after a watchdog restart; `ADEMARK_CLAUDE_REPAIR=off` wins),
 then runs `control --no-open --start`. `--start` is the Start button: it goes on with the open night, begins one, or
