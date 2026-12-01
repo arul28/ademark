@@ -358,7 +358,7 @@ describe("validateProfile", () => {
     expect(validateProfile(json, PROFILE_ID, ["claude", "codex"])).toEqual([]);
   });
 
-  test("only Conductor and Orca set the steps before a quit, the same for A1 and A2", async () => {
+  test("only Capy, Conductor and Orca set the steps before a quit, the same for A1 and A2", async () => {
     const { readdirSync, readFileSync } = await import("node:fs");
     const folder = join(import.meta.dir, "..", "adapters", "profiles");
     const users: string[] = [];
@@ -377,9 +377,14 @@ describe("validateProfile", () => {
         expect(json.steps.beforeColdQuit).toEqual([{ kind: "keys", combo: "cmd+2" }, { kind: "wait", ms: 1500 }]);
         expect(json.steps.beforeRelaunchQuit).toEqual(json.steps.beforeColdQuit);
       }
+      // 2026-12-01, Capy 0.10.0: a quit on the New thread page reopens that page with its composer (calib k10.png).
+      if (json.ade === "capy") {
+        expect(json.steps.beforeColdQuit).toEqual([{ kind: "click", point: { x: 218, y: 61 } }, { kind: "wait", ms: 1500 }]);
+        expect(json.steps.beforeRelaunchQuit).toEqual(json.steps.beforeColdQuit);
+      }
     }
     // The folder is not read in a fixed order.
-    expect([...users].sort()).toEqual(["conductor", "orca"]);
+    expect([...users].sort()).toEqual(["capy", "conductor", "orca"]);
   });
 
   // 2026-11-10 (ADEMARK-53): every Orca A3 video showed the probe in a fresh shell ("command not found: dclaude").
@@ -560,15 +565,18 @@ describe("Conductor and Cloudroom start from the screenshots of 10 Nov (ADEMARK-
         "region=340,12,860,28 at=1566,26 timeoutMs=2000 confirmGone",
       // 162 (22 Nov): the card of the new-thread route, measured on the wait screenshots, after the first cmd+n.
       "plan: clickIfText pid=0 texts=Get started|started region=1276,489,160,26 at=1559,722 timeoutMs=2000",
+      // 179 (1 Dec): the card moved to top 260 on the new-thread route (calib c2.png, c18.png).
+      "plan: clickIfText pid=0 texts=Get started|started region=1252,276,160,26 at=1559,529 timeoutMs=2000",
     ]);
     expect(lines.indexOf(conditional[1]!)).toBeLessThan(lines.findIndex((line) => line.includes("settings ui set")));
-    // Only the new-thread route puts the 162 card there: right after the first cmd+n of afterLaunch and its 2 s wait,
-    // before the project guard and the fixed click on the environment selector.
+    // Only the new-thread route puts the 162 and 179 cards there: right after the first cmd+n of afterLaunch and its 2 s
+    // wait, before the project guard and the fixed click on the environment selector.
     const card162 = lines.indexOf(conditional[2]!);
-    expect(lines.slice(card162 - 2, card162 + 3)).toEqual([
+    expect(lines.slice(card162 - 2, card162 + 4)).toEqual([
       "plan: press pid=0 combo=cmd+n",
       "plan: pause ms=2000",
       conditional[2]!,
+      conditional[3]!,
       "plan: waitForText pid=0 texts=project|proiect|arena",
       "plan: click pid=0 at=765,210 count=1",
     ]);
