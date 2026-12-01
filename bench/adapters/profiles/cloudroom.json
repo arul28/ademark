@@ -27,10 +27,10 @@
       "h": 103
     },
     "activeComposerRect": {
-      "x": 612,
-      "y": 864,
+      "x": 599,
+      "y": 863,
       "w": 680,
-      "h": 44
+      "h": 36
     },
     "launchComposerRect": {
       "x": 609,
@@ -181,6 +181,24 @@
         "point": {
           "x": 1559,
           "y": 722
+        },
+        "timeoutMs": 2000
+      },
+      {
+        "kind": "clickIfText",
+        "region": {
+          "x": 1252,
+          "y": 276,
+          "w": 160,
+          "h": 26
+        },
+        "texts": [
+          "Get started",
+          "started"
+        ],
+        "point": {
+          "x": 1559,
+          "y": 529
         },
         "timeoutMs": 2000
       },
@@ -486,7 +504,11 @@
     "2026-11-22, composer on 162: the caret of the empty composer is at (609,79,1,16) in every frame of the four 162 frames.json, against (612,79,1,16) on 150 (control-2026-11-10T08-31-19Z-cloudroom-4 and -5 waits/*-frames.json). The sidebar is now a floating panel that ends at x 314, so the main pane centers on x 957, not 960, and the composer box runs from x 593 to 1321. composerRect and launchComposerRect move 3 points left, to x 609; y and size are unchanged. activeComposerRect is not changed: no capture of a thread with messages on 162 exists.",
     "2026-11-22, Cloud hazards new in 162: a click on a scan card starts a Cloud scan at once (scans_start in index-C6lveHMt.js), and a Get started row opens a new thread with a prompt filled in, which the next Enter would send. The openProject click (754,281) lies inside the Workflow scan card whenever the effort menu is not open. The menu opens from (766,166): the effort button stacks every effort label in one grid cell, so it is as wide as 'Extra High' and reaches past x 766 ('High' itself ends at x 759). The Claude Code provider of 162 lists Low, Medium, High, Extra High, Ultracode and Max, and the menu hides Ultracode unless defaults.showUltraEfforts is true (default false), so High stays the third row. The goals and agentGuide now say never to click the scan cards or a Get started row, and to pick the environment named exactly Local: Local Worktree is git-worktree and runs in a new worktree, not in ${worktree}.",
     "2026-11-22: the sidebar on 162 lists four Cloud threads of the account (green cloud icons, flat 'Threads' list): three 'replay:seed' and 'Find leaked API keys and passwor...'. They are not from this night, since both blocks stopped before any thread was sent. The owner should check them on the cloudroom.dev account. In cloudroom-1's first attempt the Get started card read 2 of 5 with 'Start a Cloud agent' done; later attempts read 0 of 5.",
-    "2026-11-22, NEEDS SCREEN on 162 (values not changed): the open environment menu ('Local' at 830,248?), the open effort menu ('High' at 754,281?), 'arena' in (610,196,80,28) after the project pick, activeComposerRect (docked composer of a thread with messages), threadRect and masks during a reply, the update banner layout, and whether Cmd+1 and Cmd+2 (A11) open the run's long and short threads with the four Cloud threads in the sidebar."
+    "2026-11-22, NEEDS SCREEN on 162 (values not changed): the open environment menu ('Local' at 830,248?), the open effort menu ('High' at 754,281?), 'arena' in (610,196,80,28) after the project pick, activeComposerRect (docked composer of a thread with messages), threadRect and masks during a reply, the update banner layout, and whether Cmd+1 and Cmd+2 (A11) open the run's long and short threads with the four Cloud threads in the sidebar.",
+    "2026-12-01, calibration on 179.0.0 at 1600x1000, bench account, branch calib/v2-night-dec01; screenshots in results/calib-2026-12-01/cloudroom/. The two room-cli settings of afterLaunch printed 'sidebar.chronologicalSort updated' and 'defaults.startingMachine updated' (exit 0). After cmd+n, a click at (765,210) opened the environment menu with 'Local' first, a row from x 761 to 1070, y 235 to 261, then Cloud and Add machine (c3.png): (830,248) is inside, so the old afterLaunch[13] point (now afterLaunch[14], see below) is unchanged. A click at (766,166) opened the effort menu: Effort, Low, Medium, High, Extra High, Max, Cycle, with 'High' at y 289 and 28 points between rows (c4.png). To test (754,281), Medium was picked first (OCR '* Opus 5.5 Medium', c5a.png), then (766,166) and (754,281) gave '* Opus 5.5 High' (c5c.png), so openProject[11] is unchanged. After the openProject CLI steps (free, project create, verify: 'arena proj_... sources /Users/ademark/arena/cloudroom') and a pick of 'arena' in the project menu (c7.png), the helper's OCR reads 'arena v' in (610,196,80,28), so openProject[16] passes (c8.png). With Local picked and cmd+n, 'Full AccesS V' reads in (1210,196,120,28) and '* Opus 5.5 High' in (640,150,180,32) (c10.png). Note: once 'arena' is picked the environment selector moves left to x 696 to 766 (c8.png, c9.png); the goal in openProject[7] handles it.",
+    "2026-12-01, activeComposerRect on 179 in an arena thread with messages (Local): the bottom composer box runs from x 593 to 1321, y 857 to 955, with 'Ask Cloudroom @ to tag an Agent' at y 873 to 889 (c11.png). probe-region --search 600,860,680,50 returned 609,873 213x16 (ocr_found false; the text starts at x 609, so the old x 612 cut the first letter: 'demarkqz' in 612,864 680x44 on c12.png). The rect is that line with 10 points round it, ending before the chevron at x 1290: 599,863 680x36, which reads 'ademarkqz' on c12.png. Masks: an echo that typed and sent 'Count from 1 to 60, one number per line' with this region (c-echo-reply.json, Ready 1709 ms, 201 frames) showed, during the reply, a status ring that kept changing at x 279 to 305, y 282 to 308 (the sidebar row of the running thread) and the moving 'working' line of the transcript (x 599 to 684, y 387 then 435 then 459, moving down with the text). The ring is inside the existing sidebar mask 0,0 320x1000, and the transcript line is content that moves, so no mask is added. The reply ended in about 4 s.",
+    "2026-12-01, A11 on 179: with two Local threads in the arena project ('OK' first, then 'single word second reply task'), the sidebar shows the project group 'arena' above the four Cloud 'Threads'. cmd+1 opened the newest arena thread and cmd+2 the older one (c16.png, c17.png), not the Cloud threads. After the reply in the first thread its composer showed a ghost suggestion 'THIRD  Tab to accept' in the composer line (c16.png); it was not tested whether typed probe text replaces it at once.",
+    "2026-12-01, Get started card on 179: on the new-thread route it sits at top 260 (no scan cards showed in this session), title 'Get started' at x 1261 to 1349, y 289, and Hide at x 1547 to 1571, y 529 (c2.png, c18.png); on a thread route it moves to top 52 and covers x 1245 to 1588, y 52 to 338 of the transcript (c11.png). The helper's OCR reads 'Get started' in (1252,276,160,26) on c2.png and c18.png and nothing in the 162 region (1276,489,160,26). A click at (1559,529) hid the card (c19.png; nothing read in 1240,250 360x300, and no other corner card after 5 s). So a clickIfText with that region and that point is inserted as afterLaunch[10], after the first cmd+n and the 162 card step; every later afterLaunch index moves up by one (the Local click is now afterLaunch[14]). This session hid the card, which keeps it away about 8 hours. Quit left the preview launch agent dev.cloudroom.preview.86e6d7d7b43e198e running (already in launchAgents)."
   ],
   "agentGuide": "Threads are listed in the sidebar. Cmd+N starts a new thread; its message box sits at the bottom of the thread. An update banner may show across the top: never press its Restart to update button (it asks for the Mac password and changes the measured version); its X at the far right closes it. On the empty new thread (162), never click the two dark scan cards below the composer (Scan my workflow, Cyber scan) or a row of the Get started card at the right: a scan card starts a Cloud agent at once, and a Get started row fills in a prompt that the next Enter would send. Hide, at the bottom right of that card, only hides it."
 }
