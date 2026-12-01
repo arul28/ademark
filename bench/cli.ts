@@ -536,7 +536,8 @@ function cmdSettle(args: string[]): number {
 
 // `ademark control`: the panel with one Start button. It stays up until Ctrl-C. Only one may run: on 2026-11-09 a
 // second click started a second Ghostty, and Bare CLI's reset killed both. A second start opens the first panel.
-// `--continue` goes on with the open run with no click, which is how the watchdog brings Control back.
+// `--continue` goes on with the open run with no click, which is how the watchdog brings Control back. `--start` presses
+// Start.
 async function cmdControl(args: string[]): Promise<number> {
   const dry = has(args, "--dry-run");
   if (!dry && userInfo().username !== RUN_USER) {
@@ -572,6 +573,9 @@ async function cmdControl(args: string[]): Promise<number> {
   console.log(`ADEMark Control: ${control.url}`);
   open(control.url);
   if (has(args, "--continue")) control.continueRun();
+  // `--start` is the Start button with no click (ADEMark Auto): it goes on with the open night, begins one, or after the
+  // first pass measures what is missing. It never ends an open night, so a second press loses nothing.
+  else if (has(args, "--start")) control.start();
   await new Promise<void>((done) => {
     process.once("SIGINT", () => done());
     process.once("SIGTERM", () => done());

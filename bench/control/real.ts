@@ -97,8 +97,16 @@ export function stepLimitMs(step: StepName): number | null {
 const REPAIR_BUDGET_MS = 240 * 60_000;
 // Since 2026-11-07 the agent rehearses every app before it is measured and fixes positions and shortcuts in seconds
 // (bench/agent). Claude's code repairs spent hours and the Claude plan the apps need, so they run only on request.
+// `~/.config/ademark/claude-repair` with the word `on` turns them on too, so a watchdog restart (which carries no
+// environment) keeps the choice of ADEMark Auto.
 export function claudeRepairs(): boolean {
-  return process.env.ADEMARK_CLAUDE_REPAIR === "on";
+  if (process.env.ADEMARK_CLAUDE_REPAIR === "on") return true;
+  if (process.env.ADEMARK_CLAUDE_REPAIR === "off") return false;
+  try {
+    return readFileSync(join(homedir(), ".config/ademark/claude-repair"), "utf8").trim() === "on";
+  } catch {
+    return false;
+  }
 }
 // Doctor reads these for a whole machine, and a block checks what really matters for it.
 const NOT_BLOCKING = new Set(["other GUI apps", "gates", "adapter installs", "machine state on", "display at 60 Hz"]);

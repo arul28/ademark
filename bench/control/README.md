@@ -54,6 +54,14 @@ the running step goes back to the queue and repeats from its beginning in a new 
 
 Nothing runs during a measurement: steps run one at a time. Close the browser window after Start.
 
+## ADEMark Auto (since 2026-12-01)
+
+`bench/control/launcher/auto` is the one button: the `ADEMark Auto` app on the `ademark` Desktop runs it. In Ghostty it
+switches the repo to `main` and pulls, builds the helper when stale, writes `on` to `~/.config/ademark/claude-repair`
+(Claude repairs a failing app at the end of the pass, also after a watchdog restart; `ADEMARK_CLAUDE_REPAIR=off` wins),
+then runs `control --no-open --start`. `--start` is the Start button: it goes on with the open night, begins one, or
+after the first pass measures what is missing. It never ends a night.
+
 ## Rehearse (since 2026-11-10)
 
 **Rehearse** (or `POST /api/rehearse` with `{"ades": ["orca"]}` for some apps) makes a run of its own,
@@ -81,7 +89,9 @@ is never written. An entry that matches no folder or row is named in the report'
 
 On 9 Nov Control stopped at 02:20 with no trace, and a second click at 08:34 killed it. These parts keep it alive:
 
-- **One Control.** `results/control.lock` holds its pid, port and start time. A second `control` opens the first
+- **One Control.** `results/control.lock` holds its pid, port and start time. A lock counts only while its pid still runs
+  `bench/cli.ts control`: on 2026-12-01 a lock of 22 Nov named a pid that another process had after a reboot, so Control
+  said "already runs", exited with 0 and the night measured nothing. A second `control` opens the first
   panel and exits with 0. The launcher (`bench/control/launcher/run`) asks `/api/state` first and starts no second
   Ghostty. Bare CLI's reset never quits a Ghostty that hosts `bench/cli.ts`, and quits others by pid.
 - **Log.** `results/control.log` has every panel line with its time, the exit code or signal of each child, and each

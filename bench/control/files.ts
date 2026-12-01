@@ -46,6 +46,16 @@ export function pidAlive(pid: number): boolean {
   }
 }
 
+/**
+ * The lock's pid is alive and is still a Control. On 2026-12-01 the lock of 22 Nov named pid 1863; after a reboot that
+ * pid was another process, so every start said "Control already runs", exited with 0 and measured nothing all night.
+ */
+export function controlAlive(pid: number): boolean {
+  if (!pidAlive(pid)) return false;
+  const ps = Bun.spawnSync(["/bin/ps", "-o", "command=", "-p", String(pid)], { stdout: "pipe", stderr: "ignore", timeout: 10_000 });
+  return ps.exitCode === 0 && /bench\/cli\.ts control/.test(ps.stdout.toString());
+}
+
 export function readLock(path: string): LockInfo | null {
   try {
     const lock = JSON.parse(readFileSync(path, "utf8")) as LockInfo;
@@ -56,10 +66,10 @@ export function readLock(path: string): LockInfo | null {
 }
 
 /**
- * Takes the lock, or returns the Control that holds it. A lock whose pid is gone is stale and replaced. `wx` makes the
+ * Takes the lock, or returns the Control that holds it. A lock whose pid is gone, or is no Control, is stale and replaced. `wx` makes the
  * take atomic, so two starts in the same second cannot both win.
  */
-export function takeLock(path: string, mine: LockInfo, alive: (pid: number) => boolean = pidAlive): { ok: true } | { ok: false; holder: LockInfo } {
+export function takeLock(path: string, mine: LockInfo, alive: (pid: number) => boolean = controlAlive): { ok: true } | { ok: false; holder: LockInfo } {
   for (let tries = 0; tries < 2; tries++) {
     try {
       const fd = openSync(path, "wx");
