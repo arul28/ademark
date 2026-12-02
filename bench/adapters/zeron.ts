@@ -42,6 +42,13 @@ const UI_SETTINGS = "~/.zeron/ui-settings.json";
 // Pilot 2026-10-20: with the factory `sidebarSort: lastUpdated`, viewing a session bumps it up a moment later, so
 // `jumpSession` (cmd+1, cmd+2) opened a different session in each A11 rep. `created` keeps the order fixed.
 const UI_SETTINGS_FIXED = { sidebarSort: "created" };
+// 2026-12-01, Zeron 0.3.21: a new chat runs in a worktree of its own by default (bundle ui: `checkout = ui.state(
+// "checkout", "worktree")`, choices "worktree" and "local", 'Local checkout: Work in the project's own folder.'). The
+// night control-2026-12-01T13-08-58Z showed the seed answer in chat 'zeron/quiet-quartz' while Claude's session log was
+// under ~/.zeron/worktrees, so waitDone, which reads the log under the arena folder, timed out on seed thread 1/5
+// (zeron-1/zeron/failure-A-1.png). The new-chat defaults live outside DATA_DIRS, so reset sets them to "local".
+const NEW_CHAT_DEFAULTS = "~/Library/Application Support/zeron/script-state/app.luau/screens%2Fchat%2Fcomposer.luau%3A%3Achat_new_defaults.json";
+const NEW_CHAT_FIXED = { checkout: "local" };
 
 const APP_HINTS: PidHints = { bundlePaths: [APP_PATH], names: ["zeron"] };
 
@@ -175,6 +182,7 @@ export const zeron: Adapter = {
     const alive = await waitGone(ctx, appPids, QUIT_TIMEOUT_MS);
     killPids(ctx, alive);
     setJsonKeys(ctx, UI_SETTINGS, UI_SETTINGS_FIXED);
+    setJsonKeys(ctx, NEW_CHAT_DEFAULTS, NEW_CHAT_FIXED);
     moveAside(ctx, "zeron", DATA_DIRS);
     restoreSeed(ctx, "zeron", SEED_PATHS);
     state.project = null;

@@ -417,6 +417,9 @@ describe("zeron dry run", () => {
     await zeron.reset(ctx);
     expect(lines).toContain("plan: restoreSeed /tmp/home/ademark-private/seeds/zeron/home/.zeron/profiles/local -> /tmp/home/.zeron/profiles/local");
     expect(lines).toContain('plan: setJsonKeys /tmp/home/.zeron/ui-settings.json {"sidebarSort":"created"}');
+    expect(lines).toContain(
+      'plan: setJsonKeys /tmp/home/Library/Application Support/zeron/script-state/app.luau/screens%2Fchat%2Fcomposer.luau%3A%3Achat_new_defaults.json {"checkout":"local"}',
+    );
 
     lines.length = 0;
     await zeron.configure(ctx, OPTIONS);
