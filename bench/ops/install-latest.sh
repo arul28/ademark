@@ -293,15 +293,15 @@ main() {
       'T3-Code-.*-arm64\.dmg$' 'T3 Code (Beta).app'
   fi
   if want synara; then
-    install_github synara Emanuele-web04/synara v1.7.0 \
+    install_github synara Emanuele-web04/synara v1.7.5 \
       'Synara-.*-arm64\.dmg$' 'Synara.app'
   fi
   if want bb; then
-    install_github bb get-bb/bb desktop-v0.50.1 \
+    install_github bb get-bb/bb desktop-v0.51.0 \
       'bb-.*-arm64\.dmg$' 'bb.app'
   fi
   if want paseo; then
-    install_github paseo getpaseo/paseo v0.18.2 \
+    install_github paseo getpaseo/paseo v0.19.1 \
       'Paseo-.*-arm64\.dmg$' 'Paseo.app'
   fi
   if want traycer; then
@@ -309,18 +309,18 @@ main() {
       'traycer-desktop-macos-arm64\.dmg$' 'Traycer.app'
   fi
   if want orca; then
-    install_github orca stablyai/orca v1.4.284 \
+    install_github orca stablyai/orca v1.4.287 \
       'Orca-.*-arm64-mac\.zip$' 'Orca.app' \
       'release ships a zip, not a dmg; extracted .app is ditto-copied the same way'
   fi
   if want emdash; then
-    install_github emdash generalaction/emdash v1.2.13 \
+    install_github emdash generalaction/emdash v1.2.14 \
       'emdash-arm64\.dmg$' 'Emdash.app'
   fi
   if want zeron; then
-    install_github zeron zeronsh/zeron v0.3.21 \
+    install_github zeron zeronsh/zeron v0.3.24 \
       'zeron-.*-macos-arm64\.dmg$' 'Zeron.app' \
-      'latest public tag on 27 Nov 2026'
+      'latest public tag on 2 Dec 2026'
   fi
   if want diri; then
     install_github diri cristicretu/diri v0.11.6 \
@@ -334,7 +334,7 @@ main() {
       'desktop-v2.0.12 renames the bundle to Paradev.app'
   fi
   if want cloudroom; then
-    install_github cloudroom davidondrej/cloudroom gui-v179 \
+    install_github cloudroom davidondrej/cloudroom gui-v184 \
       'Cloudroom-v[0-9]+-arm64\.dmg$' 'Cloudroom.app'
   fi
   if want capy; then

@@ -3,8 +3,8 @@
   "ade": "orca",
   "app": {
     "path": "/Applications/Orca.app",
-    "version": "1.4.284",
-    "bundleSha256": "a73532b5107beecb4095e7bf079174c9f258bc1309787082fb78859fc30d25eb",
+    "version": "1.4.287",
+    "bundleSha256": "59d7ffd4f6c4ad8a866823e16a8a593ad5185eb020d8ff5ac2e464caf60451af",
     "processNames": [
       "Orca",
       "Orca Helper",

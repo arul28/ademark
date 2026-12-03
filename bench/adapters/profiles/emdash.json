@@ -3,8 +3,8 @@
   "ade": "emdash",
   "app": {
     "path": "/Applications/Emdash.app",
-    "version": "1.2.13",
-    "bundleSha256": "a299e801470f2a2a3b00478f7d6709c0482ebe829aa856cd2a0ad2d654091f1d",
+    "version": "1.2.14",
+    "bundleSha256": "d936c9a5155043944a7eb69eb0072a9dba69bb9f16af07d121dcba0f309cf6ab",
     "processNames": [
       "Emdash",
       "Emdash Helper",

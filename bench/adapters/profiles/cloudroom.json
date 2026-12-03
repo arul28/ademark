@@ -3,8 +3,8 @@
   "ade": "cloudroom",
   "app": {
     "path": "/Applications/Cloudroom.app",
-    "version": "179.0.0",
-    "bundleSha256": "04c6e6dacf44ddb8d9f5b337695b081e8029592df10bccd98afe440553baf213",
+    "version": "184.0.0",
+    "bundleSha256": "7da0d42a3045f7ad8d9b11b9d1da4afacd8da6b8f8e7cc10d97ced9439cac8e3",
     "processNames": [
       "Cloudroom",
       "Cloudroom Helper",
