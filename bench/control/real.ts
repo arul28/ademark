@@ -9,6 +9,7 @@ import type { Agent, ResultRow } from "../core/contracts.ts";
 import { repoRoot, resultsRoot } from "../core/paths.ts";
 import { defaultNightDeps, pruneAsideInChild } from "../night/deps.ts";
 import { prepareAll, type PrepareDeps } from "../night/prepare.ts";
+import { HARNESS_ENV } from "../ops/machine.ts";
 import { realPrepareDeps } from "../night/prepare-real.ts";
 import { failuresOf, repairNight, repairTemplate } from "../night/repair.ts";
 import { realRepairDeps, stopChildren, supervised } from "../night/repair-real.ts";
@@ -138,8 +139,12 @@ export function doctorProblems(json: string): string[] {
     .map((entry) => `${entry.name}: ${entry.fix ?? entry.detail}`);
 }
 
-async function textOf(argv: string[], timeoutMs: number): Promise<{ code: number; text: string }> {
-  const proc = Bun.spawn(argv, { cwd: repoRoot, stdout: "pipe", stderr: "ignore", stdin: "ignore", timeout: timeoutMs });
+async function textOf(
+  argv: string[],
+  timeoutMs: number,
+  env?: Record<string, string | undefined>,
+): Promise<{ code: number; text: string }> {
+  const proc = Bun.spawn(argv, { cwd: repoRoot, stdout: "pipe", stderr: "ignore", stdin: "ignore", timeout: timeoutMs, env });
   const text = await new Response(proc.stdout).text();
   return { code: await proc.exited, text };
 }
@@ -171,6 +176,17 @@ export function clearReplayEnvForProbe(home: string = homedir(), log: (line: str
   }
 }
 
+/**
+ * Control's own environment without the variables a block puts in launchd (HARNESS_ENV). On 2026-12-03 Control was
+ * restarted from a Ghostty opened while a Track A block had ANTHROPIC_BASE_URL in launchd, so the probe asked the
+ * stopped replay server, got ECONNREFUSED, and the night waited for a person although the plan answered.
+ */
+export function probeEnv(env: Record<string, string | undefined> = process.env): Record<string, string | undefined> {
+  const clean = { ...env };
+  for (const name of HARNESS_ENV) delete clean[name];
+  return clean;
+}
+
 /** One call of the pinned model, as the apps make it: false for a plan at its limit or a lost sign-in. */
 async function claudeAnswers(): Promise<boolean> {
   clearReplayEnvForProbe();
@@ -179,6 +195,7 @@ async function claudeAnswers(): Promise<boolean> {
     [join(homedir(), ".local/bin/claude"), "-p", "Reply with only the word ok", "--model", pin.model!, "--effort", pin.effort!,
       "--dangerously-skip-permissions", "--output-format", "stream-json", "--verbose", "--max-turns", "1"],
     120_000,
+    probeEnv(),
   );
   return claudeAnswered(claude.code, claude.text);
 }

@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { resetMacosRunner, setMacosRunner } from "../adapters/macos.ts";
-import { clearReplayEnvForProbe } from "../control/real.ts";
+import { probeEnv, clearReplayEnvForProbe } from "../control/real.ts";
 import { fakeRunner } from "./adapters-fake.ts";
 
 let home: string;
@@ -41,5 +41,12 @@ describe("clearReplayEnvForProbe", () => {
     clearReplayEnvForProbe(home, (line) => lines.push(line));
     expect(JSON.parse(readFileSync(settings(), "utf8")).env.ANTHROPIC_BASE_URL).toBe("http://127.0.0.1:8787");
     expect(lines.join("\n")).toContain("not cleared");
+  });
+});
+
+describe("probeEnv (2026-12-03)", () => {
+  test("drops what a block puts in launchd and keeps the sign-in", () => {
+    const env = probeEnv({ ANTHROPIC_BASE_URL: "http://127.0.0.1:8787", NODE_EXTRA_CA_CERTS: "/ca.pem", CLAUDE_CODE_OAUTH_TOKEN: "t", HOME: "/h" });
+    expect(env).toEqual({ CLAUDE_CODE_OAUTH_TOKEN: "t", HOME: "/h" });
   });
 });
