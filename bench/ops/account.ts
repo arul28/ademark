@@ -1,14 +1,18 @@
 // `ademark account check|setup`: settings that live only in the ademark account, set once and kept.
+import { homedir } from "node:os";
 import { join } from "node:path";
 import type { AdapterContext } from "../core/contracts.ts";
 import { trustClaudeFolder } from "../adapters/macos.ts";
 import { assertApplyAllowed } from "../fault/kill-agent.ts";
+import { RUN_USER } from "../core/run-user.ts";
 import { defaultOpsRunner, type OpsRunner } from "./runner.ts";
 
-// RUNBOOK.md 4.10, comments included, exactly as the owner typed it in the pilot.
+// RUNBOOK.md 4.10, comments included, exactly as the owner typed it in the pilot. With another run user
+// (ADEMARK_RUN_USER, a cloud Mac) the PATH names that account's home instead of /Users/ademark.
+const RUN_HOME = RUN_USER === "ademark" ? "/Users/ademark" : homedir();
 export const GHOSTTY_CONFIG = `# Clean shell with no rc files; PATH fixed so claude, codex and bun resolve without a profile. CLAUDE_CODE_NO_FLICKER=1
 # keeps Claude Code's fullscreen renderer: after a killed start it otherwise falls back to the classic one (pilot).
-command = /usr/bin/env PATH=/Users/ademark/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin CLAUDE_CODE_NO_FLICKER=1 /bin/zsh -f
+command = /usr/bin/env PATH=${RUN_HOME}/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin CLAUDE_CODE_NO_FLICKER=1 /bin/zsh -f
 # bare-cli adapter: tabs close without a dialog; reset and quit close every tab but the harness tab.
 confirm-close-surface = false
 keybind = super+alt+shift+o=close_tab:other

@@ -2,8 +2,9 @@
 // Dry run by default: prints the kill commands. --apply needs the `ademark` user, or targets this process started.
 import { userInfo } from "node:os";
 import { resolve } from "node:path";
+import { RUN_USER } from "../core/run-user.ts";
 
-export const APPLY_USER = "ademark";
+export const APPLY_USER = RUN_USER;
 export const DEFAULT_AGENT_EXECUTABLES = ["claude", "codex"];
 
 export interface AgentProcess {

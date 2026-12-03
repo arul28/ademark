@@ -11,8 +11,8 @@ import type { Pin, PinsFile } from "./doctor.ts";
 import { readPins } from "./doctor.ts";
 import type { OpsRunner } from "./runner.ts";
 import { defaultOpsRunner } from "./runner.ts";
+import { RUN_USER } from "../core/run-user.ts";
 
-const RUN_USER = "ademark";
 const PROFILE_DIR = join(repoRoot, "bench", "adapters", "profiles");
 const GATE_DIR = join(repoRoot, "bench", "adapters", "gates");
 

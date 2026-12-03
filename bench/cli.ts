@@ -30,6 +30,7 @@ import { runAll, TRACKS } from "./run/loop.ts";
 import { realInstruments } from "./run/real.ts";
 import { loadRunners, type TrackLetter } from "./run/registry.ts";
 import { parseSmokeRepeats } from "./run/smoke.ts";
+import { RUN_USER } from "./core/run-user.ts";
 
 process.env.ADEMARK_HARNESS_PID ??= String(process.pid);
 
@@ -486,7 +487,6 @@ function cmdSummarize(args: string[]): number {
   }
 }
 
-const RUN_USER = "ademark";
 const RUN_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 function gitShortHead(): string {

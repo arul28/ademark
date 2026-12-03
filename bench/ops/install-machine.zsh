@@ -1,6 +1,7 @@
 #!/bin/zsh -f
 # Installs the root part of `ademark machine`: one root-owned script and one sudoers rule.
-# Run once by the owner: sudo zsh bench/ops/install-machine.zsh
+# Run once by the owner: sudo zsh bench/ops/install-machine.zsh [run user]
+# The run user is `ademark` unless named (a Revyl computer: `computer`, with ADEMARK_RUN_USER=computer for the harness).
 set -euo pipefail
 PATH=/usr/bin:/bin:/usr/sbin:/sbin
 export PATH
@@ -8,7 +9,12 @@ export PATH
 readonly SOURCE=${0:A:h}/machine.zsh
 readonly TARGET=/usr/local/libexec/ademark-machine
 readonly SUDOERS=/etc/sudoers.d/ademark-machine
-readonly RULE='ademark ALL=(root) NOPASSWD: /usr/local/libexec/ademark-machine'
+readonly RUN_USER=${1:-ademark}
+if [[ ! $RUN_USER =~ '^[a-z_][a-z0-9_-]*$' ]]; then
+  print -u2 "install-machine: bad user name: $RUN_USER"
+  exit 1
+fi
+readonly RULE="$RUN_USER ALL=(root) NOPASSWD: /usr/local/libexec/ademark-machine"
 
 warn() {
   print -u2 "install-machine: $*"

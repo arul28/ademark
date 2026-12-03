@@ -19,9 +19,10 @@ import { startRecorder } from "./record";
 import { recordingPrompt, recordingSource } from "./recordings";
 import { parseSessionFile, type SessionBlock, type SessionTurn } from "./session";
 import { withoutAgentSession } from "../core/env.ts";
+import { RUN_USER } from "../core/run-user.ts";
 
 export const DEFAULT_UPSTREAM = "https://api.anthropic.com";
-export const RECORDING_USER = "ademark";
+export const RECORDING_USER = RUN_USER;
 export const RECORDING_MODEL = "claude-opus-5-5";
 export const RECORDING_MAX_TURNS = 40;
 

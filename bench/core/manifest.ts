@@ -2,6 +2,7 @@
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { listAdapters } from "../adapters/registry.ts";
+import { DISPLAYPLACER, parseDisplayplacerMode } from "../ops/machine.ts";
 import type { Manifest } from "./contracts.ts";
 import { hashFile, hashFolder } from "./hash.ts";
 import { shuffle } from "./order.ts";
@@ -64,6 +65,26 @@ export function parseDisplay(json: string): DisplayInfo {
   return { width, height, scale, refresh_hz: refresh };
 }
 
+// A virtual Mac (a Revyl computer) has a 60 Hz display that system_profiler does not list; displayplacer reads it, as
+// doctor does (bench/ops/doctor.ts, "display at 60 Hz").
+export function parseDisplayplacer(listOutput: string): DisplayInfo {
+  const mode = parseDisplayplacerMode(listOutput);
+  if (mode === null) throw new Error("displayplacer list printed no current mode");
+  const res = mode.match(/\bres:(\d+)x(\d+)/);
+  const hz = mode.match(/\bhz:(\d+(?:\.\d+)?)/);
+  if (res === null || hz === null) throw new Error(`cannot parse displayplacer mode: ${mode}`);
+  return { width: Number(res[1]), height: Number(res[2]), scale: /\bscaling:on\b/.test(mode) ? 2 : 1, refresh_hz: Number(hz[1]) };
+}
+
+function displayNow(): DisplayInfo {
+  try {
+    return parseDisplay(run(["system_profiler", "SPDisplaysDataType", "-json"]));
+  } catch (error) {
+    if (!existsSync(DISPLAYPLACER)) throw error;
+    return parseDisplayplacer(run([DISPLAYPLACER, "list"]));
+  }
+}
+
 export function parseHardware(model: string, memoryBytes: string, chip: string): Manifest["hardware"] {
   const bytes = Number(memoryBytes);
   if (!Number.isFinite(bytes) || bytes <= 0) throw new Error(`bad hw.memsize: ${memoryBytes}`);
@@ -89,7 +110,7 @@ export async function collectManifest(options: ManifestOptions): Promise<Manifes
   const hardware = parseHardware(hw[0] ?? "", hw[1] ?? "", hw[2] ?? "");
 
   const macosBuild = run(["sw_vers", "-buildVersion"]);
-  const display = parseDisplay(run(["system_profiler", "SPDisplaysDataType", "-json"]));
+  const display = displayNow();
 
   const cliVersions: Record<string, string> = {};
   const claude = tryRun(["claude", "--version"]);

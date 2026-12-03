@@ -11,10 +11,21 @@ export const CLAUDE_NATIVE_DIR = join(homedir(), ".local", "share", "claude", "v
 // An entry with a "/" is a folder: any executable inside it matches. Otherwise the executable's file name must match.
 export const AGENT_EXECUTABLES: readonly string[] = ["claude", "codex", `${CLAUDE_NATIVE_DIR}/`];
 
+// Profiles name Claude Code's folder as /Users/ademark/.local/share/claude/versions/, measured in the ademark account. A run
+// user with another home (ADEMARK_RUN_USER on a cloud Mac) has that folder in its own home, so the entry follows it.
+// "~/" names the run user's home too.
+const PROFILE_HOME = "/Users/ademark";
+export function homeEntry(entry: string, home: string = homedir()): string {
+  const trimmed = entry.trim();
+  if (trimmed.startsWith("~/")) return `${home}/${trimmed.slice(2)}`;
+  if (home !== PROFILE_HOME && trimmed.startsWith(`${PROFILE_HOME}/`)) return `${home}${trimmed.slice(PROFILE_HOME.length)}`;
+  return trimmed;
+}
+
 export function isAgentExecutable(path: string, entries: readonly string[] = AGENT_EXECUTABLES): boolean {
   const name = basename(path);
   return entries.some((entry) => {
-    const trimmed = entry.trim();
+    const trimmed = homeEntry(entry);
     if (trimmed === "") return false;
     if (!trimmed.includes("/")) return name === trimmed;
     const folder = trimmed.endsWith("/") ? trimmed : `${trimmed}/`;
@@ -31,7 +42,7 @@ export function agentProcessNames(entries: readonly string[] = AGENT_EXECUTABLES
       continue;
     }
     try {
-      for (const file of readdirSync(entry)) names.add(file);
+      for (const file of readdirSync(homeEntry(entry))) names.add(file);
     } catch {
       // A folder that is not there holds no agent.
     }

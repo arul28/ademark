@@ -9,6 +9,7 @@ import { dirname, join } from "node:path";
 import { repoRoot } from "../core/paths.ts";
 import { appendLine, controlFiles, readHeartbeat, writeAtomic, type ControlFiles, type Heartbeat } from "./files.ts";
 import { sessionNow, type Screen } from "./session.ts";
+import { RUN_USER } from "../core/run-user.ts";
 
 export const HEARTBEAT_LIMIT_MS = 5 * 60_000;
 export const STEP_GRACE_MS = 5 * 60_000;
@@ -208,7 +209,7 @@ export async function watchdogLoaded(): Promise<boolean> {
 
 /** Safe to repeat: with the same file already loaded it changes nothing. */
 export async function watchdogInstall(repo: string = repoRoot, home: string = homedir()): Promise<string> {
-  if (userInfo().username !== "ademark") throw new Error('the watchdog is installed only in the "ademark" account');
+  if (userInfo().username !== RUN_USER) throw new Error(`the watchdog is installed only in the "${RUN_USER}" account`);
   const path = plistPath(home);
   const text = watchdogPlist(repo, join(dirname(controlFiles(false).watchdogLog), "watchdog-launchd.log"));
   const same = existsSync(path) && readFileSync(path, "utf8") === text;
