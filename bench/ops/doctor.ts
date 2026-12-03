@@ -591,6 +591,11 @@ export const CHECKS: readonly DoctorCheck[] = [
       const onAc = battery.code === 0 && battery.stdout.includes("AC Power");
       const low = power.code === 0 ? parseLowPowerMode(power.stdout) : null;
       if (onAc && low === 0) return ok("AC power; Low Power Mode off");
+      // A virtual Mac (a Revyl computer, 2026-12-03) has no battery and no lowpowermode setting at all: it cannot be
+      // in Low Power Mode. A Mac with the setting still needs it at 0.
+      if (onAc && low === null && power.code === 0 && !battery.stdout.includes("InternalBattery")) {
+        return ok("AC power; this Mac offers no Low Power Mode");
+      }
       return fail(
         `${onAc ? "AC power" : "not on AC power"}; Low Power Mode ${low === null ? "unknown" : low}`,
         "Plug in the power adapter and turn Low Power Mode off (System Settings > Battery).",
