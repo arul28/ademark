@@ -3,8 +3,8 @@
   "ade": "superset",
   "app": {
     "path": "/Applications/Paradev.app",
-    "version": "2.0.11",
-    "bundleSha256": "7de0e46936808c707ffd82bc14b666e18273426b9bfd5033959b16b2cfee8c38",
+    "version": "2.0.13",
+    "bundleSha256": "7ef7a213c94ecc13e43fd1659f8943b0af3731ce033780332d94c29d477477b8",
     "processNames": [
       "Superset",
       "Paradev Helper",
