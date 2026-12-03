@@ -1,25 +1,26 @@
-// EL-PTY: official CLI in node-pty, plus a persistent pty-daemon (ADES.md 3.7).
+// EL-PTY: official CLI in node-pty, plus a persistent pty-daemon (ADES.md 3.7). Superset is Paradev since desktop-v2.0.12
+// (2026-12-03): app, helpers and data folders are named Paradev; the bundle id, team and main executable stay.
 import type { AdapterContext, AdeProfile } from "../core/contracts.ts";
 import { CLAUDE_SETTINGS_ENV_KEYS, syncClaudeSettingsEnv, trustClaudeFolder, trustClaudeTree } from "./macos.ts";
 import { loadProfile, profileAdapter } from "./profile.ts";
 
 const adapter = profileAdapter({
   id: "superset",
-  name: "Superset",
+  name: "Paradev",
   family: "EL-PTY",
   agents: ["claude", "codex"],
   // ADES.md 3.7: "open -a with the app name read at install (not installed yet)".
-  appName: "Superset",
+  appName: "Paradev",
   // ADES.md 3.7: bundle id not stated; read it from the installed bundle.
   bundleId: null,
   // ADES.md 3.7: drive is the `superset` CLI, deep links, hosted MCP server, SDK and CDP (unverified).
   drive: "cli",
   // ADES.md 3.7: "Data to move aside | ~/.superset/ (worktrees, sessions, bin); app database path unknown".
-  dataDirs: ["~/.superset"],
+  dataDirs: ["~/.paradev"],
   // ADES.md 3.7: the pty-daemon may survive quit; its launch-agent label is unknown.
   launchAgents: [],
   // ADES.md 3.7: Electron set, pty-daemon, CLI processes.
-  vendorDirs: ["~/.superset"],
+  vendorDirs: ["~/.paradev"],
   // ADES.md 3.7: "New thread (A3) | ⌘N creates a worktree and branch under ~/.superset/worktrees".
   timed: { launch: [], newThread: [{ kind: "keys", combo: "cmd+n" }], send: [] },
 });

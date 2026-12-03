@@ -2,15 +2,15 @@
   "schema": 1,
   "ade": "superset",
   "app": {
-    "path": "/Applications/Superset.app",
+    "path": "/Applications/Paradev.app",
     "version": "2.0.11",
     "bundleSha256": "7de0e46936808c707ffd82bc14b666e18273426b9bfd5033959b16b2cfee8c38",
     "processNames": [
       "Superset",
-      "Superset Helper",
-      "Superset Helper (GPU)",
-      "Superset Helper (Plugin)",
-      "Superset Helper (Renderer)"
+      "Paradev Helper",
+      "Paradev Helper (GPU)",
+      "Paradev Helper (Plugin)",
+      "Paradev Helper (Renderer)"
     ]
   },
   "window": {
@@ -18,7 +18,7 @@
     "h": 1000
   },
   "calibration": {
-    "appName": "Superset",
+    "appName": "Paradev",
     "bundleId": "com.superset.desktop",
     "composerRect": {
       "x": 704,
@@ -41,17 +41,17 @@
     "masks": [],
     "drive": "cli",
     "dataDirs": [
-      "~/.superset",
-      "~/Library/Application Support/Superset"
+      "~/.paradev",
+      "~/Library/Application Support/Paradev"
     ],
     "launchAgents": []
   },
   "login": {
     "kind": "app",
     "files": [
-      "~/.superset/auth-token.enc"
+      "~/.paradev/auth-token.enc"
     ],
-    "signIn": "Sign in to Superset with GitHub or Google in the app window, then finish onboarding."
+    "signIn": "Sign in to Paradev (formerly Superset) with GitHub or Google in the app window, then finish onboarding."
   },
   "reset": {
     "seeds": [],
@@ -126,8 +126,8 @@
   },
   "processes": {
     "vendorDirs": [
-      "~/.superset",
-      "~/Library/Application Support/Superset"
+      "~/.paradev",
+      "~/Library/Application Support/Paradev"
     ],
     "launchAgentLabels": [],
     "teamId": "2HVBK29S3C",
@@ -137,12 +137,11 @@
       "/Users/ademark/.local/share/claude/versions/"
     ]
   },
-  "orchestrationTrigger": "/superset:orchestrate",
+  "orchestrationTrigger": "/paradev:orchestrate",
   "orchestration": {
     "workers": "sessions"
   },
   "claudeTrustScanDirs": [
-    "~/.superset/worktrees",
     "~/.paradev/worktrees"
   ],
   "notes": [
@@ -172,6 +171,7 @@
     "2026-11-22, openProject from the 2.0.11 bundle: cmd+shift+o is OPEN_PROJECT, 'Add Project from Folder' (dist/renderer/assets/hotkeys-DNB2UWz-.js), handled by FileMenuListener in the signed-in layout (layout-DtNq4bqH.js) with enableOnFormTags and enableOnContentEditable, so it works while the prompt box has focus. File > Add Project from Folder... sends the same event (dist/main/index.js). Both run useFolderFirstImport: electron dialog.showOpenDialog with openDirectory (the macOS open panel), then project.findByPath on this host and, with no local project at that path (reset leaves none), project.create importLocal named after the folder, then /new-workspace with that project selected and the toast 'Project imported and selected.'. The first goal now presses cmd+shift+o and keeps the menu as the fallback. Because configure runs before openProject and the import opens the page again, the last look also checks that the model still reads Opus 5.5 High. The bundled CLI can import too (superset projects create --local --name --import), but it needs an organization from 'superset auth login', and the account has no ~/.superset/config.json. Not yet run on the real screen.",
     "2026-11-22, not changed, and wrong on 2.0.11 by the same night screenshots: composerRect 652,842 575x32 and focusClick 940,860 lie on empty background below the centered page (the prompt box is at x 666 to 1258, y 529 to 571, and has focus at launch: a caret shows at x 714), so A1, A2 and A3 would type nowhere or click the focus away. timed.newThread cmd+n is still NEW_WORKSPACE and opens the same /new-workspace page (useOpenNewWorkspace). threadRect and launchComposerRect are not seen. Calibration task: probe-region on that page for composerRect, and focusClick inside the prompt box, before Track A.",
     "2026-12-01, calibration on 2.0.11 (Paradev) at 1600x1000, bench account, branch calib/v2-night-dec01. The new workspace page shows the prompt box 'Do anything in Paradev' at x 666 to 1258, y 529 to 571 (results/calib-2026-12-01/superset/new-workspace.png). probe-region --search 660,520,600,60 --text ademarkqz returned 714,536 538x28 with ocr_found false: the box includes the send button, which turns white when text is typed. With --search 660,520,520,60 (button left out) it returned 714,541 149x17 three times (twice on the first launch, once after a relaunch), ocr_found false: 'Do anything in Paradev' is the placeholder that goes away, and the typed text starts at x 714, so the 8 point pad cuts its first letters ('lemarkqz' on the same PNG). composerRect is that line with about 10 points above and below and 10 to the left, ending before the microphone button at x 1190: 704,531 476x37; the helper's OCR reads 'ademarkqz' and the placeholder there on new-workspace.png and typed-probe.png. focusClick is its centre, 942,549. Raising the window took the focus out of the prompt box (the first probe after --front typed nowhere), so focusClick stays set. An echo with cmd+n as the trigger, this region and this focusClick was Ready at 323 ms and settled at 1891 ms (echo-frames.json: no dirty rect kept changing after the clear, so no mask).",
-    "2026-12-01, project and relaunch on 2.0.11: cmd+shift+o opened the macOS open panel; cmd+shift+g, ~/arena/superset, Enter, a 1.2 s wait and Enter imported the folder ('Project imported and selected.', selector 'superset', 'Worktree', 'main'). After quit and relaunch the app opened the same new workspace page with the project still selected and the prompt box at the same place (relaunch.png; probe-region again 714,541 149x17), so launchComposerRect stays null. Quit: AppleScript quit (and cmd+q) showed the dialog 'Are you sure you want to quit?' (Cancel / Quit) with no workspace terminal open, only the imported project; a second AppleScript quit answered 'User canceled' and Enter on the dialog quit the app. The first quit of the session went through without a visible dialog. steps.quit is unchanged (empty)."
+    "2026-12-01, project and relaunch on 2.0.11: cmd+shift+o opened the macOS open panel; cmd+shift+g, ~/arena/superset, Enter, a 1.2 s wait and Enter imported the folder ('Project imported and selected.', selector 'superset', 'Worktree', 'main'). After quit and relaunch the app opened the same new workspace page with the project still selected and the prompt box at the same place (relaunch.png; probe-region again 714,541 149x17), so launchComposerRect stays null. Quit: AppleScript quit (and cmd+q) showed the dialog 'Are you sure you want to quit?' (Cancel / Quit) with no workspace terminal open, only the imported project; a second AppleScript quit answered 'User canceled' and Enter on the dialog quit the app. The first quit of the session went through without a visible dialog. steps.quit is unchanged (empty).",
+    "2026-12-03, Paradev 2.0.13 (Superset renamed, desktop-v2.0.12 and later): checked on the Revyl computer. The bundle is /Applications/Paradev.app with the same bundle id com.superset.desktop, the same team 2HVBK29S3C and the same main executable Contents/MacOS/Superset; the helpers are 'Paradev Helper', '(GPU)', '(Plugin)' and '(Renderer)'. A first launch created ~/.paradev and ~/Library/Application Support/Paradev, not ~/.superset. The Claude plugin is now 'paradev' (~/.claude/skills/paradev/plugin.json, version 0.3.12; skill ~/.claude/skills/paradev/skills/orchestrate), so the trigger is /paradev:orchestrate. The id stays 'superset' so earlier rows keep their app. The auth token path ~/.paradev/auth-token.enc follows the old ~/.superset/auth-token.enc and is not checked yet; check it after the sign-in."
   ]
 }

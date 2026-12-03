@@ -327,11 +327,9 @@ main() {
       'diri-.*-universal\.dmg$' 'diri.app'
   fi
   if want superset; then
-    # Stay on desktop-v2.0.11 while the profile targets Superset.app; desktop-v2.0.12
-    # ships Paradev.app even inside Superset-arm64-mac.zip, which needs a profile path/process migration.
-    install_github superset paradevai/paradev desktop-v2.0.11 \
-      'Superset-.*-arm64.*\.zip$|Paradev-.*-arm64\.dmg$' 'Superset.app' \
-      'desktop-v2.0.12 renames the bundle to Paradev.app'
+    # Superset is Paradev since desktop-v2.0.12; the profile targets Paradev.app since 3 Dec 2026.
+    install_github superset paradevai/paradev desktop-v2.0.13 \
+      'Paradev-[0-9.]+-arm64\.dmg$' 'Paradev.app'
   fi
   if want cloudroom; then
     install_github cloudroom davidondrej/cloudroom gui-v184 \
