@@ -25,6 +25,19 @@ export const ADOBE_AGENTS = [
   "com.adobe.ccxprocess",
 ] as const;
 export const ADOBE_FINDER_SYNC = "com.adobe.accmac.ACCFinderSync";
+// macOS text substitutions the bench account keeps off. A cloud Mac (Revyl, 2026-12-03) shipped capitalization on: the
+// A4 prompt "replay:hi" arrived as "Replay:hi" in MonoCode's composer, the replay server did not know that session, and
+// 4 of 6 repetitions timed out. The ademark account has every one at 0.
+export const TEXT_SUBSTITUTION_KEYS = [
+  "NSAutomaticCapitalizationEnabled",
+  "NSAutomaticSpellingCorrectionEnabled",
+  "NSAutomaticPeriodSubstitutionEnabled",
+  "NSAutomaticQuoteSubstitutionEnabled",
+  "NSAutomaticDashSubstitutionEnabled",
+  "NSAutomaticTextCompletionEnabled",
+  "WebAutomaticSpellingCorrectionEnabled",
+] as const;
+
 export const MITM_CA_FIX =
   "security add-trusted-cert -r trustRoot -k ~/Library/Keychains/login.keychain-db ~/.mitmproxy/mitmproxy-ca-cert.pem";
 
@@ -238,6 +251,13 @@ export function checkAccount(runner: OpsRunner = defaultOpsRunner): AccountItem[
     );
   }
 
+  const textOn = TEXT_SUBSTITUTION_KEYS.filter((key) => {
+    const read = runner.run(["defaults", "read", "-g", key]);
+    return read.code !== 0 || read.stdout.trim() !== "0";
+  });
+  if (textOn.length === 0) items.push(item("text-substitutions", "ok", "capitalization, corrections and substitutions off"));
+  else items.push(item("text-substitutions", "missing", `not off: ${textOn.join(", ")}`, setupFix));
+
   if (mitmCaTrusted(runner)) items.push(item("mitmproxy-ca", "ok", "trusted in the login keychain"));
   else {
     items.push(item("mitmproxy-ca", "missing", "not trusted in the login keychain", MITM_CA_FIX));
@@ -328,6 +348,10 @@ export function setupAccount(options: AccountOptions = {}): AccountItem[] {
         const label = entry.name.slice("adobe-agent:".length);
         runAndReport(["launchctl", "disable", `gui/${runner.uid()}/${label}`]);
       }
+      continue;
+    }
+    if (entry.name === "text-substitutions") {
+      if (apply) for (const key of TEXT_SUBSTITUTION_KEYS) runAndReport(["defaults", "write", "-g", key, "-bool", "false"]);
       continue;
     }
     if (entry.name === "adobe-finder-sync") {
