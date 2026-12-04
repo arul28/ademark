@@ -19,6 +19,7 @@ import {
   typeText,
   waitForPid,
   waitGone,
+  writeTextFile,
   type PidHints,
 } from "./macos.ts";
 import { waitForEndOfTurn, type SessionAgent } from "./session-log.ts";
@@ -49,6 +50,17 @@ const UI_SETTINGS_FIXED = { sidebarSort: "created" };
 // (zeron-1/zeron/failure-A-1.png). The new-chat defaults live outside DATA_DIRS, so reset sets them to "local".
 const NEW_CHAT_DEFAULTS = "~/Library/Application Support/zeron/script-state/app.luau/screens%2Fchat%2Fcomposer.luau%3A%3Achat_new_defaults.json";
 const NEW_CHAT_FIXED = { checkout: "local" };
+// 2026-12-04, Zeron 0.3.24: the app reads each new-chat default from this file and none (not its factory value) for a
+// missing key, so a file that held only `checkout` left the Access chip on 'Choose…' instead of 'Full access'. The app
+// itself saves no `access` key when it was none, so reset writes it too.
+const NEW_CHAT_ACCESS = { access: "full" };
+// 2026-12-04, Zeron 0.3.24 (night control-2026-12-03T22-39-59Z, zeron-1 to zeron-3): a launch without these opens the
+// first-run setup ('Your agents, anywhere.', 'Get started') instead of the main window, so the project walk and the seed
+// prompt went into it and seed thread 1/5 timed out. Setup's way without an account (Skip for now, the look, the
+// agents, Open Zeron) wrote the two empty markers and the device pages it passed. They live outside DATA_DIRS.
+const SETUP_MARKERS = ["~/Library/Application Support/zeron/onboarded", "~/Library/Application Support/zeron/welcomed"];
+const SETUP_PAGES = "~/Library/Application Support/zeron/script-state/app.luau/screens%2Fonboarding%2Fstate.luau%3A%3Aonboarding_done.json";
+const SETUP_PAGES_DONE = { appearance: true, providers: true };
 
 const APP_HINTS: PidHints = { bundlePaths: [APP_PATH], names: ["zeron"] };
 
@@ -183,6 +195,9 @@ export const zeron: Adapter = {
     killPids(ctx, alive);
     setJsonKeys(ctx, UI_SETTINGS, UI_SETTINGS_FIXED);
     setJsonKeys(ctx, NEW_CHAT_DEFAULTS, NEW_CHAT_FIXED);
+    setJsonKeys(ctx, NEW_CHAT_DEFAULTS, NEW_CHAT_ACCESS);
+    for (const marker of SETUP_MARKERS) writeTextFile(ctx, marker, "");
+    setJsonKeys(ctx, SETUP_PAGES, SETUP_PAGES_DONE);
     moveAside(ctx, "zeron", DATA_DIRS);
     restoreSeed(ctx, "zeron", SEED_PATHS);
     state.project = null;
