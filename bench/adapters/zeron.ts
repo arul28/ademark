@@ -14,6 +14,7 @@ import {
   quitApp,
   resizeWindow,
   restoreSeed,
+  runTool,
   setJsonKeys,
   setenv,
   typeText,
@@ -267,11 +268,25 @@ export const zeron: Adapter = {
     isRealRun(ctx);
     const appPids = await pidsFor(ctx, APP_HINTS);
     quitApp(ctx, APP_NAME);
-    const alive = await waitGone(ctx, appPids, QUIT_TIMEOUT_MS);
+    let alive = await waitGone(ctx, appPids, QUIT_TIMEOUT_MS);
     if (!ctx.dryRun) {
       const list = alive.length === 0 ? "none" : alive.join(",");
       ctx.log(`quit: attributed processes still alive after ${QUIT_TIMEOUT_MS / 1000} s: ${list}`);
     }
+    // The window quits, the 'Zeron Engine' stays with the claude runs it keeps (calibration note, 0.3.21). The gate of
+    // 2026-12-04 (0.3.24) ended A2 on it: '1 processes of the app were still running after the quit'. By hand a TERM
+    // ended the engine and its claude child within 3 s, so the quit ends it the same way.
+    if (alive.length === 0) return;
+    for (const pid of alive) {
+      try {
+        runTool(ctx, ["kill", "-TERM", String(pid)]);
+      } catch (error) {
+        // Gone between the listing and the signal: that is what the quit wanted.
+        if (!/no such process/i.test(error instanceof Error ? error.message : String(error))) throw error;
+      }
+    }
+    alive = await waitGone(ctx, alive, QUIT_TIMEOUT_MS);
+    if (!ctx.dryRun) ctx.log(`quit: after TERM, still alive: ${alive.length === 0 ? "none" : alive.join(",")}`);
   },
   // ADES.md 3.10: the app (engine in-process) plus claude and codex children. Pilot: a second `claude --model
   // claude-haiku-...` titles each chat.
