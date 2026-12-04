@@ -64,16 +64,16 @@
       "ai.traycer.host"
     ],
     "activeComposerRect": {
-      "x": 560,
-      "y": 808,
-      "w": 880,
-      "h": 32
+      "x": 605,
+      "y": 840,
+      "w": 710,
+      "h": 36
     },
     "launchComposerRect": {
-      "x": 560,
-      "y": 804,
-      "w": 880,
-      "h": 40
+      "x": 605,
+      "y": 840,
+      "w": 710,
+      "h": 36
     }
   },
   "login": {
@@ -388,7 +388,7 @@
       {
         "kind": "click",
         "point": {
-          "x": 965,
+          "x": 1072,
           "y": 23
         }
       }
@@ -442,7 +442,8 @@
     "2026-11-11: calibration.probe xkvw. The composer's placeholder ('Ask anything, @tag files/folder, or use / to show available commands') holds pairs of the default probe ademarkqz ('de' in folder, and for Traycer 'ma' in commands), and the native rule takes any new probe pair in the region as Ready. On 10 and 11 Nov every A1 and A2 repetition reached Ready on the placeholder (frames.json: the Ready frame reads the placeholder, the caret blinks over its first letter, and no typed letter ever shows, because the typing stops at Ready). No ordinary word has xk, kv, vw or wx, so Ready can only be typed text. The rows of those nights were invalid ('Ready came from text that is not the probe'), never a false time.",
     "2026-11-22, 1.5.4, A11 'long thread not built' (control-2026-11-22T09-46-47Z-traycer-1, all 12 rows; the same on 1.5.3 in control-2026-11-10T08-31-19Z-traycer-2; both top-ups passed). waits/2026-11-22T11-16-09-878Z-New-Reply.png, taken right after the long thread's waitDone, shows the view stopped at 'Step 15 of 1000', the stop button still in the composer, and the scroll button at x 925 to 1075, y 727 to 766 reading 'Distilling…' instead of 'New Reply'; OCR reads nothing there. frames-drain.json reads 'New Reply' in threadRect in every frame from 29.9 s to 420 s, and THREAD-END never. The renderer (renderer/assets/index-CN45YtCZ.js, aria-label 'Scroll to end') shows one button with three labels: the working verb while the turn runs, 'New Reply' once it ended unseen, 'Jump to Latest' otherwise; each click scrolls to the end. bench/adapters/traycer.ts now waits after replay:long-2000 (up to 240 s, untimed) for THREAD-END or 'New Reply' in threadRect and clicks NEW_REPLY_POINT (988,746, inside the button box above) when 'New Reply' shows. Not yet run on the real screen.",
     "2026-11-22, 1.5.4, A1 timed_out in 4 of 13 rows of traycer-1 (reps 3, 6, 10, 13): timeout-window.png shows the window still on 'Starting Traycer...' with Show details and Open settings (box x 575 to 1025, y 408 to 638) after 60 s. Not a region fault: the other 9 rows were valid with this launchComposerRect (frames.json reads the placeholder then 'xkl'). The host log of that block (~/ademark-aside/traycer/2026-11-22T16-30-07-151Z/.traycer/host/host.log) shows a host start (phase=starting, identity-lock acquired) for every launch, but in the failing ones no 'ChatSession: open ready' follows, so the desktop app never attached to the host it started. Each failure was followed by a fast start (6.4 to 6.7 s, the others 11.4 to 11.9 s; the host log shows 'a writer lease whose holder did not advance its heartbeat over 5000ms is treated as abandoned' at the slow starts). On 1.5.3 no A1 row timed out. No profile value can change this. A screen check can click Show details (about 745,590) during a hang and read what it waits for.",
-    "Repair 2026-12-04 on 1.5.4 (checked on screen in the computer account). The Start Page moved: the composer is centered (box x 462 to 1137), the 'Sign in to Codex' banner sits above it, and an optional 'A new Traycer host is available' banner (462,50 676x44, close x at 1113,71) pushes everything down 22 pt. OCR never reads the small grey 'Switch to Terminal' (watch at 380,512 and the night's frames read nothing), so configure.claude now waits for 'Full access' (470,596 170x180), which shows in both layouts, then 5 s. Codex state: model button 985,728, the picker opens downward with 'Search Codex models' (620,758) and the Claude tab at 636,856; both clicks are clickIfText, because in the Claude layout those points can fall on task rows. Claude layout: model button 985,614 > Claude tab 636,742 (no change when already Claude) > Opus 5.5 670 to 724,830 > effort slider (Fast shows for Opus, stops at x 752, 806, 860, 914, 968) third stop 860,964 = High. OCR reads the button as 'OpvS 5.5 Hi9h' or 'OpuS S.5 . Hi9h'. Picking a model writes globalLastRunSettingsByHostId (claude, opus, high, full_access) to Local Storage. openProject: Add folder 640,662 opens the path field, cmd+enter adds it, the popover's 'New worktree' dropdown 914,704 > Local 894,738; the row then reads 'traycer · main'. cmd+n opens a Start Page that keeps folder, model and effort, composer focused. Start Page composer: probe-region read the typed line at y 560 to 577 (the old rect began at 568). The open tabs sync from the Traycer account: about 60 tabs came back after reset, among them unsent drafts 'replay:seed' and 'LEDGERMARK' on Codex GPT-6.1-Sol, so the earlier nights' prompts never ran."
+    "Repair 2026-12-04 on 1.5.4 (checked on screen in the computer account). The Start Page moved: the composer is centered (box x 462 to 1137), the 'Sign in to Codex' banner sits above it, and an optional 'A new Traycer host is available' banner (462,50 676x44, close x at 1113,71) pushes everything down 22 pt. OCR never reads the small grey 'Switch to Terminal' (watch at 380,512 and the night's frames read nothing), so configure.claude now waits for 'Full access' (470,596 170x180), which shows in both layouts, then 5 s. Codex state: model button 985,728, the picker opens downward with 'Search Codex models' (620,758) and the Claude tab at 636,856; both clicks are clickIfText, because in the Claude layout those points can fall on task rows. Claude layout: model button 985,614 > Claude tab 636,742 (no change when already Claude) > Opus 5.5 670 to 724,830 > effort slider (Fast shows for Opus, stops at x 752, 806, 860, 914, 968) third stop 860,964 = High. OCR reads the button as 'OpvS 5.5 Hi9h' or 'OpuS S.5 . Hi9h'. Picking a model writes globalLastRunSettingsByHostId (claude, opus, high, full_access) to Local Storage. openProject: Add folder 640,662 opens the path field, cmd+enter adds it, the popover's 'New worktree' dropdown 914,704 > Local 894,738; the row then reads 'traycer · main'. cmd+n opens a Start Page that keeps folder, model and effort, composer focused. Start Page composer: probe-region read the typed line at y 560 to 577 (the old rect began at 568). The open tabs sync from the Traycer account: about 60 tabs came back after reset, among them unsent drafts 'replay:seed' and 'LEDGERMARK' on Codex GPT-6.1-Sol, so the earlier nights' prompts never ran.",
+    "Repair 2026-12-04, gate gate-traycer-2026-12-04T03-52-48Z-1 on 1.5.4. Task view: the composer is docked at x 600 to 1320 and grows upward as text wraps; one typed line sits at y 850 to 862 (A1 video at 10 to 11 s, box top 832, Full access row 899), two lines at 845 and 868, three at 822, 845 and 868. The old rects (y 804 to 844 and 808 to 840) read the line only after it wrapped: A1 and A2 read 86 characters at the first read, and A8 gave p50 605 ms with 2 misses. activeComposerRect and launchComposerRect are now 605,840 710x36. Tab strip: tabs are 180 pt wide from x 262 to 1342 (six visible, 'v' at 243 and 1357, '+' at 1391), so the old 965,23 hit the third tab from the right, a stream Task ('Here is the edit'), and A11's setup never saw 'unchanged'. longThread 1180,23 is the last tab (open saw THREAD-END in 2.7 s); shortThread is now 1072,23 in the tab before it (close x of that tab at about 1128). A3 new-thread: the new Start Page shows its placeholder about 970 ms after cmd+n and takes keys right after."
   ],
   "agentGuide": "The agent works in tasks; Cmd+N starts a new one. Never change the providers in Settings."
 }
