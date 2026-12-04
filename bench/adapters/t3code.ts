@@ -1,4 +1,5 @@
 // EL-SDK: Claude Agent SDK and `codex app-server` (ADES.md 3.1).
+import { existsSync } from "node:fs";
 import { basename, join } from "node:path";
 import type { Adapter, AdapterContext, RunOptions, Trigger } from "../core/contracts.ts";
 import { restore } from "../core/snapshot.ts";
@@ -34,7 +35,12 @@ const APP_LAUNCH_TIMEOUT_MS = 30_000;
 const QUIT_TIMEOUT_MS = 10_000;
 const WINDOW = { w: 1600, h: 1000 };
 const NEW_THREAD_WORDING = 'ADES.md 3.1: "New thread (A3) | unknown, find in pilot"';
+// A launcher the app writes at every start (T3 Code 0.1.13, `install` in main.cjs); Settings > About > t3 command writes
+// it too. reset() leaves ~/.t3/bin alone, but a home where the app never started has none, and configure runs it before
+// the first launch: the night of 2026-12-03 failed every A block with ENOENT on it.
 const T3_CLI = "~/.t3/bin/t3";
+const T3_CLI_MISSING =
+  "~/.t3/bin/t3 is missing: open T3 Code once in this account, or install it in Settings > About > t3 command";
 const PROJECT_SETTLE_MS = 3_000;
 // `t3 app` right after launch reports success and selects nothing: the app stays on "Choose a project", Cmd+N opens no thread
 // and every key is lost. Checked 2026-11-07 from a clean seed: lost at 0 s, working at 8 s.
@@ -190,6 +196,7 @@ export const t3code: Adapter = {
     writeTextFile(ctx, SETTINGS_PATH, serverSettings(options.agent, options.model, options.effort));
     // RUNBOOK.md 7.1 step 8: the arena copy is a project in the ADE before the block starts. Pilot 2026-10-20:
     // `t3 project add` works with the app closed (0.4 s).
+    if (!ctx.dryRun && !existsSync(join(ctx.home, ".t3", "bin", "t3"))) throw new Error(T3_CLI_MISSING);
     runTool(ctx, [T3_CLI, "project", "add", "--title", "arena", ctx.worktree]);
     // Track C configures a fresh arena while the app is open; Cmd+N opens a thread in the selected project, so select it.
     if ((await pidsFor(ctx, APP_HINTS)).length > 0) runTool(ctx, [T3_CLI, "app", ctx.worktree]);
