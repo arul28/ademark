@@ -23,7 +23,7 @@
     "probe": "xkvw",
     "composerRect": {
       "x": 566,
-      "y": 429,
+      "y": 407,
       "w": 660,
       "h": 37
     },
@@ -46,7 +46,7 @@
     },
     "focusClick": {
       "x": 900,
-      "y": 470
+      "y": 460
     },
     "masks": [
       {
@@ -125,9 +125,9 @@
           "kind": "expectText",
           "region": {
             "x": 620,
-            "y": 503,
+            "y": 480,
             "w": 210,
-            "h": 30
+            "h": 56
           },
           "texts": [
             "Opus 5.5",
@@ -241,6 +241,7 @@
     "2026-12-01, calibration on 0.10.0 at 1600x1000, bench account, branch calib/v2-night-dec01; screenshots and frames in results/calib-2026-12-01/capy/. Launch reopened the old 'replay:seed' tab (k1.png). A click at (218,61) opened the New thread page (k2.png; that first click added a second tab 'New thread', a later click from the replay:seed tab replaced that tab instead, k8.png). The helper's OCR reads '* Claude Opus 5.5 High' in the expectText region 620,503 210x30 of configure.own (k2.png, and again after the relaunch, k10.png), so that region is unchanged. On that page the project and run selectors still sit above the composer (faded: 'fovea', 'Cloud', 'Ask Capy to set up', 'main').",
     "2026-12-01, composerRect on 0.10.0: the composer box is x 560 to 1272, y 424 to 540, and probe-region --search 565,428,660,62 returned 576,439 285x17 (the placeholder going away; ocr_found false). The old 568,432 690x32 left 7 points above the line; the new rect keeps 10 round it and ends before the microphone button at x 1236: 566,429 660x37 (OCR 'ad&markqz' on k3.png, the placeholder on k2.png). An echo there with probe xkvw was Ready at 374 ms (k-echo-new.json). Masks not changed: the page has an animated background over the whole main pane (dirty 241,41 1350x124, 241,167 1350x824 in 258 to 274 of 289 frames) and three dots of the running Captain row in the sidebar (212 to 222, y 165) changed in 286 frames, so settled_ms was null; a mask for the background would cover the composer page itself.",
     "2026-12-01, newThreadComposerRect on 0.10.0: cmd+shift+o opens the compose dialog over the current page (k4.png on the New thread page, k7.png over the replay:seed thread): 'fovea > New thread', the prompt box, Cloud, main and the model button, footer Start and Close. The old thread's transcript and its docked composer stay visible, dimmed, outside the dialog (k7.png: transcript right of x 1160 and below y 408, composer at y 878 to 955). probe-region --search 445,198,700,60 returned 457,211 285x17; the rect is 447,201 690x37 (OCR 'ad&markqz' on k5.png). An echo from the replay:seed thread with cmd+shift+o as the trigger, this region and probe xkvw was Ready at 357 ms (k-echo-dialog.json): the first frame read 'Workedfor 19s' (the old transcript under the region, no xkvw pair), then 'xkvwx'.",
-    "2026-12-01, quit and relaunch on 0.10.0: AppleScript quit now shows 'Quit Capy? This Mac goes offline' with 'Don't ask when nothing is running' (unchecked), Cancel and Quit (default) (k9.png); Enter quit the app, which is what quitAndWait does. Quit while on the New thread page and relaunch reopened that page with the composer focused and the model reading Opus 5.5 High (k10.png), so beforeColdQuit and beforeRelaunchQuit are the same click (218,61) and 1.5 s wait as configure.own, and launchComposerRect stays null."
+    "2026-12-01, quit and relaunch on 0.10.0: AppleScript quit now shows 'Quit Capy? This Mac goes offline' with 'Don't ask when nothing is running' (unchecked), Cancel and Quit (default) (k9.png); Enter quit the app, which is what quitAndWait does. Quit while on the New thread page and relaunch reopened that page with the composer focused and the model reading Opus 5.5 High (k10.png), so beforeColdQuit and beforeRelaunchQuit are the same click (218,61) and 1.5 s wait as configure.own, and launchComposerRect stays null.",
+    "2026-12-04, repair after control-2026-12-03T22-39-59Z-capy-3 (A block exit 1) on 0.10.0, same bundle hash, in the bench account 'computer' of this Mac (Capy machine revyl-<machine id>, workspace with no project at first). Both blocks stopped at configure.own[3]: the goal answered done on the New thread page, but the region 620,503 210x30 held no text. On this page the composer box is x 561 to 1271, y 403 to 517 (22 points higher than on 2026-12-01; the page now shows 'Add project', 'Start without a project' and 'Create a Captain' under the composer, with or without a project chosen), and the model button text 'Claude Opus 5.5 High' is at y 490 to 501. The helper's OCR reads 'Al Claude Opus 5.5 High' in 620,480 210x56, a region that also holds the 2026-12-01 line (y 512 to 523), so the check now uses it. probe-region --search 565,406,660,60 returned 576,417 285x17, so composerRect is 566,407 660x37 (OCR reads 'ademarkqz' there) and focusClick 900,460 (typing landed after that click). The cmd+shift+o dialog is unchanged: probe-region returned 457,211 285x17 again. The account had no project: a project 'capy' was made by hand (New project > Folder on a machine > /Users/computer/arena/capy > cmd+enter > Create capy, Share box closed with escape); the run selector then reads the machine name 'revyl-<machine id>'. activeComposerRect not measured again (no thread with messages in this account)."
   ]
 }
