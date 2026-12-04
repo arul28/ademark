@@ -572,8 +572,8 @@ describe("Conductor and Cloudroom start from the screenshots of 10 Nov (ADEMARK-
     const conditional = lines.filter((line) => line.startsWith("plan: clickIfText"));
     expect(conditional).toEqual([
       "plan: clickIfText pid=0 texts=Get started|started region=1268,364,160,26 at=1551,597 timeoutMs=2000",
-      // 184 (4 Dec): the Update ready banner is 36 pt tall and its close X moved from (1566,26) to (1580,17).
-      "plan: clickIfText pid=0 texts=version|Restart|update|password|ready|new version of Cloudroom|Cloudroom is ready " +
+      // 184/185 (4 Dec): the Update ready / Download banner is 36 pt tall and its close X moved from (1566,26) to (1580,17).
+      "plan: clickIfText pid=0 texts=version|Restart|update|password|ready|new version of Cloudroom|Cloudroom is ready|Download " +
         "region=340,12,860,28 at=1580,17 timeoutMs=2000 confirmGone",
       // 184 (4 Dec): dismiss the 'Turn on your first Loop.' dialog with 'Maybe later', never 'Enable'.
       "plan: clickIfText pid=0 texts=Turn on your first|your first|Turn on region=310,225,620,60 at=561,741 timeoutMs=3000",
@@ -581,20 +581,26 @@ describe("Conductor and Cloudroom start from the screenshots of 10 Nov (ADEMARK-
       "plan: clickIfText pid=0 texts=Get started|started region=1276,489,160,26 at=1559,722 timeoutMs=2000",
       // 179 (1 Dec): the card moved to top 260 on the new-thread route (calib c2.png, c18.png).
       "plan: clickIfText pid=0 texts=Get started|started region=1252,276,160,26 at=1559,529 timeoutMs=2000",
-      // 184 (4 Dec): Loop dialog guard after cmd+n in afterLaunch and before the project goal in openProject.
+      // 184 (4 Dec): Loop dialog guard after cmd+n in afterLaunch.
       "plan: clickIfText pid=0 texts=Turn on your first|your first|Turn on region=310,225,620,60 at=561,741 timeoutMs=2000",
+      // 185 (4 Dec): Refer a friend corner card (top 260 on new-thread route) in afterLaunch.
+      "plan: clickIfText pid=0 texts=REFER A FRIEND|Refer a friend|For life region=1255,275,280,100 at=1563,294 timeoutMs=2000 confirmGone",
+      // 184 (4 Dec): Loop dialog guard before the project goal in openProject.
       "plan: clickIfText pid=0 texts=Turn on your first|your first|Turn on region=310,225,620,60 at=561,741 timeoutMs=2000",
+      // 185 (4 Dec): Refer a friend corner card after the second cmd+n in openProject (past the 25 s mount timer).
+      "plan: clickIfText pid=0 texts=REFER A FRIEND|Refer a friend|For life region=1255,275,280,100 at=1563,294 timeoutMs=2000 confirmGone",
     ]);
     expect(lines.indexOf(conditional[1]!)).toBeLessThan(lines.findIndex((line) => line.includes("settings ui set")));
     // Only the new-thread route puts the 162 and 179 cards there: right after the first cmd+n of afterLaunch and its 2 s
-    // wait, followed by the Loop dialog dismissal and both selector-row guards (184 dropped the fixed Local clicks).
+    // wait, followed by the Loop and Refer a friend dismissals and both selector-row guards (184 dropped the fixed Local clicks).
     const card162 = lines.indexOf(conditional[3]!);
-    expect(lines.slice(card162 - 2, card162 + 5)).toEqual([
+    expect(lines.slice(card162 - 2, card162 + 6)).toEqual([
       "plan: press pid=0 combo=cmd+n",
       "plan: pause ms=2000",
       conditional[3]!,
       conditional[4]!,
       conditional[5]!,
+      conditional[6]!,
       "plan: waitForText pid=0 texts=project|proiect|arena",
       "plan: waitForText pid=0 texts=Full|project|proiect",
     ]);
