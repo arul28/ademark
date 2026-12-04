@@ -1,9 +1,12 @@
 // EL-PTY: official CLI in a PTY with `--dangerously-skip-permissions` (ADES.md 3.8).
-import { existsSync, readFileSync } from "node:fs";
+import { Database } from "bun:sqlite";
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AdapterContext } from "../core/contracts.ts";
 import { linkPath, removePath, runTool, writeTextFile } from "./macos.ts";
 import { profileAdapter } from "./profile.ts";
+import { planMessage } from "./support.ts";
 
 const ORCA_CLI = "/Applications/Orca.app/Contents/Resources/bin/orca";
 const SKILL_NAMES = ["orca-cli", "orchestration"];
@@ -100,10 +103,56 @@ Object.defineProperty(base, "prepareOrchestration", {
   },
 });
 
+// The Orca seed's profile-state.db stores settings.workspaceDir as an absolute path from the account where the seed
+// was saved (for example /Users/ademark/orca/workspaces). On a machine whose bench home is another user (such as
+// /Users/computer on a cloud Mac), `orca orchestration worker-start` fails at worktree_create with Permission denied.
+// Rewrite settings.workspaceDir to <ctx.home>/orca/workspaces right after reset restores the seed, while Orca is
+// closed, and keep content_hash matching sha256(payload) as Orca's profile-state store expects.
+export function syncOrcaWorkspaceDir(ctx: AdapterContext): void {
+  const wanted = join(ctx.home, "orca", "workspaces");
+  if (ctx.dryRun) {
+    ctx.log(planMessage("setOrcaWorkspaceDir", [wanted]));
+    return;
+  }
+  const profilesDir = join(ctx.home, "Library", "Application Support", "Orca", "profiles");
+  if (!existsSync(profilesDir)) return;
+  for (const entry of readdirSync(profilesDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const dbPath = join(profilesDir, entry.name, "profile-state.db");
+    if (!existsSync(dbPath)) continue;
+    const db = new Database(dbPath);
+    try {
+      const table = db
+        .query<{ name: string }, [string]>("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?")
+        .get("profile_state_documents");
+      if (table === null) continue;
+      const row = db
+        .query<{ payload: string }, [string]>("SELECT payload FROM profile_state_documents WHERE domain = ?")
+        .get("settings");
+      if (row === null) continue;
+      const settings = JSON.parse(row.payload) as Record<string, unknown>;
+      if (typeof settings.workspaceDir !== "string" || settings.workspaceDir === wanted) continue;
+      const previous = settings.workspaceDir;
+      settings.workspaceDir = wanted;
+      const payload = JSON.stringify(settings);
+      const contentHash = createHash("sha256").update(payload).digest("hex");
+      db.query("UPDATE profile_state_documents SET payload = ?, content_hash = ? WHERE domain = ?").run(
+        payload,
+        contentHash,
+        "settings",
+      );
+      ctx.log(`reset: orca profile ${entry.name} workspaceDir ${previous} -> ${wanted}`);
+    } finally {
+      db.close();
+    }
+  }
+}
+
 const profileReset = base.reset;
 base.reset = async (ctx: AdapterContext): Promise<void> => {
   await removeOrcaSkills(ctx);
   await profileReset(ctx);
+  syncOrcaWorkspaceDir(ctx);
 };
 
 const profileQuit = base.quit;
