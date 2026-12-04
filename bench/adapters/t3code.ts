@@ -49,6 +49,11 @@ const APP_BOOT_MS = 8_000;
 // a new thread showed Claude Opus 5.5, High, Full access and New worktree, and the reply came from a fresh worktree.
 const SETTINGS_PATH = "~/.t3/userdata/settings.json";
 const SEED_PATHS = [".t3/userdata"];
+// The renderer's Electron profile (T3 Code 0.1.13) keeps its own copy of projects and drafts. Left in place, it outlives
+// reset(): on 2026-12-04 the next launch did not see the arena project the fresh server had, so `t3 app` tried to add it
+// again and failed (ProjectConflictError, "project-create-failed"), and a draft typed before the reset was still listed.
+// With the profile moved aside the app opened on the arena's new thread, with no onboarding.
+const DATA_DIRS = ["~/.t3/userdata", "~/Library/Application Support/t3code-v2"];
 const CLIENT_SETTINGS = "~/.t3/userdata/client-settings.json";
 // Pilot 2026-10-20: the factory `sidebarThreadSortOrder: updated_at` moves a thread when it is opened or answered, so
 // `thread.jump.N` (cmd+1 ... cmd+9) would open a different thread each A11 rep. `created_at` keeps the order fixed.
@@ -142,8 +147,8 @@ export const t3code: Adapter = {
     masks: [{ x: 1300, y: 60, w: 300, h: 240 }],
     // ADES.md 3.1: drive is the `t3` CLI, WebSocket server and CDP; TESTS.md 0.1 shows `cdp` for this ADE.
     drive: "cdp",
-    // ADES.md 3.1: "Data to move aside | ~/.t3/userdata (`state.sqlite`)".
-    dataDirs: ["~/.t3/userdata"],
+    // ADES.md 3.1: "Data to move aside | ~/.t3/userdata (`state.sqlite`)", and the renderer's profile (DATA_DIRS).
+    dataDirs: DATA_DIRS,
     // ADES.md 3.1: the `t3` server is a child of the app unless `t3 service install` is used.
     launchAgents: [],
   },
@@ -179,7 +184,7 @@ export const t3code: Adapter = {
     if (!ctx.dryRun && servers.length > 0) {
       throw new Error(`t3 server survived reset: ${servers.join(", ")}`);
     }
-    moveAside(ctx, "t3code", ["~/.t3/userdata"]);
+    moveAside(ctx, "t3code", DATA_DIRS);
     restoreSeed(ctx, "t3code", SEED_PATHS);
     setJsonKeys(ctx, CLIENT_SETTINGS, CLIENT_SETTINGS_FIXED);
     const dir = cleanSnapshotDir();
