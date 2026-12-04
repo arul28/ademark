@@ -1,7 +1,18 @@
 // EL-PTY: official CLI in node-pty, plus a persistent pty-daemon (ADES.md 3.7). Superset is Paradev since desktop-v2.0.12
 // (2026-12-03): app, helpers and data folders are named Paradev; the bundle id, team and main executable stay.
-import type { AdapterContext, AdeProfile } from "../core/contracts.ts";
-import { CLAUDE_SETTINGS_ENV_KEYS, setenv, syncClaudeSettingsEnv, trustClaudeFolder, trustClaudeTree } from "./macos.ts";
+import { dirname, join } from "node:path";
+import type { AdapterContext, AdeProfile, NativeProc } from "../core/contracts.ts";
+import {
+  CLAUDE_SETTINGS_ENV_KEYS,
+  killPids,
+  procsFor,
+  runTool,
+  setenv,
+  syncClaudeSettingsEnv,
+  trustClaudeFolder,
+  trustClaudeTree,
+  waitGone,
+} from "./macos.ts";
 import { loadProfile, profileAdapter } from "./profile.ts";
 
 const adapter = profileAdapter({
@@ -96,11 +107,45 @@ adapter.configure = async (ctx, options) => {
   scanTrustDirs(ctx);
 };
 
+// 2026-12-04, control-2026-12-03T22-39-59Z-superset-4, A9 rep 1: "window_not_found: pid 86988 has no standard window".
+// After a quit the pty-daemon stays as Contents/MacOS/Superset with ppid 1, and the main-pid pick takes the highest pid
+// of that shape. The pids had wrapped during the night (the kept shells ran from 682 to 99508), so the relaunched app got
+// a lower pid than the daemon and launch resized the daemon. A leftover with a pid above the next free pid is ended
+// before the launch; its kept terminals end with it. Without a wrap the daemon stays, as the app leaves it.
+export function wrappedLeftovers(procs: readonly NativeProc[], appPath: string, nextPid: number): number[] {
+  if (!Number.isInteger(nextPid) || nextPid <= 0) return [];
+  const macos = join(appPath, "Contents", "MacOS");
+  return procs.filter((proc) => proc.ppid === 1 && dirname(proc.path) === macos && proc.pid > nextPid).map((proc) => proc.pid);
+}
+
+const LEFTOVER_EXIT_MS = 5000;
+
+async function endWrappedLeftovers(ctx: AdapterContext): Promise<void> {
+  const appPath = ctx.dryRun ? undefined : loadProfile(adapter.id)?.app.path;
+  if (appPath === undefined) return;
+  const procs = await procsFor(ctx, { bundlePaths: [appPath] });
+  if (!procs.some((proc) => proc.ppid === 1)) return;
+  const nextPid = Number(runTool(ctx, ["/bin/sh", "-c", "echo $$"]).trim());
+  const pids = wrappedLeftovers(procs, appPath, nextPid);
+  if (pids.length === 0) return;
+  ctx.log(`launch: pids wrapped (next ${nextPid}); ending leftover ${pids.join(",")} so the main-pid pick finds the app`);
+  // The daemon ends its sessions on SIGTERM (2026-12-04 note); one that does not end in time gets the harness's kill -9.
+  for (const pid of pids) {
+    try {
+      runTool(ctx, ["kill", String(pid)]);
+    } catch (error) {
+      ctx.log(`launch: kill ${pid}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  killPids(ctx, await waitGone(ctx, pids, LEFTOVER_EXIT_MS));
+}
+
 // 2026-12-04: with machine off, launchd had no DISABLE_UPDATE_CHECK, so 2.0.13 downloaded 2.0.14 at launch and installed
 // it at quit, and the block failed the install check. The app skips its update check on macOS while the variable is set.
 const launchApp = adapter.launch;
 adapter.launch = async (ctx) => {
   setenv(ctx, "DISABLE_UPDATE_CHECK", "1");
+  await endWrappedLeftovers(ctx);
   const launched = await launchApp(ctx);
   syncClaudeEnv(ctx);
   startTrustScan(ctx);
