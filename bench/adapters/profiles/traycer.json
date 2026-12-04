@@ -21,10 +21,10 @@
     "appName": "Traycer",
     "bundleId": "ai.traycer.desktop",
     "composerRect": {
-      "x": 388,
-      "y": 568,
-      "w": 820,
-      "h": 36
+      "x": 470,
+      "y": 550,
+      "w": 660,
+      "h": 40
     },
     "threadRect": {
       "x": 410,
@@ -110,8 +110,8 @@
       {
         "kind": "click",
         "point": {
-          "x": 598,
-          "y": 703
+          "x": 640,
+          "y": 662
         }
       },
       {
@@ -141,8 +141,8 @@
       {
         "kind": "click",
         "point": {
-          "x": 943,
-          "y": 755
+          "x": 914,
+          "y": 704
         }
       },
       {
@@ -152,8 +152,8 @@
       {
         "kind": "click",
         "point": {
-          "x": 917,
-          "y": 797
+          "x": 894,
+          "y": 738
         }
       },
       {
@@ -170,6 +170,17 @@
       {
         "kind": "wait",
         "ms": 800
+      },
+      {
+        "kind": "expectText",
+        "region": {
+          "x": 595,
+          "y": 650,
+          "w": 140,
+          "h": 26
+        },
+        "text": "traycer",
+        "timeoutMs": 5000
       }
     ],
     "configure": {
@@ -177,12 +188,12 @@
         {
           "kind": "expectText",
           "region": {
-            "x": 380,
-            "y": 512,
-            "w": 200,
-            "h": 32
+            "x": 470,
+            "y": 596,
+            "w": 170,
+            "h": 180
           },
-          "text": "Switch to Terminal",
+          "text": "Full access",
           "timeoutMs": 120000
         },
         {
@@ -190,22 +201,61 @@
           "ms": 5000
         },
         {
-          "kind": "click",
+          "kind": "clickIfText",
+          "region": {
+            "x": 462,
+            "y": 50,
+            "w": 676,
+            "h": 44
+          },
+          "texts": [
+            "new Traycer host",
+            "Traycer host is available"
+          ],
           "point": {
-            "x": 1034,
-            "y": 785
-          }
+            "x": 1113,
+            "y": 71
+          },
+          "timeoutMs": 3000,
+          "confirmGone": true
+        },
+        {
+          "kind": "clickIfText",
+          "region": {
+            "x": 462,
+            "y": 545,
+            "w": 676,
+            "h": 30
+          },
+          "texts": [
+            "Sign in to Codex"
+          ],
+          "point": {
+            "x": 985,
+            "y": 728
+          },
+          "timeoutMs": 2000
         },
         {
           "kind": "wait",
           "ms": 1000
         },
         {
-          "kind": "click",
+          "kind": "clickIfText",
+          "region": {
+            "x": 620,
+            "y": 758,
+            "w": 440,
+            "h": 34
+          },
+          "texts": [
+            "Codex models"
+          ],
           "point": {
-            "x": 594,
-            "y": 460
-          }
+            "x": 636,
+            "y": 856
+          },
+          "timeoutMs": 2000
         },
         {
           "kind": "wait",
@@ -222,8 +272,8 @@
         {
           "kind": "click",
           "point": {
-            "x": 1030,
-            "y": 642
+            "x": 985,
+            "y": 614
           }
         },
         {
@@ -233,8 +283,8 @@
         {
           "kind": "click",
           "point": {
-            "x": 594,
-            "y": 801
+            "x": 636,
+            "y": 742
           }
         },
         {
@@ -244,19 +294,19 @@
         {
           "kind": "click",
           "point": {
-            "x": 670,
-            "y": 827
+            "x": 697,
+            "y": 830
           }
         },
         {
           "kind": "wait",
-          "ms": 800
+          "ms": 1000
         },
         {
           "kind": "click",
           "point": {
-            "x": 875,
-            "y": 963
+            "x": 860,
+            "y": 964
           }
         },
         {
@@ -277,12 +327,29 @@
         {
           "kind": "expectText",
           "region": {
-            "x": 950,
-            "y": 625,
-            "w": 190,
+            "x": 900,
+            "y": 596,
+            "w": 180,
             "h": 36
           },
-          "text": "Opus 5.5",
+          "texts": [
+            "Opus",
+            "OpvS 5"
+          ],
+          "timeoutMs": 5000
+        },
+        {
+          "kind": "expectText",
+          "region": {
+            "x": 900,
+            "y": 596,
+            "w": 180,
+            "h": 36
+          },
+          "texts": [
+            "High",
+            "Hi9h"
+          ],
           "timeoutMs": 5000
         }
       ],
@@ -374,7 +441,8 @@
     "A1 launchComposerRect (ADEMARK-55), measured 2026-11-10 on 1.5.3 with control-2026-11-10T08-31-19Z-traycer-2/traycer/A1/rep-01/video.mov. At 0.3 s the window shows 'Setting up Traycer Host...' with Show details and Open settings, which composerRect read. At 3 s it shows the restored layout as grey placeholders, and composerRect read nothing. At 9 s the last task is restored with an empty transcript and its composer docked at the bottom (box x 551 to 1449, y 791 to 904, text line at y 823) already holding 'arkqzadema'. At 9.25 s, the end of the video, the transcript is drawn and composerRect (y 568 to 604) reads its line '...on the parsed date...'; the pair 'ar' of 'parsed' is a probe pair, and that frame was Ready. So the night's 11.8 s was the time until the restored transcript was drawn, the same in every repetition, and a region fault: the app took keys before it. A1 and A2 now read the docked composer, y 804 to 844, which holds its first line with margin and ends above the Full access row at y 873.",
     "2026-11-11: calibration.probe xkvw. The composer's placeholder ('Ask anything, @tag files/folder, or use / to show available commands') holds pairs of the default probe ademarkqz ('de' in folder, and for Traycer 'ma' in commands), and the native rule takes any new probe pair in the region as Ready. On 10 and 11 Nov every A1 and A2 repetition reached Ready on the placeholder (frames.json: the Ready frame reads the placeholder, the caret blinks over its first letter, and no typed letter ever shows, because the typing stops at Ready). No ordinary word has xk, kv, vw or wx, so Ready can only be typed text. The rows of those nights were invalid ('Ready came from text that is not the probe'), never a false time.",
     "2026-11-22, 1.5.4, A11 'long thread not built' (control-2026-11-22T09-46-47Z-traycer-1, all 12 rows; the same on 1.5.3 in control-2026-11-10T08-31-19Z-traycer-2; both top-ups passed). waits/2026-11-22T11-16-09-878Z-New-Reply.png, taken right after the long thread's waitDone, shows the view stopped at 'Step 15 of 1000', the stop button still in the composer, and the scroll button at x 925 to 1075, y 727 to 766 reading 'Distilling…' instead of 'New Reply'; OCR reads nothing there. frames-drain.json reads 'New Reply' in threadRect in every frame from 29.9 s to 420 s, and THREAD-END never. The renderer (renderer/assets/index-CN45YtCZ.js, aria-label 'Scroll to end') shows one button with three labels: the working verb while the turn runs, 'New Reply' once it ended unseen, 'Jump to Latest' otherwise; each click scrolls to the end. bench/adapters/traycer.ts now waits after replay:long-2000 (up to 240 s, untimed) for THREAD-END or 'New Reply' in threadRect and clicks NEW_REPLY_POINT (988,746, inside the button box above) when 'New Reply' shows. Not yet run on the real screen.",
-    "2026-11-22, 1.5.4, A1 timed_out in 4 of 13 rows of traycer-1 (reps 3, 6, 10, 13): timeout-window.png shows the window still on 'Starting Traycer...' with Show details and Open settings (box x 575 to 1025, y 408 to 638) after 60 s. Not a region fault: the other 9 rows were valid with this launchComposerRect (frames.json reads the placeholder then 'xkl'). The host log of that block (~/ademark-aside/traycer/2026-11-22T16-30-07-151Z/.traycer/host/host.log) shows a host start (phase=starting, identity-lock acquired) for every launch, but in the failing ones no 'ChatSession: open ready' follows, so the desktop app never attached to the host it started. Each failure was followed by a fast start (6.4 to 6.7 s, the others 11.4 to 11.9 s; the host log shows 'a writer lease whose holder did not advance its heartbeat over 5000ms is treated as abandoned' at the slow starts). On 1.5.3 no A1 row timed out. No profile value can change this. A screen check can click Show details (about 745,590) during a hang and read what it waits for."
+    "2026-11-22, 1.5.4, A1 timed_out in 4 of 13 rows of traycer-1 (reps 3, 6, 10, 13): timeout-window.png shows the window still on 'Starting Traycer...' with Show details and Open settings (box x 575 to 1025, y 408 to 638) after 60 s. Not a region fault: the other 9 rows were valid with this launchComposerRect (frames.json reads the placeholder then 'xkl'). The host log of that block (~/ademark-aside/traycer/2026-11-22T16-30-07-151Z/.traycer/host/host.log) shows a host start (phase=starting, identity-lock acquired) for every launch, but in the failing ones no 'ChatSession: open ready' follows, so the desktop app never attached to the host it started. Each failure was followed by a fast start (6.4 to 6.7 s, the others 11.4 to 11.9 s; the host log shows 'a writer lease whose holder did not advance its heartbeat over 5000ms is treated as abandoned' at the slow starts). On 1.5.3 no A1 row timed out. No profile value can change this. A screen check can click Show details (about 745,590) during a hang and read what it waits for.",
+    "Repair 2026-12-04 on 1.5.4 (checked on screen in the computer account). The Start Page moved: the composer is centered (box x 462 to 1137), the 'Sign in to Codex' banner sits above it, and an optional 'A new Traycer host is available' banner (462,50 676x44, close x at 1113,71) pushes everything down 22 pt. OCR never reads the small grey 'Switch to Terminal' (watch at 380,512 and the night's frames read nothing), so configure.claude now waits for 'Full access' (470,596 170x180), which shows in both layouts, then 5 s. Codex state: model button 985,728, the picker opens downward with 'Search Codex models' (620,758) and the Claude tab at 636,856; both clicks are clickIfText, because in the Claude layout those points can fall on task rows. Claude layout: model button 985,614 > Claude tab 636,742 (no change when already Claude) > Opus 5.5 670 to 724,830 > effort slider (Fast shows for Opus, stops at x 752, 806, 860, 914, 968) third stop 860,964 = High. OCR reads the button as 'OpvS 5.5 Hi9h' or 'OpuS S.5 . Hi9h'. Picking a model writes globalLastRunSettingsByHostId (claude, opus, high, full_access) to Local Storage. openProject: Add folder 640,662 opens the path field, cmd+enter adds it, the popover's 'New worktree' dropdown 914,704 > Local 894,738; the row then reads 'traycer · main'. cmd+n opens a Start Page that keeps folder, model and effort, composer focused. Start Page composer: probe-region read the typed line at y 560 to 577 (the old rect began at 568). The open tabs sync from the Traycer account: about 60 tabs came back after reset, among them unsent drafts 'replay:seed' and 'LEDGERMARK' on Codex GPT-6.1-Sol, so the earlier nights' prompts never ran."
   ],
   "agentGuide": "The agent works in tasks; Cmd+N starts a new one. Never change the providers in Settings."
 }
