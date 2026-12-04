@@ -9,12 +9,14 @@ import type { NativeEcho } from "../../../core/contracts.ts";
 /** A frames file as the native echo writes it: the Ready frame (t_ns = ready_ns) shows these composer lines. */
 export function writeEchoFrames(path: string, echo: NativeEcho, readyLines: string[] = ["ade"]): void {
   if (echo.ready_ns === null) return;
-  const frames = [
-    { t_ns: echo.t0_ns, source: "pts", ocr: [], dirty_outside_masks: 0, dirty_rects: [] },
-    { t_ns: echo.ready_ns, source: "pts", ocr: readyLines, dirty_outside_masks: 1, dirty_rects: [] },
-  ];
+  const frames: Array<{ t_ns: number; source: string; ocr: string[]; dirty_outside_masks: number; dirty_rects: never[] }> = [];
+  const step = 1_000_000_000;
+  for (let t = echo.t0_ns; t < echo.ready_ns; t += step) {
+    frames.push({ t_ns: t, source: "pts", ocr: [], dirty_outside_masks: 0, dirty_rects: [] });
+  }
+  frames.push({ t_ns: echo.ready_ns, source: "pts", ocr: readyLines, dirty_outside_masks: 1, dirty_rects: [] });
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, `${JSON.stringify({ cleared: true, time_sources: { pts: 2, display: 0, arrival: 0 }, frames })}\n`);
+  writeFileSync(path, `${JSON.stringify({ cleared: true, time_sources: { pts: frames.length, display: 0, arrival: 0 }, frames })}\n`);
 }
 
 export type TimingFailure = "ok" | "timed-out" | "native-failure";

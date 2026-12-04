@@ -341,12 +341,18 @@ export async function launchRow(
   if (firstRead.reason !== null) {
     return timingInvalid(ctx, { ...fields, durationMs }, firstRead.reason, { ...extraNotes, gates, echo, ...firstRead.note });
   }
+  const frameGap = frameGapCheck(ctx, frames.abs, echo.ready_ns);
+  if (frameGap.reason !== null) {
+    return timingInvalid(ctx, { ...fields, durationMs }, frameGap.reason, { ...extraNotes, gates, echo, ...firstRead.note, ...frameGap.note });
+  }
+  const validExtra = { ...options.notesExtra, work_instructions: work, ...firstRead.note, ...frameGap.note };
+  writeNotes(fields.notesPath, { variant, gates, echo, ...validExtra });
   return timingRow(
     ctx,
     {
       ...fields,
       durationMs,
-      notes: `${options.notesPrefix ?? ""}${launchNotes(echo, { ...options.notesExtra, work_instructions: work, ...firstRead.note })}`,
+      notes: `${options.notesPrefix ?? ""}${launchNotes(echo, validExtra)}`,
     },
     echo.ready_ms / 1000,
   );
@@ -509,4 +515,57 @@ export function firstReadCheck(
   const note = probe === PROBE ? { first_read_chars: read.chars } : { first_read_chars: read.chars, probe };
   if (read.chars > LATE_PROBE_LIMIT) return { reason: lateProbeReason(read.chars), note };
   return { reason: read.echo ? null : READY_NOT_PROBE, note };
+}
+
+// CaptureSession.swift configures minimumFrameInterval = 1/60 s (60 Hz) and CommandsEcho.swift / CaptureController.swift
+// cap settle and stop waits at 5 s (300 frame intervals). ScreenCaptureKit only emits frames on dirty rects, so healthy
+// cold starts legitimately sit unchanged up to ~2.5 s while loading (monocode-1 A1: 2.53 s); a gap above 300 frame
+// intervals (5 s) before or at the stop frame marks a capture stall (orca-topup-2 A1: 30.25 s).
+export const CAPTURE_FPS = 60;
+export const CAPTURE_STALL_FRAMES = 300;
+export const CAPTURE_STALL_MS = (CAPTURE_STALL_FRAMES * 1000) / CAPTURE_FPS;
+
+export function captureStallReason(gapMs: number): string {
+  return `capture stalled: ${(gapMs / 1000).toFixed(2)} s frame gap before the stop frame (limit ${(CAPTURE_STALL_MS / 1000).toFixed(0)} s)`;
+}
+
+/**
+ * Largest gap in milliseconds between consecutive captured frames up to and including `stopNs`.
+ * Returns null when the frames file is missing, unreadable, or has fewer than two frames up to `stopNs`.
+ */
+export function maxFrameGapBeforeStopMs(framesPath: string, stopNs: number): number | null {
+  if (!existsSync(framesPath)) return null;
+  let frames: Array<{ t_ns: number }>;
+  try {
+    frames = (JSON.parse(readFileSync(framesPath, "utf8")) as { frames: Array<{ t_ns: number }> }).frames;
+  } catch {
+    return null;
+  }
+  let prev: number | null = null;
+  let maxGapNs = 0;
+  let count = 0;
+  for (const frame of frames) {
+    if (frame.t_ns > stopNs) continue;
+    if (prev !== null) {
+      const gap = frame.t_ns - prev;
+      if (gap > maxGapNs) maxGapNs = gap;
+    }
+    prev = frame.t_ns;
+    count += 1;
+  }
+  return count >= 2 ? maxGapNs / 1_000_000 : null;
+}
+
+/** Rejects a Track A timing row whose capture stalled for more than CAPTURE_STALL_MS before the stop frame. */
+export function frameGapCheck(
+  ctx: TestContext,
+  framesPath: string,
+  stopNs: number | null,
+): { reason: string | null; note: Record<string, unknown> } {
+  if (ctx.instruments.dryRun || stopNs === null) return { reason: null, note: {} };
+  const gapMs = maxFrameGapBeforeStopMs(framesPath, stopNs);
+  if (gapMs === null) return { reason: null, note: {} };
+  const note = { max_frame_gap_ms: Math.round(gapMs * 10) / 10 };
+  if (gapMs > CAPTURE_STALL_MS) return { reason: captureStallReason(gapMs), note };
+  return { reason: null, note };
 }

@@ -8,6 +8,7 @@ import {
   attempt,
   elapsedMs,
   firstRequestAfter,
+  frameGapCheck,
   launchPid,
   readReplayLog,
   receiptFields,
@@ -54,7 +55,13 @@ function rowSet(ctx: TestContext, rep: number, durationMs: number, values: Value
   return VARIANTS.map((variant) => timingRow(ctx, { ...fields, variant }, values[variant]));
 }
 
-function invalidSet(ctx: TestContext, rep: number, durationMs: number, reason: string): ResultRow[] {
+function invalidSet(
+  ctx: TestContext,
+  rep: number,
+  durationMs: number,
+  reason: string,
+  extra: Record<string, unknown> = {},
+): ResultRow[] {
   const frames = receipt(ctx, ID, rep, "frames.json");
   const log = receipt(ctx, ID, rep, "notes.md");
   const fields = {
@@ -65,7 +72,7 @@ function invalidSet(ctx: TestContext, rep: number, durationMs: number, reason: s
     receipts: receiptFields(frames, null, log),
     notesPath: log.abs,
   };
-  return VARIANTS.map((variant) => timingInvalid(ctx, { ...fields, variant }, reason));
+  return VARIANTS.map((variant) => timingInvalid(ctx, { ...fields, variant }, reason, extra));
 }
 
 async function runRep(ctx: TestContext, rep: number): Promise<ResultRow[]> {
@@ -105,13 +112,17 @@ async function runRep(ctx: TestContext, rep: number): Promise<ResultRow[]> {
   if (watch.timed_out || watch.ms === null) {
     return invalidSet(ctx, rep, durationMs, "timed_out");
   }
+  const frameGap = frameGapCheck(ctx, frames.abs, watch.seen_ns);
+  if (frameGap.reason !== null) {
+    return invalidSet(ctx, rep, durationMs, frameGap.reason, { watch, ...frameGap.note });
+  }
   const request = firstRequestAfter(readReplayLog(logPath), SESSION, watch.t0_ns);
   if (request === null) return invalidSet(ctx, rep, durationMs, "no replay request");
 
   const total = watch.ms;
   const before = (request.t_ns - watch.t0_ns) / 1_000_000;
   const onScreen = total - before;
-  const notes = JSON.stringify({ t0_ns: watch.t0_ns, t_request_ns: request.t_ns, session: SESSION });
+  const notes = JSON.stringify({ t0_ns: watch.t0_ns, t_request_ns: request.t_ns, session: SESSION, ...frameGap.note });
   const log = receipt(ctx, ID, rep, "notes.md");
   writeNotes(log.abs, {
     variant: "all",
@@ -121,6 +132,7 @@ async function runRep(ctx: TestContext, rep: number): Promise<ResultRow[]> {
     before_request_ms: before,
     on_screen_ms: onScreen,
     request,
+    ...frameGap.note,
   });
   return rowSet(ctx, rep, durationMs, { total, "before-request": before, "on-screen": onScreen }, notes);
 }
