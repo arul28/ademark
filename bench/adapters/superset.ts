@@ -158,10 +158,42 @@ adapter.send = async (ctx, text) => {
   await sendText(ctx, text);
 };
 
+// 2026-12-04, gate-superset-2026-12-04T16-45-20Z-1, A1 rep 1: "keys failed (exit 4): not_frontmost: pid 42703 is not the
+// frontmost application", and the block ended. A2's quit had left the pty-daemon (42703, ppid 1), so A1's quit found no
+// app: the profile quit took the daemon as the main pid and pressed Enter on it (the Enter that confirms Paradev's "Are
+// you sure you want to quit?"), the front fallback ran `open` on the bundle, and the keys still went to the daemon.
+// The app is the Contents/MacOS process that runs no script of app.asar (host-service.js and pty-daemon.js do).
+const SCRIPT_ARG = /\/app\.asar\/dist\/main\/[^/\s]+\.js(\s|$)/;
+
+export function runsApp(args: string, appPath: string): boolean {
+  const executable = join(appPath, "Contents", "MacOS") + "/";
+  return args.startsWith(executable) && !SCRIPT_ARG.test(args);
+}
+
+async function appRunning(ctx: AdapterContext): Promise<boolean> {
+  const appPath = loadProfile(adapter.id)?.app.path;
+  if (appPath === undefined) return true;
+  const procs = await procsFor(ctx, { bundlePaths: [appPath] });
+  const macos = join(appPath, "Contents", "MacOS");
+  for (const proc of procs) {
+    if (dirname(proc.path) !== macos) continue;
+    let args: string;
+    try {
+      args = runTool(ctx, ["ps", "-o", "args=", "-p", String(proc.pid)]).trim();
+    } catch {
+      // Gone between the listing and the read.
+      continue;
+    }
+    if (runsApp(args, appPath)) return true;
+  }
+  return false;
+}
+
 const quitApp = adapter.quit;
 adapter.quit = async (ctx) => {
   stopTrustScan();
-  await quitApp(ctx);
+  if (ctx.dryRun || (await appRunning(ctx))) await quitApp(ctx);
+  else ctx.log("quit: Paradev is not running (only its pty-daemon or nothing is left); nothing to quit");
   // ctx.env still holds this block's replay URL on Track A: the cleanup passes an empty map on purpose.
   syncClaudeSettingsEnv(ctx, CLAUDE_SETTINGS_ENV_KEYS, {});
 };
