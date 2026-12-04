@@ -5,6 +5,8 @@ import { profileAdapter } from "./profile.ts";
 
 const APP_PATH = "/Applications/Cloudroom.app";
 const APP_BINARY = `${APP_PATH}/Contents/MacOS/Cloudroom`;
+// 184: Squirrel submits this job when it has staged an update; it waits for the app to end and then replaces the bundle.
+const SHIPIT = "dev.cloudroom.gui.ShipIt";
 
 export const cloudroom = profileAdapter({
   id: "cloudroom",
@@ -18,8 +20,9 @@ export const cloudroom = profileAdapter({
   drive: "cli",
   // ADES.md 3.6: "Data to move aside | ~/.cloudroom/skills; thread database path unknown, find in pilot".
   dataDirs: ["~/.cloudroom"],
-  // ADES.md 3.6: KeepAlive LaunchAgent seen on this Mac; boot it out while other ADEs run.
-  launchAgents: ["dev.cloudroom.preview.86e6d7d7b43e198e"],
+  // ADES.md 3.6: KeepAlive LaunchAgent seen on this Mac; boot it out while other ADEs run. Its label hashes the home
+  // folder, so both bench accounts are listed, plus the Squirrel updater job.
+  launchAgents: ["dev.cloudroom.preview.f8aefe896ce44968", "dev.cloudroom.preview.86e6d7d7b43e198e", SHIPIT],
   // ADES.md 3.6: Electron set plus the KeepAlive LaunchAgent.
   vendorDirs: ["~/.cloudroom"],
 });
@@ -46,7 +49,10 @@ cloudroom.reset = async (ctx) => {
   await reset(ctx);
 };
 
+// 2026-12-04: the app updated itself from 184 to 185 at the quit of a control run. Booting the ShipIt job out before the
+// quit keeps the pinned build; it is the updater, not a process the app keeps alive for its own work.
 cloudroom.quit = async (ctx) => {
+  bootout(ctx, SHIPIT);
   try {
     await quit(ctx);
   } catch (error) {
