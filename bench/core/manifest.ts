@@ -2,6 +2,7 @@
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { listAdapters } from "../adapters/registry.ts";
+import { versionOf } from "../adapters/support.ts";
 import { DISPLAYPLACER, parseDisplayplacerMode } from "../ops/machine.ts";
 import type { Manifest } from "./contracts.ts";
 import { hashFile, hashFolder } from "./hash.ts";
@@ -18,6 +19,7 @@ export interface ManifestOptions {
   mode?: Manifest["mode"];
   startedAt?: string;
   adeVersions?: Record<string, { version: string; sha256: string | null }>;
+  cliVersion?: (name: string) => string | null;
   root?: string;
 }
 
@@ -112,10 +114,11 @@ export async function collectManifest(options: ManifestOptions): Promise<Manifes
   const macosBuild = run(["sw_vers", "-buildVersion"]);
   const display = displayNow();
 
+  const readCli = options.cliVersion ?? ((name: string) => versionOf(name).raw);
   const cliVersions: Record<string, string> = {};
-  const claude = tryRun(["claude", "--version"]);
+  const claude = readCli("claude");
   if (claude !== null) cliVersions.claude = claude;
-  const codex = tryRun(["codex", "--version"]);
+  const codex = readCli("codex");
   if (codex !== null) cliVersions.codex = codex;
 
   const tasksDir = tasksRoot();

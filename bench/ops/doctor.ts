@@ -343,7 +343,9 @@ export const CHECKS: readonly DoctorCheck[] = [
           warnings.push(`${name}: no pin`);
           continue;
         }
-        const result = ctx.runner.run([name, "--version"]);
+        const resolved = ctx.runner.run(["/bin/zsh", "-lc", 'whence -p -- "$1"', "_", name]);
+        const bin = resolved.code === 0 ? resolved.stdout.trim().split("\n")[0]?.trim() ?? "" : "";
+        const result = bin.startsWith("/") ? ctx.runner.run([bin, "--version"]) : ctx.runner.run([name, "--version"]);
         if (result.code !== 0) {
           failures.push(`${name}: not installed`);
           continue;
