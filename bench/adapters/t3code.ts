@@ -67,6 +67,9 @@ export interface T3CodeCalibration {
   newThreadShortcut: string | null;
 }
 
+// Repair 2026-12-04 on T3 Code 0.1.13: a scratch gate passed (gate-t3code-2026-12-04T10-13-49Z-1, 1 run, 42 valid rows,
+// A1 to A11, Opus 5.5 high). Cmd+N, the composer focus and composerRect were checked on the screen: unchanged since 0.1.8.
+// One launch showed an "Enjoying T3 Code?" GitHub star popup at the top right; the screen agent dismissed it.
 // ADES.md 3.1 marks the new-thread shortcut as unknown. Pilot 2026-10-20: `mod+n` is bound to `chat.new` in
 // ~/.t3/userdata/keybindings.json, and Cmd+N from ademark-native opened a new thread with the composer focused.
 export const calibration: T3CodeCalibration = { newThreadShortcut: "cmd+n" };
