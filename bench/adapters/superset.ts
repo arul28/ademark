@@ -1,7 +1,7 @@
 // EL-PTY: official CLI in node-pty, plus a persistent pty-daemon (ADES.md 3.7). Superset is Paradev since desktop-v2.0.12
 // (2026-12-03): app, helpers and data folders are named Paradev; the bundle id, team and main executable stay.
 import type { AdapterContext, AdeProfile } from "../core/contracts.ts";
-import { CLAUDE_SETTINGS_ENV_KEYS, syncClaudeSettingsEnv, trustClaudeFolder, trustClaudeTree } from "./macos.ts";
+import { CLAUDE_SETTINGS_ENV_KEYS, setenv, syncClaudeSettingsEnv, trustClaudeFolder, trustClaudeTree } from "./macos.ts";
 import { loadProfile, profileAdapter } from "./profile.ts";
 
 const adapter = profileAdapter({
@@ -93,8 +93,11 @@ adapter.configure = async (ctx, options) => {
   scanTrustDirs(ctx);
 };
 
+// 2026-12-04: with machine off, launchd had no DISABLE_UPDATE_CHECK, so 2.0.13 downloaded 2.0.14 at launch and installed
+// it at quit, and the block failed the install check. The app skips its update check on macOS while the variable is set.
 const launchApp = adapter.launch;
 adapter.launch = async (ctx) => {
+  setenv(ctx, "DISABLE_UPDATE_CHECK", "1");
   const launched = await launchApp(ctx);
   syncClaudeEnv(ctx);
   startTrustScan(ctx);
