@@ -7,11 +7,52 @@ import { launchPid } from "./shared.ts";
 
 export const PROBE_COUNT = 30;
 export const PROBE_INTERVAL_MS = 2_000;
+// Clock.swift:8-11 spreads each probe interval uniformly over +/-20% (intervalNs / 5), and
+// CommandsWatchLag.swift:164-165 sleeps that full jittered interval on every probe including the last.
+export const PROBE_JITTER_DIVISOR = 5;
+// LagRule.swift:5: a probe waits at most 2 s for its echo.
+export const PROBE_MISS_MS = 2_000;
+// KeyPoster.swift:12 and ClearKeys.defaultCombos (:79-80): 10 ms hold per clear combo (default cmd+a, delete).
+export const PROBE_CLEAR_HOLD_MS = 10;
+const DEFAULT_CLEAR_COMBOS = 2;
+// Worst-case time of one probe slot inside ademark-native lag (2,400 ms at the 2 s cadence).
+export const PROBE_MAX_STEP_MS = Math.max(
+  PROBE_MISS_MS,
+  PROBE_INTERVAL_MS + PROBE_INTERVAL_MS / PROBE_JITTER_DIVISOR,
+);
 export const PROBE_STATE_KEY = "C3.probes";
 // The frames files of every probe segment in this block share one counter, so C1's repeats never overwrite.
 export const PROBE_SEGMENT_KEY = "C3.probe.segments";
 // C3 runs once, so every probe frames file belongs to its single repetition.
 export const PROBE_RECEIPT_REP = 1;
+
+// FIFO async mutex shared by the C3 probe and C2 follow-ups so only one ScreenCaptureKit call runs at a time.
+export class CaptureGate {
+  private tail: Promise<void> = Promise.resolve();
+
+  async run<T>(work: () => Promise<T>): Promise<T> {
+    const previous = this.tail;
+    let release!: () => void;
+    this.tail = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await previous;
+    try {
+      return await work();
+    } finally {
+      release();
+    }
+  }
+}
+
+// Size a pre-pause lag segment so its worst-case probe loop plus clear-key holds finish by pause.start_ns
+// (1.5 s before the follow-up time in C2, leaving that margin for process and stream start/stop).
+export function prePauseProbeCount(availableMs: number, clearCount = DEFAULT_CLEAR_COMBOS): number {
+  const clearMs = Math.max(0, clearCount) * PROBE_CLEAR_HOLD_MS;
+  const budgetMs = availableMs - clearMs;
+  if (budgetMs < PROBE_MAX_STEP_MS) return 0;
+  return Math.min(PROBE_COUNT, Math.floor(budgetMs / PROBE_MAX_STEP_MS));
+}
 
 export interface ProbeSample {
   /** When the probe character was posted. */
@@ -66,47 +107,70 @@ export function longestLockMs(locks: readonly LockRun[]): number {
   return locks.reduce((longest, lock) => Math.max(longest, lock.duration_ms), 0);
 }
 
-// Probe segments until `untilNs`, skipping any 3 s pause window around a C2 follow-up. Every segment keeps a
-// frames file, and every probe keeps its slot in `C3.probes` so the order of the lost ones survives.
+// Probe segments until `untilNs`, pausing around C2 follow-ups and sharing `gate` when given so no two
+// ScreenCaptureKit calls overlap. Every segment keeps a frames file, and every probe keeps its slot in `C3.probes`
+// so the order of the lost ones survives.
 export async function runProbe(
   ctx: TestContext,
   untilNs: bigint,
   pauses: readonly ProbePause[] = [],
   stopped: () => boolean = () => false,
+  gate?: CaptureGate,
 ): Promise<ProbeSample[]> {
   const region = ctx.adapter.calibration.activeComposerRect ?? ctx.adapter.calibration.composerRect;
   const pid = launchPid(ctx);
   if (region === null || pid === null) return recordedProbes(ctx);
+  const clearCount =
+    ctx.adapter.calibration.clearKeys && ctx.adapter.calibration.clearKeys.length > 0
+      ? ctx.adapter.calibration.clearKeys.length
+      : DEFAULT_CLEAR_COMBOS;
+  const runLocked = <T>(work: () => Promise<T>): Promise<T> => (gate === undefined ? work() : gate.run(work));
   const dryRun = ctx.instruments.dryRun;
   let segments = 0;
   // A dry run measures nothing; one segment records the plan line and keeps the run short.
   while ((!dryRun || segments === 0) && !stopped() && ctx.instruments.now() < untilNs) {
-    const opened = ctx.instruments.now();
-    const inside = pauses.find((pause) => pause.start_ns <= opened && opened < pause.end_ns);
-    if (inside !== undefined) {
-      if (dryRun) break;
-      await ctx.instruments.sleep(Number(inside.end_ns - opened) / 1_000_000);
-      continue;
-    }
-    // A follow-up must land in a quiet composer, so a segment never crosses a pause window.
-    const nextPause = pauses
-      .filter((pause) => pause.start_ns > opened)
-      .sort((left, right) => Number(left.start_ns - right.start_ns))[0];
-    const segmentEnd = nextPause !== undefined && nextPause.start_ns < untilNs ? nextPause.start_ns : untilNs;
-    const availableMs = Math.max(0, Number(segmentEnd - opened) / 1_000_000);
-    const count = Math.max(1, Math.min(PROBE_COUNT, Math.ceil(availableMs / PROBE_INTERVAL_MS)));
-    segments += 1;
-    const number = nextSegmentNumber(ctx);
-    const frames = receipt(ctx, "C3", PROBE_RECEIPT_REP, `probe-${String(number).padStart(2, "0")}.json`).abs;
-    const measured = await ctx.instruments.lag({
-      pid,
-      region,
-      count,
-      intervalMs: PROBE_INTERVAL_MS,
-      frames,
-      clear: ctx.adapter.calibration.clearKeys,
+    let sleepMs: number | null = null;
+    await runLocked(async () => {
+      const opened = ctx.instruments.now();
+      if (stopped() || opened >= untilNs) return;
+      const inside = pauses.find((pause) => pause.start_ns <= opened && opened < pause.end_ns);
+      if (inside !== undefined) {
+        const target = inside.end_ns < untilNs ? inside.end_ns : untilNs;
+        sleepMs = Math.max(1, Math.ceil(Number(target - opened) / 1_000_000));
+        return;
+      }
+      // A follow-up must land in a quiet composer, so a pre-pause segment is sized to finish before the pause window.
+      const nextPause = pauses
+        .filter((pause) => pause.start_ns > opened)
+        .sort((left, right) => Number(left.start_ns - right.start_ns))[0];
+      const beforePause = nextPause !== undefined && nextPause.start_ns < untilNs;
+      const segmentEnd = beforePause ? nextPause.start_ns : untilNs;
+      const availableMs = Math.max(0, Number(segmentEnd - opened) / 1_000_000);
+      const count = beforePause
+        ? prePauseProbeCount(availableMs, clearCount)
+        : Math.max(1, Math.min(PROBE_COUNT, Math.ceil(availableMs / PROBE_INTERVAL_MS)));
+      if (count === 0) {
+        const target = nextPause!.end_ns < untilNs ? nextPause!.end_ns : untilNs;
+        sleepMs = Math.max(1, Math.ceil(Number(target - opened) / 1_000_000));
+        return;
+      }
+      segments += 1;
+      const number = nextSegmentNumber(ctx);
+      const frames = receipt(ctx, "C3", PROBE_RECEIPT_REP, `probe-${String(number).padStart(2, "0")}.json`).abs;
+      const measured = await ctx.instruments.lag({
+        pid,
+        region,
+        count,
+        intervalMs: PROBE_INTERVAL_MS,
+        frames,
+        clear: ctx.adapter.calibration.clearKeys,
+      });
+      recordSegment(ctx, opened, measured);
     });
-    recordSegment(ctx, opened, measured);
+    if (sleepMs !== null) {
+      if (dryRun) break;
+      await ctx.instruments.sleep(sleepMs);
+    }
   }
   return recordedProbes(ctx);
 }

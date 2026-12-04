@@ -5,7 +5,7 @@ import { loadTask } from "../../core/tasks.ts";
 import type { TestContext } from "../../run/context.ts";
 import { invalidRow, missingCalibration, receipt } from "../../run/kit.ts";
 import type { TestRunner } from "../../run/registry.ts";
-import { runProbe, type ProbePause } from "./probe.ts";
+import { CaptureGate, runProbe, type ProbePause } from "./probe.ts";
 import {
   C2_TASK,
   appCrashed,
@@ -48,6 +48,7 @@ function pauseWindows(t0Ns: bigint, followups: readonly FollowUp[]): ProbePause[
 }
 
 // TESTS.md §4, C2: at the follow-up time, retry every `refused_retry_every_s` until `refused_give_up_s`.
+// Holds `gate` across send, watch, retries and screenshot so the C3 probe never overlaps ScreenCaptureKit capture.
 async function sendFollowup(
   ctx: TestContext,
   window: TaskWindow,
@@ -55,40 +56,43 @@ async function sendFollowup(
   policy: FollowUpPolicy,
   rep: number,
   pid: number,
+  gate: CaptureGate,
 ): Promise<FollowupState> {
   await sleepUntil(ctx, window, followup.at_s * 1_000);
-  const region = ctx.adapter.calibration.threadRect!;
-  const giveUpMs = policy.refused_give_up_s * 1_000;
-  const startedMs = window.elapsedMs();
-  let attempts = 0;
-  let sent_ns = 0;
-  let accepted = false;
-  let delayMs = 0;
-  while (true) {
-    attempts += 1;
-    await ctx.adapter.send(ctx.adapterCtx, followup.text);
-    const sentAt = window.elapsedMs();
-    if (sent_ns === 0) sent_ns = Number(ctx.instruments.now());
-    const frames = receipt(ctx, "C2", rep, `watch-${followup.id}.json`).abs;
-    const seen = await ctx.instruments.watch({
-      pid,
-      text: followup.text.slice(0, PROBE_TEXT_CHARS),
-      region,
-      triggers: [],
-      timeoutS: 5,
-      frames,
-    });
-    delayMs = sentAt - followup.at_s * 1_000;
-    if (!seen.timed_out) {
-      accepted = true;
-      break;
+  return await gate.run(async () => {
+    const region = ctx.adapter.calibration.threadRect!;
+    const giveUpMs = policy.refused_give_up_s * 1_000;
+    const startedMs = window.elapsedMs();
+    let attempts = 0;
+    let sent_ns = 0;
+    let accepted = false;
+    let delayMs = 0;
+    while (true) {
+      attempts += 1;
+      await ctx.adapter.send(ctx.adapterCtx, followup.text);
+      const sentAt = window.elapsedMs();
+      if (sent_ns === 0) sent_ns = Number(ctx.instruments.now());
+      const frames = receipt(ctx, "C2", rep, `watch-${followup.id}.json`).abs;
+      const seen = await ctx.instruments.watch({
+        pid,
+        text: followup.text.slice(0, PROBE_TEXT_CHARS),
+        region,
+        triggers: [],
+        timeoutS: 5,
+        frames,
+      });
+      delayMs = sentAt - followup.at_s * 1_000;
+      if (!seen.timed_out) {
+        accepted = true;
+        break;
+      }
+      if (ctx.instruments.dryRun || window.elapsedMs() - startedMs >= giveUpMs) break;
+      await ctx.instruments.sleep(policy.refused_retry_every_s * 1_000);
     }
-    if (ctx.instruments.dryRun || window.elapsedMs() - startedMs >= giveUpMs) break;
-    await ctx.instruments.sleep(policy.refused_retry_every_s * 1_000);
-  }
-  // queued: the screenshot is the evidence that the ADE showed a queued state.
-  await screenshot(ctx, "C2", rep, `queued-${followup.id}`);
-  return { id: followup.id, sent_ns, accepted, attempts, delayMs };
+    // queued: the screenshot is the evidence that the ADE showed a queued state.
+    await screenshot(ctx, "C2", rep, `queued-${followup.id}`);
+    return { id: followup.id, sent_ns, accepted, attempts, delayMs };
+  });
 }
 
 function invalidPair(ctx: TestContext, rep: number, reason: string, receipts = runReceipts(ctx)): ResultRow[] {
@@ -126,16 +130,17 @@ export const c2: TestRunner = {
     const task = loadTask(C2_TASK);
     const policy = task.followup_policy ?? { refused_retry_every_s: 1, refused_give_up_s: 10 };
     const states = new Map<string, FollowupState>();
+    const gate = new CaptureGate();
     const run = await runTask(ctx, {
       taskId: C2_TASK,
       label: `C2-${rep}`,
       rep,
       prompt: task.prompt,
       background: (c, window) =>
-        runProbe(c, window.untilNs, pauseWindows(window.t0Ns, task.followups), window.stopped),
+        runProbe(c, window.untilNs, pauseWindows(window.t0Ns, task.followups), window.stopped, gate),
       schedule: async (c, window) => {
         for (const followup of [...task.followups].sort((left, right) => left.at_s - right.at_s)) {
-          states.set(followup.id, await sendFollowup(c, window, followup, policy, rep, pid));
+          states.set(followup.id, await sendFollowup(c, window, followup, policy, rep, pid, gate));
         }
       },
     });

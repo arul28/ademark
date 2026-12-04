@@ -293,6 +293,7 @@ ADEMark is built like Terminal-Bench: an open harness that anyone can run, with 
 
 ## Changelog
 
+- 2026-12-04: C2 and the C3 chat-lock probe now share a capture gate so only one `ademark-native` ScreenCaptureKit call runs at a time. Each follow-up waits for any in-flight `lag` probe to finish, the probe stays paused until the follow-up's `watch`, retries and `screenshot` end, and pre-pause probe segments are sized for worst-case +/-20% jitter. Overlapping streams wedged `replayd` and caused `capture_timeout` failures in C2. Track C rows recorded before this change are not comparable and are re-run.
 - 2026-11-20: a night measures the reliability tests too: C2 to C6 and A12 run in their own reliability step after
   orchestration, in `<run>-<ade>-reliability-<n>`, cut at 170 minutes (§6).
 - 2026-11-21: v2.0-draft. Conductor left the field (no public download since 4 November; its v1 rows stay
