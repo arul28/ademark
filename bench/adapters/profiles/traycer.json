@@ -220,105 +220,9 @@
           "confirmGone": true
         },
         {
-          "kind": "clickIfText",
-          "region": {
-            "x": 462,
-            "y": 545,
-            "w": 676,
-            "h": 30
-          },
-          "texts": [
-            "Sign in to Codex"
-          ],
-          "point": {
-            "x": 985,
-            "y": 728
-          },
-          "timeoutMs": 2000
-        },
-        {
-          "kind": "wait",
-          "ms": 1000
-        },
-        {
-          "kind": "clickIfText",
-          "region": {
-            "x": 620,
-            "y": 758,
-            "w": 440,
-            "h": 34
-          },
-          "texts": [
-            "Codex models"
-          ],
-          "point": {
-            "x": 636,
-            "y": 856
-          },
-          "timeoutMs": 2000
-        },
-        {
-          "kind": "wait",
-          "ms": 1000
-        },
-        {
-          "kind": "keys",
-          "combo": "escape"
-        },
-        {
-          "kind": "wait",
-          "ms": 800
-        },
-        {
-          "kind": "click",
-          "point": {
-            "x": 985,
-            "y": 614
-          }
-        },
-        {
-          "kind": "wait",
-          "ms": 1000
-        },
-        {
-          "kind": "click",
-          "point": {
-            "x": 636,
-            "y": 742
-          }
-        },
-        {
-          "kind": "wait",
-          "ms": 1000
-        },
-        {
-          "kind": "click",
-          "point": {
-            "x": 697,
-            "y": 830
-          }
-        },
-        {
-          "kind": "wait",
-          "ms": 1000
-        },
-        {
-          "kind": "click",
-          "point": {
-            "x": 860,
-            "y": 964
-          }
-        },
-        {
-          "kind": "wait",
-          "ms": 800
-        },
-        {
-          "kind": "click",
-          "point": {
-            "x": 800,
-            "y": 300
-          }
+          "kind": "goal",
+          "maxActions": 12,
+          "goal": "You are on Traycer's Start Page. If a top banner says 'A new Traycer host is available', click its X button on the right to close it (never update). Make the model button on the right side of the composer read 'Opus 5.5 · High' with the orange Claude asterisk icon, with the model picker closed and no red 'Sign in to Codex' banner showing. If the button reads 'Select model', wait one second for providers to load, or click it. If the red 'Sign in to Codex to run it.' banner shows or the model is a Codex/GPT model, click the model button to open the picker, then click the orange Claude asterisk icon on the left side of the picker to switch to Claude Code (never click 'Sign in'). On the Claude Code tab, click the model row named exactly 'Opus 5.5' (not 'Default (Opus 5.5)', not 'Sonnet 5.5', not 'Fable', not 'Haiku'). Picking a model can reset effort to Low: check the effort label at the bottom right of the picker, and if it does not read High, click the third stop from the left on the five-stop effort slider (right of the Fast button) until the label reads High. Then close the picker with Escape (or click empty white space above the greeting if Escape does not close it). Leave 'Full access' unchanged, ignore the 'You're all set' toast in the bottom-right corner (never click Open), and never send a message. Answer done only when the picker is closed, no host-update or Codex banner is showing, and the model button reads 'Opus 5.5 · High'."
         },
         {
           "kind": "wait",
@@ -444,7 +348,8 @@
     "2026-11-22, 1.5.4, A1 timed_out in 4 of 13 rows of traycer-1 (reps 3, 6, 10, 13): timeout-window.png shows the window still on 'Starting Traycer...' with Show details and Open settings (box x 575 to 1025, y 408 to 638) after 60 s. Not a region fault: the other 9 rows were valid with this launchComposerRect (frames.json reads the placeholder then 'xkl'). The host log of that block (~/ademark-aside/traycer/2026-11-22T16-30-07-151Z/.traycer/host/host.log) shows a host start (phase=starting, identity-lock acquired) for every launch, but in the failing ones no 'ChatSession: open ready' follows, so the desktop app never attached to the host it started. Each failure was followed by a fast start (6.4 to 6.7 s, the others 11.4 to 11.9 s; the host log shows 'a writer lease whose holder did not advance its heartbeat over 5000ms is treated as abandoned' at the slow starts). On 1.5.3 no A1 row timed out. No profile value can change this. A screen check can click Show details (about 745,590) during a hang and read what it waits for.",
     "Repair 2026-12-04 on 1.5.4 (checked on screen in the computer account). The Start Page moved: the composer is centered (box x 462 to 1137), the 'Sign in to Codex' banner sits above it, and an optional 'A new Traycer host is available' banner (462,50 676x44, close x at 1113,71) pushes everything down 22 pt. OCR never reads the small grey 'Switch to Terminal' (watch at 380,512 and the night's frames read nothing), so configure.claude now waits for 'Full access' (470,596 170x180), which shows in both layouts, then 5 s. Codex state: model button 985,728, the picker opens downward with 'Search Codex models' (620,758) and the Claude tab at 636,856; both clicks are clickIfText, because in the Claude layout those points can fall on task rows. Claude layout: model button 985,614 > Claude tab 636,742 (no change when already Claude) > Opus 5.5 670 to 724,830 > effort slider (Fast shows for Opus, stops at x 752, 806, 860, 914, 968) third stop 860,964 = High. OCR reads the button as 'OpvS 5.5 Hi9h' or 'OpuS S.5 . Hi9h'. Picking a model writes globalLastRunSettingsByHostId (claude, opus, high, full_access) to Local Storage. openProject: Add folder 640,662 opens the path field, cmd+enter adds it, the popover's 'New worktree' dropdown 914,704 > Local 894,738; the row then reads 'traycer · main'. cmd+n opens a Start Page that keeps folder, model and effort, composer focused. Start Page composer: probe-region read the typed line at y 560 to 577 (the old rect began at 568). The open tabs sync from the Traycer account: about 60 tabs came back after reset, among them unsent drafts 'replay:seed' and 'LEDGERMARK' on Codex GPT-6.1-Sol, so the earlier nights' prompts never ran.",
     "Repair 2026-12-04, gate gate-traycer-2026-12-04T03-52-48Z-1 on 1.5.4. Task view: the composer is docked at x 600 to 1320 and grows upward as text wraps; one typed line sits at y 850 to 862 (A1 video at 10 to 11 s, box top 832, Full access row 899), two lines at 845 and 868, three at 822, 845 and 868. The old rects (y 804 to 844 and 808 to 840) read the line only after it wrapped: A1 and A2 read 86 characters at the first read, and A8 gave p50 605 ms with 2 misses. activeComposerRect and launchComposerRect are now 605,840 710x36. Tab strip: tabs are 180 pt wide from x 262 to 1342 (six visible, 'v' at 243 and 1357, '+' at 1391), so the old 965,23 hit the third tab from the right, a stream Task ('Here is the edit'), and A11's setup never saw 'unchanged'. longThread 1180,23 is the last tab (open saw THREAD-END in 2.7 s); shortThread is now 1072,23 in the tab before it (close x of that tab at about 1128). A3 new-thread: the new Start Page shows its placeholder about 970 ms after cmd+n and takes keys right after.",
-    "Repair 2026-12-04 attempt 2 on 1.5.4 (checked on screen). Start Page composer: probe-region read the typed line at y 560 to 577 without the 'A new Traycer host is available' banner and at y 582 to 599 with it. The banner comes back after a relaunch (A1, A2, A9 relaunch without configure), so composerRect is 470,550 560x58, which holds the line in both layouts with about 10 pt margin and ends left of the 'Drafts' pill (x 1040 to 1125). cmd+n appends the new tab at the right end of the strip and the strip shifts left, so the last tab (1180,23) is the newest Task and the tab before it (1072,23) the one built before; checked with tabs 180 pt wide ending at x 1342. Task composer placeholder line at y 857, inside activeComposerRect."
+    "Repair 2026-12-04 attempt 2 on 1.5.4 (checked on screen). Start Page composer: probe-region read the typed line at y 560 to 577 without the 'A new Traycer host is available' banner and at y 582 to 599 with it. The banner comes back after a relaunch (A1, A2, A9 relaunch without configure), so composerRect is 470,550 560x58, which holds the line in both layouts with about 10 pt margin and ends left of the 'Drafts' pill (x 1040 to 1125). cmd+n appends the new tab at the right end of the strip and the strip shifts left, so the last tab (1180,23) is the newest Task and the tab before it (1072,23) the one built before; checked with tabs 180 pt wide ending at x 1342. Task composer placeholder line at y 857, inside activeComposerRect.",
+    "Repair 2026-12-04 Track B (control-2026-12-03T22-39-59Z-traycer-tokens-1, 1.5.4): both attempts failed at steps.configure.claude[19] (expectText Opus/OpvS 5 at 900,596 180x36). Attempt 1 (2026-12-04T12-28-07-309Z-Opus.png and frames) read 'Sonrth s.5 Hi9h' (Sonnet 5.5 High, picker still open): against the live Anthropic API the Claude model list order changed to Default (Opus 5.5) at y 729, Opus 5.5 at y 762, Fable 5.2 at y 796, Sonnet 5.5 at y 830, so the fixed click at 697,830 (which was Opus 5.5 in Track A's offline list where Default (Sonnet 5.5) came first) picked Sonnet 5.5. Attempt 2 (2026-12-04T12-29-18-158Z-Opus.png and frames) read empty OCR because the fixed Codex-to-Claude clicks left the composer in the Codex state (red Sign in to Codex banner, GPT-6.1-Sol High at y 728). Replaced the fixed Codex-switch and model-row clicks with a goal step followed by the calibrated Opus and High expectText checks at 900,596 180x36."
   ],
   "agentGuide": "The agent works in tasks; Cmd+N starts a new one. Never change the providers in Settings."
 }
