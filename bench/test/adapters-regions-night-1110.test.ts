@@ -35,17 +35,27 @@ describe("regions measured on the night's frames (ADEMARK-55)", () => {
     expect(rect.y + rect.h).toBeLessThan(921);
   });
 
-  test("Traycer 1.5.3: A1 and A2 read the docked composer of the restored task, not the transcript", () => {
+  // 2026-12-04: Traycer 1.5.4 replaced the 1.5.3 docked box (y 791 to 904, text line y 823) from 10 Nov.
+  test("Traycer 1.5.4: A1, A2 and A8 read the docked composer of the task view, not the transcript", () => {
     const calibration = getAdapter("traycer").calibration;
     const rect = calibration.launchComposerRect!;
-    // Box x 551 to 1449, y 791 to 904, text line at y 823; the Full access row at y 873.
-    expect(inside(823 - 8, rect) && inside(823 + 8, rect)).toBe(true);
-    expect(rect.y).toBeGreaterThan(791);
-    expect(rect.y + rect.h).toBeLessThan(873 - 8);
-    expect(rect.x).toBeGreaterThan(551);
-    expect(rect.x + rect.w).toBeLessThan(1449);
-    // The transcript line that gave the false Ready ("...the parsed date...", y about 575) is outside.
+    expect(calibration.activeComposerRect).toEqual(rect);
+    // Box x 600 to 1320, top y 832, one typed line at y 850 to 862 (placeholder y 857); Full access row at y 899.
+    expect(inside(850, rect) && inside(862, rect)).toBe(true);
+    expect(inside(857, rect)).toBe(true);
+    expect(rect.y).toBeGreaterThan(832);
+    expect(rect.y + rect.h).toBeLessThan(899 - 8);
+    expect(rect.x).toBeGreaterThan(600);
+    expect(rect.x + rect.w).toBeLessThan(1320);
+    // The transcript line that gave the false Ready ("...the parsed date...", y about 575) and threadRect are outside.
     expect(inside(575, rect)).toBe(false);
+    expect(rect.y).toBeGreaterThan(calibration.threadRect!.y + calibration.threadRect!.h);
+    // Start Page composerRect holds the typed line without (y 560 to 577) and with (y 582 to 599) the host-update banner,
+    // and ends left of the Drafts pill (x 1040).
+    const start = calibration.composerRect!;
+    expect(inside(560, start) && inside(577, start)).toBe(true);
+    expect(inside(582, start) && inside(599, start)).toBe(true);
+    expect(start.x + start.w).toBeLessThan(1040);
   });
 });
 
