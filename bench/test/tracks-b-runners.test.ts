@@ -70,10 +70,14 @@ function sessionLog(cwd: string = worktree): string {
   const dir = join(home, ".claude", "projects", "-tmp-ademark-tracks-b");
   mkdirSync(dir, { recursive: true });
   const path = join(dir, "session.jsonl");
-  const content = readFileSync(join(FIXTURES, "claude-session.jsonl"), "utf8").replaceAll("/tmp/ademark-tracks-b", cwd);
-  const asked = JSON.stringify({ type: "user", isSidechain: false, cwd, message: { role: "user", content: loadTask("B3-real-prompt").prompt } });
-  writeFileSync(path, `${asked}\n${content}`);
   const future = new Date(Date.now() + 3_600_000);
+  const stamp = future.toISOString();
+  const content = readFileSync(join(FIXTURES, "claude-session.jsonl"), "utf8")
+    .replaceAll("/tmp/ademark-tracks-b", cwd)
+    .replaceAll("2026-10-19T10:00:00.000Z", stamp)
+    .replaceAll("2026-10-19T10:00:03.000Z", stamp);
+  const asked = JSON.stringify({ type: "user", isSidechain: false, cwd, timestamp: stamp, message: { role: "user", content: loadTask("B3-real-prompt").prompt } });
+  writeFileSync(path, `${asked}\n${content}`);
   utimesSync(path, future, future);
   return path;
 }
@@ -411,11 +415,82 @@ describe("Track B runners", () => {
 
   test("a capture that disagrees with the session log makes the token rows invalid", async () => {
     const usage = { input_tokens: 1, cache_read_input_tokens: 2, output_tokens: 3 };
-    const line = JSON.stringify({ type: "assistant", cwd: worktree, message: { id: "x", role: "assistant", model: "claude-opus-5-5", content: [], usage } });
+    const future = new Date(Date.now() + 60_000);
+    const line = JSON.stringify({ type: "assistant", cwd: worktree, timestamp: future.toISOString(), message: { id: "x", role: "assistant", model: "claude-opus-5-5", content: [], usage } });
     writeFileSync(logPath, `${readFileSync(logPath, "utf8").split("\n").filter((entry) => entry.includes('"user"')).join("\n")}\n${line}\n`);
-    utimesSync(logPath, new Date(Date.now() + 60_000), new Date(Date.now() + 60_000));
+    utimesSync(logPath, future, future);
     const rows = await run(b1HelloTax, harness("claude", "claude-opus-5-5"), 1);
     expect(rows.every((row) => !row.valid && row.invalid_reason === "capture and session log disagree")).toBe(true);
+  });
+
+  // Synara Track B (2026-12-04): an earlier repetition's Claude process exited during a later repetition and
+  // appended `cost-state`, bumping the old file's mtime past startMs. That old file must not be summed into the rep.
+  test("an old session log touched after startMs by a Claude exit line is excluded from B1", async () => {
+    const dir = join(home, ".claude", "projects", "-tmp-ademark-tracks-b");
+    const oldPath = join(dir, "fdedd9a3.jsonl");
+    const earlier = new Date(Date.now() - 90_000).toISOString();
+    const oldLines = [
+      JSON.stringify({ type: "user", isSidechain: false, sessionId: "fdedd9a3", cwd: worktree, timestamp: earlier, message: { role: "user", content: loadTask("B1-hello").prompt } }),
+      JSON.stringify({
+        type: "assistant",
+        isSidechain: false,
+        sessionId: "fdedd9a3",
+        cwd: worktree,
+        timestamp: earlier,
+        message: {
+          id: "old_msg",
+          role: "assistant",
+          model: "claude-opus-5-5",
+          stop_reason: "end_turn",
+          content: [{ type: "text", text: "Hi!\nledger-ok" }],
+          usage: { input_tokens: 1000, cache_creation_input_tokens: 200, cache_read_input_tokens: 3000, output_tokens: 50 },
+        },
+      }),
+      JSON.stringify({ type: "last-prompt", lastPrompt: loadTask("B1-hello").prompt, sessionId: "fdedd9a3" }),
+      JSON.stringify({ type: "cost-state", sessionId: "fdedd9a3", totalCostUSD: 0.19 }),
+    ].join("\n");
+    writeFileSync(oldPath, `${oldLines}\n`);
+    const future = new Date(Date.now() + 3_600_000);
+    utimesSync(oldPath, future, future);
+
+    const h = harness("claude", "claude-opus-5-5");
+    const rows = await run(b1HelloTax, h, 3);
+    expect(rows.every((row) => row.valid)).toBe(true);
+    const reps = h.state.get("B1.claude.reps") as RepCapture[];
+    expect(reps[0]!.sessionIds).toEqual(["tracks-b-session"]);
+  });
+
+  test("an old session log whose matching prompt predates startMs is excluded even with a late assistant line", async () => {
+    const dir = join(home, ".claude", "projects", "-tmp-ademark-tracks-b");
+    const oldPath = join(dir, "91098d3b.jsonl");
+    const earlier = new Date(Date.now() - 90_000).toISOString();
+    const future = new Date(Date.now() + 3_600_000);
+    const oldLines = [
+      JSON.stringify({ type: "user", isSidechain: false, sessionId: "91098d3b", cwd: worktree, timestamp: earlier, message: { role: "user", content: loadTask("B1-hello").prompt } }),
+      JSON.stringify({
+        type: "assistant",
+        isSidechain: false,
+        sessionId: "91098d3b",
+        cwd: worktree,
+        timestamp: future.toISOString(),
+        message: {
+          id: "late_msg",
+          role: "assistant",
+          model: "claude-opus-5-5",
+          stop_reason: "end_turn",
+          content: [{ type: "text", text: "Late.\nledger-ok" }],
+          usage: { input_tokens: 1000, cache_creation_input_tokens: 200, cache_read_input_tokens: 3000, output_tokens: 50 },
+        },
+      }),
+    ].join("\n");
+    writeFileSync(oldPath, `${oldLines}\n`);
+    utimesSync(oldPath, future, future);
+
+    const h = harness("claude", "claude-opus-5-5");
+    const rows = await run(b1HelloTax, h, 3);
+    expect(rows.every((row) => row.valid)).toBe(true);
+    const reps = h.state.get("B1.claude.reps") as RepCapture[];
+    expect(reps[0]!.sessionIds).toEqual(["tracks-b-session"]);
   });
 
   test("a prompt counts as gone once a model call starts, and a silent app is reported", async () => {
