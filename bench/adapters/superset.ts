@@ -84,6 +84,9 @@ const resetApp = adapter.reset;
 adapter.reset = async (ctx) => {
   stopTrustScan();
   await resetApp(ctx);
+  // 2026-12-04: the first launch of gate-superset-2026-12-04T07-58-45Z-1 still ran the update check (main.log), so the
+  // variable is set here too, before any path can open the app.
+  setenv(ctx, "DISABLE_UPDATE_CHECK", "1");
 };
 
 const configureApp = adapter.configure;
