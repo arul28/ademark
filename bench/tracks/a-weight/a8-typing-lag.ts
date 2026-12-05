@@ -14,6 +14,18 @@ const OUTPUTS = [
 ] as const;
 const PROBES = 60;
 const PROBE_INTERVAL_MS = 250;
+// Nearest-rank p95 picks index ceil(0.95 * n) - 1 (bench/native/Sources/ademark-native/Stats.swift).
+// Below n = ceil(1 / (1 - 0.95)) = 20, ceil(0.95 * n) equals n and p95 collapses to max with zero
+// samples above it.
+export const MIN_P95_PROBES = Math.ceil(1 / (1 - 0.95));
+
+export function p95InvalidReason(echoed: number, requested: number): string | null {
+  if (echoed === 0) return "no probes";
+  if (requested >= MIN_P95_PROBES && echoed < MIN_P95_PROBES) {
+    return `too few echoed probes for p95: ${echoed} of ${requested} (need ${MIN_P95_PROBES})`;
+  }
+  return null;
+}
 
 export const typingLag: TestRunner = {
   id: TEST,
@@ -40,19 +52,22 @@ export const typingLag: TestRunner = {
     }
 
     await openStreams(ctx);
+    const count = smokeCount(ctx, PROBES, SMOKE.a8Probes);
     const lag = await ctx.instruments.lag({
       pid,
       region,
-      count: smokeCount(ctx, PROBES, SMOKE.a8Probes),
+      count,
       intervalMs: PROBE_INTERVAL_MS,
       frames: frames.abs,
       clear: ctx.adapter.calibration.clearKeys,
     });
     const durationMs = elapsedMs(started, ctx.instruments.now());
-    const max = lag.samples_ms.length === 0 ? null : Math.max(...lag.samples_ms);
-    return weightRows(ctx, { ...base, durationMs, notes: `${lag.samples_ms.length} probes, ${lag.lost} lost` }, [
+    const echoed = lag.samples_ms.length;
+    const max = echoed === 0 ? null : Math.max(...lag.samples_ms);
+    const p95Invalid = p95InvalidReason(echoed, count);
+    return weightRows(ctx, { ...base, durationMs, notes: `${echoed} probes, ${lag.lost} lost` }, [
       { variant: "p50", value: lag.p50, unit: "ms" },
-      { variant: "p95", value: lag.p95, unit: "ms" },
+      { variant: "p95", value: lag.p95, unit: "ms", invalidReason: p95Invalid ?? undefined },
       { variant: "max", value: max, unit: "ms", invalidReason: max === null ? "no probes" : undefined },
       { variant: "missed", value: lag.lost, unit: "count" },
     ]);

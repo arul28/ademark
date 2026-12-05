@@ -600,6 +600,44 @@ export interface RunCheck {
   problem: string | null;
   /** Why the token and $ totals cannot be trusted, when the run itself can. */
   tokensProblem: string | null;
+  /** Effort observed on the main thread's requests (`output_config.effort`), or null when none was sent. */
+  observedEffort: string | null;
+}
+
+export function observedEffortOf(
+  main: readonly CaptureRow[],
+  bodyText: (row: CaptureRow) => string | null,
+): string | null {
+  for (const row of main) {
+    const text = bodyText(row);
+    if (text === null) continue;
+    try {
+      const sent = (JSON.parse(text) as { output_config?: { effort?: unknown } }).output_config?.effort;
+      if (typeof sent === "string") return sent;
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
+export function wrongEffortOf(
+  main: readonly CaptureRow[],
+  effort: string | null | undefined,
+  bodyText: (row: CaptureRow) => string | null,
+): string | null {
+  if (!effort) return null;
+  for (const row of main) {
+    const text = bodyText(row);
+    if (text === null) continue;
+    try {
+      const sent = (JSON.parse(text) as { output_config?: { effort?: unknown } }).output_config?.effort;
+      if (typeof sent === "string" && sent !== effort) return sent;
+    } catch {
+      continue;
+    }
+  }
+  return null;
 }
 
 /**
@@ -618,13 +656,18 @@ export function runCheck(o: {
   rows: readonly CaptureRow[];
   prompts: readonly string[];
   model: string | null | undefined;
+  effort?: string | null | undefined;
   bodyText: (row: CaptureRow) => string | null;
   /** The requests that ended after the end of the run (TaskRun.afterEnd). */
   afterEnd?: readonly CaptureRow[];
   /** The handoff codes of this run: they are in its prompt and in no other text of the capture. */
   codes?: readonly string[];
 }): RunCheck {
-  const fail = (problem: string): RunCheck => ({ problem, tokensProblem: null });
+  const fail = (problem: string, observedEffort: string | null = null): RunCheck => ({
+    problem,
+    tokensProblem: null,
+    observedEffort,
+  });
   const completions = o.rows.filter(isCompletion).sort((a, b) => a.t_ns - b.t_ns);
   if (completions.length === 0) return fail("no model request captured");
   const shapes = new Map<CaptureRow, ThreadShape | null>();
@@ -661,21 +704,26 @@ export function runCheck(o: {
   }
   if (main.length === 0) return fail("the prompt never reached the model: no main-thread request captured");
   if (main.every((row) => row.status >= 400)) return fail("the turn failed");
+  const wrongEffort = wrongEffortOf(main, o.effort, o.bodyText);
+  const observedEffort = wrongEffort ?? observedEffortOf(main, o.bodyText);
   const wrong = o.model ? main.find((row) => row.model !== null && row.model !== o.model) : undefined;
-  if (wrong !== undefined) return fail(`wrong model: ${wrong.model}`);
+  if (wrong !== undefined) return fail(`wrong model: ${wrong.model}`, observedEffort);
+  // 2026-12-05: Track B already invalidates a main thread whose output_config.effort differs from the pinned effort.
+  // Checking it here too prevents a wrong-effort C1 run (such as bb-orchestration-1 on xhigh) from publishing as valid.
+  if (wrongEffort !== null) return fail(`wrong effort: ${wrongEffort}`, observedEffort);
   // A request whose last user message answers a tool is an agent in the middle of its work. A title, a quota call and a
   // suggestion call each start a turn of their own, and they do follow a real end. The tool list does not decide it: a
   // client that continues a thread sends none (Diri, 7 Nov). Checked on the captures of 6 and 7 Nov: of 93 turns with a
   // known end in 25 captures, a tool answer followed only where the same turn was still going (Diri's B3).
   const working = (o.afterEnd ?? []).filter(isCompletion).filter((row) => shapeOf(row)?.startsTurn === false);
-  if (working.length > 0) return fail(`the run went on after the end of turn that ended the test: ${working.length} tool answers after it`);
+  if (working.length > 0) return fail(`the run went on after the end of turn that ended the test: ${working.length} tool answers after it`, observedEffort);
   // Only requests to the host of the main thread: on 6 and 7 Nov Cloudroom and bb also asked chatgpt.com for a Codex
   // answer (`/backend-api/codex/responses`) and got 401 each time, because the bench account has no Codex sign-in. Such
   // a refusal at the end says nothing about the run.
   const hosts = new Set(main.map((row) => row.host));
   const last = completions.filter((row) => hosts.has(row.host)).at(-1)!;
-  if (last.status >= 400) return fail(`the run ended on a refused request (status ${last.status}): the Claude plan or the sign-in`);
-  return { problem: null, tokensProblem: completions.some(lacksUsage) ? "a call has no usage" : null };
+  if (last.status >= 400) return fail(`the run ended on a refused request (status ${last.status}): the Claude plan or the sign-in`, observedEffort);
+  return { problem: null, tokensProblem: completions.some(lacksUsage) ? "a call has no usage" : null, observedEffort };
 }
 
 // ---------- resume watch (C4-C6) ----------

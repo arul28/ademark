@@ -342,9 +342,10 @@ describe("A7 Fight Weight", () => {
 
 describe("A8 Typing Lag", () => {
   test("writes p50, p95, max and missed from the lag probes", async () => {
+    const samples = Array.from({ length: 20 }, (_, i) => (i === 19 ? 40 : 11));
     const fake = fakeWeightInstruments(join(dir, "plan.jsonl"), {
       dryRun: false,
-      lag: { samples_ms: [10, 12, 40, 8], p50: 11, p95: 40, lost: 1 },
+      lag: { samples_ms: samples, p50: 11, p95: 38, lost: 1 },
     });
     const adapter = weightAdapter();
     const { ctx } = makeWeightContext({
@@ -358,13 +359,75 @@ describe("A8 Typing Lag", () => {
     expectValidRows(rows);
     expect(rows.map((row) => row.variant)).toEqual(["p50", "p95", "max", "missed"]);
     expect(rows.map((row) => row.unit)).toEqual(["ms", "ms", "ms", "count"]);
-    expect(rows.map((row) => row.value)).toEqual([11, 40, 40, 1]);
+    expect(rows.map((row) => row.value)).toEqual([11, 38, 40, 1]);
+    expect(rows.every((row) => row.valid)).toBe(true);
     expect(rows[0]!.receipts.frames).toBe("fixture-ade/A8/rep-01/frames.json");
 
     const lag = fake.calls.find((call) => call.call === "lag");
     expect(lag?.args.count).toBe(60);
     expect(lag?.args.intervalMs).toBe(250);
     expect(lag?.args.region).toEqual(adapter.calibration.composerRect!);
+  });
+
+  // 2026-12-05: nearest-rank p95 collapses to max below ceil(1 / (1 - 0.95)) = 20 samples (emdash-1 echoed 6/60).
+  test("invalidates p95 when fewer than 20 of 60 probes echo, and keeps smoke runs valid", async () => {
+    for (const echoed of [6, 19]) {
+      const fake = fakeWeightInstruments(join(dir, `plan-a8-${echoed}.jsonl`), {
+        dryRun: false,
+        lag: { samples_ms: Array.from({ length: echoed }, () => 15), p50: 15, p95: 15, lost: 60 - echoed },
+      });
+      const { ctx } = makeWeightContext({
+        root: dir,
+        instruments: fake.instruments,
+        adapter: weightAdapter(),
+        state: new Map<string, unknown>([["launch_pid", 100]]),
+      });
+      const rows = await typingLag.runRep(ctx, 1);
+      expectValidRows(rows);
+      const byVariant = Object.fromEntries(rows.map((row) => [row.variant, row]));
+      expect(byVariant.p95!.valid).toBe(false);
+      expect(byVariant.p95!.value).toBeNull();
+      expect(byVariant.p95!.invalid_reason).toBe(`too few echoed probes for p95: ${echoed} of 60 (need 20)`);
+      expect(byVariant.p50!.valid).toBe(true);
+      expect(byVariant.max!.valid).toBe(true);
+      expect(byVariant.missed!.valid).toBe(true);
+      expect(typingLag.needsExtraRun(rows)).toBe(true);
+    }
+
+    // Zero echoed probes invalidates p50, p95 and max while keeping missed.
+    const empty = fakeWeightInstruments(join(dir, "plan-a8-0.jsonl"), {
+      dryRun: false,
+      lag: { samples_ms: [], p50: null, p95: null, lost: 60 },
+    });
+    const { ctx: emptyCtx } = makeWeightContext({
+      root: dir,
+      instruments: empty.instruments,
+      adapter: weightAdapter(),
+      state: new Map<string, unknown>([["launch_pid", 100]]),
+    });
+    const emptyRows = await typingLag.runRep(emptyCtx, 1);
+    expectValidRows(emptyRows);
+    const emptyByVariant = Object.fromEntries(emptyRows.map((row) => [row.variant, row]));
+    expect(emptyByVariant.p95!.valid).toBe(false);
+    expect(emptyByVariant.p95!.invalid_reason).toBe("no probes");
+    expect(emptyByVariant.max!.invalid_reason).toBe("no probes");
+    expect(emptyByVariant.missed!.valid).toBe(true);
+
+    // Smoke mode asks for 10 probes (< 20): p95 stays valid when probes echo.
+    const smoke = fakeWeightInstruments(join(dir, "plan-a8-smoke.jsonl"), {
+      dryRun: false,
+      lag: { samples_ms: Array.from({ length: 10 }, () => 12), p50: 12, p95: 12, lost: 0 },
+    });
+    const { ctx: smokeCtx } = makeWeightContext({
+      root: dir,
+      instruments: smoke.instruments,
+      adapter: weightAdapter(),
+      state: new Map<string, unknown>([["launch_pid", 100]]),
+      smoke: true,
+    });
+    const smokeRows = await typingLag.runRep(smokeCtx, 1);
+    expectValidRows(smokeRows);
+    expect(smokeRows.every((row) => row.valid)).toBe(true);
   });
 
   test("a missing composerRect gives invalid rows and no lag probe", async () => {

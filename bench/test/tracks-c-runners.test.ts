@@ -121,6 +121,8 @@ interface Call {
   host?: string;
   path?: string;
   model?: string;
+  /** Sent in `output_config.effort` when provided. */
+  effort?: string;
   /** The request ends this long after the first end of turn of the run. */
   afterEndMs?: number;
   /** The last user message answers a tool: an agent in the middle of its work. */
@@ -141,7 +143,13 @@ function callsCapture(clock: { ms: number; endMs?: number }, calls: readonly Cal
     const tools = call.tools === 0 ? [] : [{ name: "Bash" }, { name: "Edit" }, { name: "Agent" }];
     const answer = { role: "user", content: [{ type: "tool_result", tool_use_id: "toolu_1", content: "ok" }] };
     const messages = call.toolAnswer === true ? [{ role: "user", content: call.text }, { role: "assistant", content: "..." }, answer] : [{ role: "user", content: call.text }];
-    const body = { system: "cc_turn_origin=human", metadata: { user_id: JSON.stringify({ session_id: call.session ?? "lead" }) }, tools, messages };
+    const body = {
+      system: "cc_turn_origin=human",
+      metadata: { user_id: JSON.stringify({ session_id: call.session ?? "lead" }) },
+      ...(call.effort === undefined ? {} : { output_config: { effort: call.effort } }),
+      tools,
+      messages,
+    };
     writeFileSync(join(folder, "bodies", `${String(index + 1).padStart(4, "0")}.json`), JSON.stringify(body), "utf8");
   });
   const control: CaptureControl = {
@@ -688,6 +696,30 @@ describe("track C guards before the first real C block", () => {
     // A worker on another model is the app's own choice: only the main thread must run the pinned model.
     const mixed = await c1With([...lead(), ...worker(1, { model: "claude-haiku-4-5" })]);
     expect(reasons(mixed)).toEqual(["valid"]);
+  });
+
+  // 2026-12-05: bb-orchestration-1 sent effort xhigh against the pinned high; runCheck now rejects it like Track B.
+  test("C1 on another effort is invalid and records the observed effort", async () => {
+    const wrong = await c1With([...lead(c1Prompt(), { effort: "xhigh" }), ...worker(1, { effort: "xhigh" })]);
+    expect(reasons(wrong)).toEqual(["wrong effort: xhigh"]);
+    expect(wrong.every((row) => !row.valid && row.value === null)).toBe(true);
+    expect(wrong.find((row) => row.variant === "tokens-total")!.notes).toContain("effort: xhigh");
+    expect(c1.needsExtraRun(wrong)).toBe(false);
+    expectValid(wrong);
+
+    // Matching effort passes and records the observed effort; worker effort is the app's own choice.
+    const ok = await c1With([...lead(c1Prompt(), { effort: "high" }), ...worker(1, { effort: "low" })]);
+    expect(reasons(ok)).toEqual(["valid"]);
+    expect(ok.find((row) => row.variant === "tokens-total")!.notes).toContain("effort: high");
+
+    // C1-solo checks effort the same way.
+    const soloWrong = await c1With(
+      [...lead(c1Prompt(), { effort: "high" }), ...worker(), ...lead(soloPrompt(), { session: "solo", effort: "xhigh" })],
+      "bare-cli",
+    );
+    expect(reasons(soloWrong.slice(0, 8))).toEqual(["valid"]);
+    expect(reasons(soloWrong.slice(8))).toEqual(["wrong effort: xhigh"]);
+    expect(soloWrong.find((row) => row.variant === "solo-tokens-total")!.notes).toContain("effort: xhigh");
   });
 
   test("C1 that ends on a refused request is invalid: a plan at its limit is not a partial build", async () => {
