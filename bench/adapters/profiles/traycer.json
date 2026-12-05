@@ -108,79 +108,21 @@
     ],
     "openProject": [
       {
-        "kind": "click",
-        "point": {
-          "x": 640,
-          "y": 662
-        }
-      },
-      {
-        "kind": "wait",
-        "ms": 1500
-      },
-      {
-        "kind": "keys",
-        "combo": "cmd+a"
-      },
-      {
-        "kind": "type",
-        "text": "${worktree}"
+        "kind": "goal",
+        "maxActions": 16,
+        "allowKeys": [
+          "cmd+a"
+        ],
+        "goal": "You are on Traycer's Start Page. Make the folder selected for this task be ONLY ${worktree} (whose folder name is the last path component of ${worktree}) in Local mode, with any popover closed. Look at the row below the composer, to the right of the host dropdown (e.g. revyl-...): if it already shows a different folder (such as 'traycer · main' when ${worktree} ends in 'traycer-C2-1' or 'traycer-C4-1'), click that folder button to open the folder popover, remove any other folder by clicking its X or remove/trash icon, then click 'Add folder'. If it shows 'Add folder' with no folder attached, click 'Add folder'. When the folder path modal opens (prefilled with a path), press cmd+a, type ${worktree}, and press cmd+enter. After adding ${worktree}, its popover shows a run location dropdown (default 'New worktree'): if it does not already say 'Local', click that dropdown and choose 'Local' (never 'New worktree'). Make sure only ${worktree}'s folder name is listed, then click empty white space above the greeting (such as x=800, y=250) to close the popover. Never change the host, model, effort or 'Full access', and never send a message. Answer done only when the popover is closed and the Start Page shows the exact folder name of ${worktree}."
       },
       {
         "kind": "wait",
         "ms": 800
       },
       {
-        "kind": "keys",
-        "combo": "cmd+enter"
-      },
-      {
-        "kind": "wait",
-        "ms": 2000
-      },
-      {
-        "kind": "click",
-        "point": {
-          "x": 914,
-          "y": 704
-        }
-      },
-      {
-        "kind": "wait",
-        "ms": 1000
-      },
-      {
-        "kind": "click",
-        "point": {
-          "x": 894,
-          "y": 738
-        }
-      },
-      {
-        "kind": "wait",
-        "ms": 1000
-      },
-      {
-        "kind": "click",
-        "point": {
-          "x": 800,
-          "y": 300
-        }
-      },
-      {
-        "kind": "wait",
-        "ms": 800
-      },
-      {
-        "kind": "expectText",
-        "region": {
-          "x": 595,
-          "y": 650,
-          "w": 140,
-          "h": 26
-        },
-        "text": "traycer",
-        "timeoutMs": 5000
+        "kind": "goal",
+        "maxActions": 1,
+        "goal": "Only look, click nothing. On Traycer's Start Page, verify that no popover or dialog is open, the folder button below the composer (and 'What's next on the list? in ...') shows the exact folder name of ${worktree} (the last path component of ${worktree}, including any suffix like -C2-1, -C4-1 or -C5-1), and the model button still reads 'Opus 5.5 · High'. Answer done if true, or fail and say what the screen shows."
       }
     ],
     "configure": {
@@ -349,7 +291,8 @@
     "Repair 2026-12-04 on 1.5.4 (checked on screen in the computer account). The Start Page moved: the composer is centered (box x 462 to 1137), the 'Sign in to Codex' banner sits above it, and an optional 'A new Traycer host is available' banner (462,50 676x44, close x at 1113,71) pushes everything down 22 pt. OCR never reads the small grey 'Switch to Terminal' (watch at 380,512 and the night's frames read nothing), so configure.claude now waits for 'Full access' (470,596 170x180), which shows in both layouts, then 5 s. Codex state: model button 985,728, the picker opens downward with 'Search Codex models' (620,758) and the Claude tab at 636,856; both clicks are clickIfText, because in the Claude layout those points can fall on task rows. Claude layout: model button 985,614 > Claude tab 636,742 (no change when already Claude) > Opus 5.5 670 to 724,830 > effort slider (Fast shows for Opus, stops at x 752, 806, 860, 914, 968) third stop 860,964 = High. OCR reads the button as 'OpvS 5.5 Hi9h' or 'OpuS S.5 . Hi9h'. Picking a model writes globalLastRunSettingsByHostId (claude, opus, high, full_access) to Local Storage. openProject: Add folder 640,662 opens the path field, cmd+enter adds it, the popover's 'New worktree' dropdown 914,704 > Local 894,738; the row then reads 'traycer · main'. cmd+n opens a Start Page that keeps folder, model and effort, composer focused. Start Page composer: probe-region read the typed line at y 560 to 577 (the old rect began at 568). The open tabs sync from the Traycer account: about 60 tabs came back after reset, among them unsent drafts 'replay:seed' and 'LEDGERMARK' on Codex GPT-6.1-Sol, so the earlier nights' prompts never ran.",
     "Repair 2026-12-04, gate gate-traycer-2026-12-04T03-52-48Z-1 on 1.5.4. Task view: the composer is docked at x 600 to 1320 and grows upward as text wraps; one typed line sits at y 850 to 862 (A1 video at 10 to 11 s, box top 832, Full access row 899), two lines at 845 and 868, three at 822, 845 and 868. The old rects (y 804 to 844 and 808 to 840) read the line only after it wrapped: A1 and A2 read 86 characters at the first read, and A8 gave p50 605 ms with 2 misses. activeComposerRect and launchComposerRect are now 605,840 710x36. Tab strip: tabs are 180 pt wide from x 262 to 1342 (six visible, 'v' at 243 and 1357, '+' at 1391), so the old 965,23 hit the third tab from the right, a stream Task ('Here is the edit'), and A11's setup never saw 'unchanged'. longThread 1180,23 is the last tab (open saw THREAD-END in 2.7 s); shortThread is now 1072,23 in the tab before it (close x of that tab at about 1128). A3 new-thread: the new Start Page shows its placeholder about 970 ms after cmd+n and takes keys right after.",
     "Repair 2026-12-04 attempt 2 on 1.5.4 (checked on screen). Start Page composer: probe-region read the typed line at y 560 to 577 without the 'A new Traycer host is available' banner and at y 582 to 599 with it. The banner comes back after a relaunch (A1, A2, A9 relaunch without configure), so composerRect is 470,550 560x58, which holds the line in both layouts with about 10 pt margin and ends left of the 'Drafts' pill (x 1040 to 1125). cmd+n appends the new tab at the right end of the strip and the strip shifts left, so the last tab (1180,23) is the newest Task and the tab before it (1072,23) the one built before; checked with tabs 180 pt wide ending at x 1342. Task composer placeholder line at y 857, inside activeComposerRect.",
-    "Repair 2026-12-04 Track B (control-2026-12-03T22-39-59Z-traycer-tokens-1, 1.5.4): both attempts failed at steps.configure.claude[19] (expectText Opus/OpvS 5 at 900,596 180x36). Attempt 1 (2026-12-04T12-28-07-309Z-Opus.png and frames) read 'Sonrth s.5 Hi9h' (Sonnet 5.5 High, picker still open): against the live Anthropic API the Claude model list order changed to Default (Opus 5.5) at y 729, Opus 5.5 at y 762, Fable 5.2 at y 796, Sonnet 5.5 at y 830, so the fixed click at 697,830 (which was Opus 5.5 in Track A's offline list where Default (Sonnet 5.5) came first) picked Sonnet 5.5. Attempt 2 (2026-12-04T12-29-18-158Z-Opus.png and frames) read empty OCR because the fixed Codex-to-Claude clicks left the composer in the Codex state (red Sign in to Codex banner, GPT-6.1-Sol High at y 728). Replaced the fixed Codex-switch and model-row clicks with a goal step followed by the calibrated Opus and High expectText checks at 900,596 180x36."
+    "Repair 2026-12-04 Track B (control-2026-12-03T22-39-59Z-traycer-tokens-1, 1.5.4): both attempts failed at steps.configure.claude[19] (expectText Opus/OpvS 5 at 900,596 180x36). Attempt 1 (2026-12-04T12-28-07-309Z-Opus.png and frames) read 'Sonrth s.5 Hi9h' (Sonnet 5.5 High, picker still open): against the live Anthropic API the Claude model list order changed to Default (Opus 5.5) at y 729, Opus 5.5 at y 762, Fable 5.2 at y 796, Sonnet 5.5 at y 830, so the fixed click at 697,830 (which was Opus 5.5 in Track A's offline list where Default (Sonnet 5.5) came first) picked Sonnet 5.5. Attempt 2 (2026-12-04T12-29-18-158Z-Opus.png and frames) read empty OCR because the fixed Codex-to-Claude clicks left the composer in the Codex state (red Sign in to Codex banner, GPT-6.1-Sol High at y 728). Replaced the fixed Codex-switch and model-row clicks with a goal step followed by the calibrated Opus and High expectText checks at 900,596 180x36.",
+    "Repair 2026-12-05 Track C reliability (control-2026-12-03T22-39-59Z-traycer-reliability-4, 1.5.4): two bugs found on screen. (1) C4 rep 1 called configure() while Traycer was still on C2's Task tab (composer docked at y~840, waits/2026-12-05T12-10-11-571Z-Full-access.png), so configure.claude timed out waiting for 'Full access' at Start Page y=596..776. traycer.ts configure() now presses cmd+n and waits 800 ms whenever a prompt has been sent since launch() to open a fresh Start Page tab first. (2) C2/rep-01/screenshot-start.png showed 'traycer · main' instead of 'traycer-C2-1', because fixed openProject clicks assumed an empty 'Add folder' button and did not replace the folder already attached by launch(); C2 therefore ran in ~/arena/traycer and graded all 3 follow-ups 'not applied'. steps.openProject now uses a goal step (allowKeys cmd+a) plus a 1-action check goal so it both attaches a fresh folder and replaces an existing folder with the exact ${worktree} in Local mode."
   ],
   "agentGuide": "The agent works in tasks; Cmd+N starts a new one. Never change the providers in Settings."
 }
