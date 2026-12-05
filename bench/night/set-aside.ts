@@ -126,6 +126,16 @@ export const SET_ASIDE: readonly SetAside[] = [
       "control-2026-12-03T22-39-59Z-synara-1/synara/A2/rep-01/video.mov",
     date: "2026-12-05",
   })),
+  {
+    run: "control-2026-12-03T22-39-59Z",
+    ade: "synara",
+    test: "A2",
+    attempt: "topup-1",
+    reason:
+      "default probe ademarkqz matched ar in placeholder Synara on A2 rep-01 before focus, so clearKeys ran unfocused and left a draft that rep-02 fired Ready on",
+    evidence: "control-2026-12-03T22-39-59Z-synara-topup-1/synara/A2/rep-02/frames.json",
+    date: "2026-12-05",
+  },
 ];
 
 /** The name of the attempt folder an entry names, without the `-dry` of a dry run. */
