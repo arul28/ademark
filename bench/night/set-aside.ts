@@ -113,6 +113,19 @@ export const SET_ASIDE: readonly SetAside[] = [
     evidence: "control-2026-12-03T22-39-59Z-synara-reliability-2/rows.jsonl",
     date: "2026-12-05",
   })),
+  ...["A1", "A2"].map((test) => ({
+    run: "control-2026-12-03T22-39-59Z",
+    ade: "synara",
+    test,
+    attempt: "1",
+    reason:
+      "launchComposerRect was null so composerRect (y=890..922) missed the active-thread launch composer (y=923..939) " +
+      "and only fired Ready ~4.5 s late when the probe wrapped onto a second line",
+    evidence:
+      "control-2026-12-03T22-39-59Z-synara-1/synara/A1/rep-01/video.mov and " +
+      "control-2026-12-03T22-39-59Z-synara-1/synara/A2/rep-01/video.mov",
+    date: "2026-12-05",
+  })),
 ];
 
 /** The name of the attempt folder an entry names, without the `-dry` of a dry run. */
