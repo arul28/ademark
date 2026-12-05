@@ -156,6 +156,30 @@ export const SET_ASIDE: readonly SetAside[] = [
     evidence: "control-2026-12-03T22-39-59Z-synara-topup-3/synara/A2/rep-01/video.mov",
     date: "2026-12-05",
   },
+  ...["C2", "C3", "C5"].map((test) => ({
+    run: "control-2026-12-03T22-39-59Z",
+    ade: "t3code",
+    test,
+    attempt: "reliability-2",
+    reason:
+      "ran before commit 9ab838c added COMPOSER_FOCUS to t3code.ts: Cmd+N left focus on the project selector, pasting the C2/C5 prompts into the Command Palette and timing out at 900 s with empty diff",
+    evidence:
+      "control-2026-12-03T22-39-59Z-t3code-reliability-2/t3code/C2/rep-01/screenshot-queued-C2-F1.png and " +
+      "control-2026-12-03T22-39-59Z-t3code-reliability-2/t3code/C5/rep-01/screenshot-fault.png",
+    date: "2026-12-05",
+  })),
+  ...["C2", "C3", "C5"].map((test) => ({
+    run: "control-2026-12-03T22-39-59Z",
+    ade: "monocode",
+    test,
+    attempt: "reliability-4",
+    reason:
+      "configure.claude left the Effort submenu open over the composer when the Sessions sidebar was open, blocking paste/Enter so C2/C3/C5 timed out at 900 s with empty diff",
+    evidence:
+      "control-2026-12-03T22-39-59Z-monocode-reliability-4/monocode/C2/rep-01/screenshot-queued-C2-F1.png and " +
+      "control-2026-12-03T22-39-59Z-monocode-reliability-4/monocode/C5/rep-01/screenshot-fault.png",
+    date: "2026-12-05",
+  })),
 ];
 
 /** The name of the attempt folder an entry names, without the `-dry` of a dry run. */
