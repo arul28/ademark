@@ -76,6 +76,43 @@ export const SET_ASIDE: readonly SetAside[] = [
     evidence: "control-2026-11-10T08-31-19Z-bb-1/bb/A1/rep-01/frames.json and control-2026-11-10T08-31-19Z-bb-1/bb/A1/rep-01/video.mov",
     date: "2026-11-11",
   })),
+  // Audit of 2026-12-04/05 on the cloud night (control-2026-12-03T22-39-59Z): rows made valid before issues #87 to #90.
+  {
+    run: "control-2026-12-03T22-39-59Z",
+    ade: "orca",
+    test: "A1",
+    attempt: "topup-2",
+    reason: "ScreenCaptureKit stalled 30.2 s before Ready in all five valid rows (issue #88)",
+    evidence: "control-2026-12-03T22-39-59Z-orca-topup-2/orca/A1/rep-02/frames.json",
+    date: "2026-12-05",
+  },
+  {
+    run: "control-2026-12-03T22-39-59Z",
+    ade: "emdash",
+    test: "A8",
+    attempt: "1",
+    reason: "only 6 of 60 typing probes echoed (unfocused terminal), collapsing p95 to max (issue #90)",
+    evidence: "control-2026-12-03T22-39-59Z-emdash-1/rows.jsonl",
+    date: "2026-12-05",
+  },
+  {
+    run: "control-2026-12-03T22-39-59Z",
+    ade: "bb",
+    test: "C1",
+    attempt: "orchestration-1",
+    reason: "main thread sent effort xhigh instead of pinned high on all 188 Opus requests (issue #89)",
+    evidence: "control-2026-12-03T22-39-59Z-bb-orchestration-1/rows.jsonl",
+    date: "2026-12-05",
+  },
+  ...["C2", "C3"].map((test) => ({
+    run: "control-2026-12-03T22-39-59Z",
+    ade: "synara",
+    test,
+    attempt: "reliability-2",
+    reason: "recorded before the C2/C3 capture gate change (issue #87), not comparable with later runs",
+    evidence: "control-2026-12-03T22-39-59Z-synara-reliability-2/rows.jsonl",
+    date: "2026-12-05",
+  })),
 ];
 
 /** The name of the attempt folder an entry names, without the `-dry` of a dry run. */
