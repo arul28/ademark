@@ -1,6 +1,6 @@
 // EL-SDK: Claude Agent SDK 0.3.296 and `codex app-server` (ADES.md 3.4).
 import type { AdapterContext } from "../core/contracts.ts";
-import { mainPid, pidsFor, runTool, waitGone } from "./macos.ts";
+import { mainPid, pause, pidsFor, press, runTool, waitGone } from "./macos.ts";
 import { profileAdapter } from "./profile.ts";
 
 const APP = { bundlePaths: ["/Applications/Synara.app"] };
@@ -35,6 +35,19 @@ export const synara = profileAdapter({
 export async function terminateMain(ctx: AdapterContext): Promise<void> {
   const pid = await mainPid(ctx, APP);
   if (pid === null) return;
+  // 2026-12-05 (synara-topup-2): Synara buffers probe keys in Electron IPC while hydrating on launch, so ~10 keys
+  // drain into the composer after echo()'s clearKeys runs at Ready. Because Synara persists unsent composer drafts
+  // across graceful SIGTERM, rep 2+ reopened with leftover probe text. Clearing the composer right before SIGTERM
+  // (untimed, after echo() finishes) ensures every launch repetition starts from an empty draft.
+  if (!ctx.dryRun) {
+    try {
+      await press(ctx, pid, "cmd+a");
+      await press(ctx, pid, "delete");
+      await pause(ctx, 500);
+    } catch {
+      // App may already be exiting or have no window; proceed to SIGTERM.
+    }
+  }
   const pids = await pidsFor(ctx, APP);
   try {
     runTool(ctx, ["kill", "-TERM", String(pid)]);

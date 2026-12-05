@@ -136,6 +136,16 @@ export const SET_ASIDE: readonly SetAside[] = [
     evidence: "control-2026-12-03T22-39-59Z-synara-topup-1/synara/A2/rep-02/frames.json",
     date: "2026-12-05",
   },
+  {
+    run: "control-2026-12-03T22-39-59Z",
+    ade: "synara",
+    test: "A2",
+    attempt: "topup-2",
+    reason:
+      "IPC-buffered probe keys drained after echo() clearKeys and persisted across SIGTERM, so rep-02 reopened with leftover draft text from rep-01",
+    evidence: "control-2026-12-03T22-39-59Z-synara-topup-2/synara/A2/rep-02/frames.json",
+    date: "2026-12-05",
+  },
 ];
 
 /** The name of the attempt folder an entry names, without the `-dry` of a dry run. */
