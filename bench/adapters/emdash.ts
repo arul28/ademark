@@ -157,11 +157,22 @@ emdash.newThread = async (ctx) => {
   taskOpened = true;
 };
 
+// Inside calibrated threadRect (328,85,1260,780): after Create Task submits, Emdash 1.2.14 can leave the terminal
+// unfocused (hollow cursor in emdash-1 A8, 54/60 probes lost). Clicking the terminal focuses it for A8 and follow-ups.
+const TERMINAL_FOCUS: Point = { x: 800, y: 500 };
+const TERMINAL_FOCUS_WAIT_MS = 1200;
+
 const sendText = emdash.send;
 emdash.send = async (ctx, text) => {
-  taskSentAt = taskOpened ? Date.now() : null;
+  const created = taskOpened;
+  taskSentAt = created ? Date.now() : null;
   taskOpened = false;
   await sendText(ctx, text);
+  if (created) {
+    const pid = (await mainPid(ctx, APP)) ?? 0;
+    await pause(ctx, TERMINAL_FOCUS_WAIT_MS);
+    await click(ctx, pid, TERMINAL_FOCUS);
+  }
 };
 
 const waitTurn = emdash.waitDone;
