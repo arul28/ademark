@@ -1294,10 +1294,16 @@ describe("Ready must come from the probe, not from ordinary text (ADEMARK-55 rev
       paseo: "Message the agent, tag @files, or use /commands and /skills",
       orca: "claude --plugin-dir '/Users/ademark/Library/Application Support/orca/claude-agent-view/e60884a74ded385a14bb/orca-agent-view' '--dangerously-skip-permissions' '--effort' 'high' '--resume' '559ef064-7853-42f5-9cd6-166e962c550b'",
     };
+    const expectedProbe: Record<string, string> = {
+      bb: "xkvw",
+      traycer: "xkvw",
+      paseo: "xkvw",
+      orca: "xkqz",
+    };
     for (const [ade, placeholder] of Object.entries(placeholders)) {
       const profile = JSON.parse(readFileSync(join(import.meta.dir, "..", "adapters", "profiles", `${ade}.json`), "utf8")) as { calibration: { probe?: string } };
       const probe = profile.calibration.probe!;
-      expect(probe).toBe("xkvw");
+      expect(probe).toBe(expectedProbe[ade]);
       const letters = placeholder.toLowerCase().replace(/[^a-z]/g, " ");
       // The default probe has a pair in the placeholder; the profile's probe has none.
       expect(pairs("ademarkqz").some((pair) => letters.includes(pair))).toBe(true);
@@ -1307,7 +1313,9 @@ describe("Ready must come from the probe, not from ordinary text (ADEMARK-55 rev
     }
     // Typed text of that probe is an echo, with a misread letter and the caret too.
     for (const line of ["xkvw", "xkv", "kvwxkl", "> xkvwxkvw", "xkyw xk"]) expect(`${line}: ${lineHoldsProbe(line, "xkvw")}`).toBe(`${line}: true`);
+    for (const line of ["xkqz", "xkq", "kqzxkl", "> xkqzxkqz"]) expect(`${line}: ${lineHoldsProbe(line, "xkqz")}`).toBe(`${line}: true`);
     expect(lineHoldsProbe("ademarkqz", "xkvw")).toBe(false);
+    expect(lineHoldsProbe("ademarkqz", "xkqz")).toBe(false);
     expect(probeRunLength("xkvwxkvwxk", "xkvw")).toBe(10);
     expect(probeRunLength("Ask anything", "xkvw")).toBeLessThanOrEqual(1);
   });

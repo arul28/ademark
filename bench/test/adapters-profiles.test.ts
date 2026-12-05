@@ -382,9 +382,14 @@ describe("validateProfile", () => {
         expect(json.steps.beforeColdQuit).toEqual([{ kind: "click", point: { x: 218, y: 61 } }, { kind: "wait", ms: 1500 }]);
         expect(json.steps.beforeRelaunchQuit).toEqual(json.steps.beforeColdQuit);
       }
+      // 2026-12-05, Paradev 2.0.14: cmd+n returns from a workspace terminal to /new-workspace before quit so A1/A2 land in composerRect.
+      if (json.ade === "superset") {
+        expect(json.steps.beforeColdQuit).toEqual([{ kind: "keys", combo: "cmd+n" }, { kind: "wait", ms: 1500 }]);
+        expect(json.steps.beforeRelaunchQuit).toEqual(json.steps.beforeColdQuit);
+      }
     }
     // The folder is not read in a fixed order.
-    expect([...users].sort()).toEqual(["capy", "conductor", "orca"]);
+    expect([...users].sort()).toEqual(["capy", "conductor", "orca", "superset"]);
   });
 
   // 2026-11-10 (ADEMARK-53): every Orca A3 video showed the probe in a fresh shell ("command not found: dclaude").
