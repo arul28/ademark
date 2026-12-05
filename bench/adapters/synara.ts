@@ -1,6 +1,6 @@
 // EL-SDK: Claude Agent SDK 0.3.296 and `codex app-server` (ADES.md 3.4).
 import type { AdapterContext } from "../core/contracts.ts";
-import { mainPid, pause, pidsFor, press, runTool, waitGone } from "./macos.ts";
+import { click, mainPid, pause, pidsFor, press, runTool, waitGone } from "./macos.ts";
 import { profileAdapter } from "./profile.ts";
 
 const APP = { bundlePaths: ["/Applications/Synara.app"] };
@@ -35,15 +35,21 @@ export const synara = profileAdapter({
 export async function terminateMain(ctx: AdapterContext): Promise<void> {
   const pid = await mainPid(ctx, APP);
   if (pid === null) return;
-  // 2026-12-05 (synara-topup-2): Synara buffers probe keys in Electron IPC while hydrating on launch, so ~10 keys
-  // drain into the composer after echo()'s clearKeys runs at Ready. Because Synara persists unsent composer drafts
-  // across graceful SIGTERM, rep 2+ reopened with leftover probe text. Clearing the composer right before SIGTERM
-  // (untimed, after echo() finishes) ensures every launch repetition starts from an empty draft.
+  // 2026-12-05 (synara-topup-2, synara-topup-3): Synara shows the "Introducing Remote Connections" modal shortly
+  // after launch, stealing focus from the composer before echo()'s clearKeys runs (cmd+a then highlights the whole
+  // page behind the modal instead of clearing the composer). Because Synara persists unsent composer drafts across
+  // graceful SIGTERM, rep 2+ reopened with leftover probe text. Dismissing the modal with Escape, clicking the
+  // active composer (750,930) and pressing cmd+a + delete right before SIGTERM (untimed, after echo() finishes)
+  // ensures every launch repetition starts from an empty draft.
   if (!ctx.dryRun) {
     try {
+      await press(ctx, pid, "escape");
+      await pause(ctx, 150);
+      await click(ctx, pid, { x: 750, y: 930 });
+      await pause(ctx, 100);
       await press(ctx, pid, "cmd+a");
       await press(ctx, pid, "delete");
-      await pause(ctx, 500);
+      await pause(ctx, 400);
     } catch {
       // App may already be exiting or have no window; proceed to SIGTERM.
     }
