@@ -400,15 +400,16 @@ describe("validateProfile", () => {
     expect(Object.keys(json.excludeTests ?? {})).toEqual(["A3"]);
   });
 
-  test("only Conductor's profile relaunches a blank window", async () => {
+  test("only Conductor and MonoCode relaunch a blank window", async () => {
     const { readdirSync, readFileSync } = await import("node:fs");
     const folder = join(import.meta.dir, "..", "adapters", "profiles");
     const users = readdirSync(folder)
       .filter((name) => name.endsWith(".json"))
       .map((file) => JSON.parse(readFileSync(join(folder, file), "utf8")) as { ade: string; blankRelaunchMs?: number })
       .filter((json) => json.blankRelaunchMs !== undefined)
-      .map((json) => json.ade);
-    expect(users).toEqual(["conductor"]);
+      .map((json) => json.ade)
+      .sort();
+    expect(users).toEqual(["conductor", "monocode"]);
   });
 
   test("a non-object is rejected once", () => {
@@ -719,5 +720,53 @@ describe("Superset's openProject types nothing by itself (2.0.8)", () => {
     expect(goals[1]!.goal).not.toContain("'superset'");
     expect(goals[0]!.goal).toContain("Make it read the name of the folder ${worktree}");
     expect(steps.at(-1)).toBe(goals[1]!);
+  });
+});
+
+describe("Track C openProject fixes (Cloudroom focus and Emdash project page)", () => {
+  test("Cloudroom openProject focuses the composer after the arena selector goal", () => {
+    const profile = loadProfile("cloudroom");
+    const steps = profile.steps.openProject;
+    const click = steps.at(-2);
+    const wait = steps.at(-1);
+    const rect = profile.calibration.composerRect!;
+    expect(click?.kind).toBe("click");
+    if (click?.kind === "click") {
+      expect(click.point.x).toBeGreaterThanOrEqual(rect.x);
+      expect(click.point.x).toBeLessThanOrEqual(rect.x + rect.w);
+      expect(click.point.y).toBeGreaterThanOrEqual(rect.y);
+      expect(click.point.y).toBeLessThanOrEqual(rect.y + rect.h);
+    }
+    expect(wait).toEqual({ kind: "wait", ms: 300 });
+  });
+
+  test("Emdash openProject uses cmd+shift+n from any workspace screen and does not re-toggle auto-approve", async () => {
+    const profile = loadProfile("emdash");
+    const steps = profile.steps.openProject;
+    expect(steps[6]).toEqual({
+      kind: "expectText",
+      region: { x: 0, y: 0, w: 1600, h: 1000 },
+      texts: ["Open project", "Give feedback", "feedback", "Automations"],
+      timeoutMs: 60000,
+    });
+    expect(steps[7]).toEqual({ kind: "keys", combo: "cmd+shift+n" });
+    // Auto-approve toggle (576,533) is global per provider and must not sit inside openProject.
+    expect(steps.some((step) => step.kind === "click" && step.point.x === 576 && step.point.y === 533)).toBe(false);
+
+    const { getAdapter } = await import("../adapters/registry.ts");
+    const { captureContext } = await import("./adapters-fake.ts");
+    const adapter = getAdapter("emdash");
+    const { ctx, lines } = captureContext({ worktree: "/tmp/home/arena/emdash" });
+    await adapter.reset(ctx);
+    lines.length = 0;
+    await adapter.configure(ctx, { model: null, effort: null, server: "live", agent: "claude" });
+    await adapter.launch(ctx);
+    expect(lines.filter((line) => line === "plan: click pid=0 at=576,533 count=1")).toHaveLength(1);
+    // Second openProject (Track C fresh arena) must not toggle auto-approve back off.
+    lines.length = 0;
+    ctx.worktree = "/tmp/home/arena/emdash-C2-1";
+    await adapter.configure(ctx, { model: null, effort: null, server: "live", agent: "claude" });
+    expect(lines.some((line) => line === "plan: press pid=0 combo=cmd+shift+n")).toBe(true);
+    expect(lines.some((line) => line === "plan: click pid=0 at=576,533 count=1")).toBe(false);
   });
 });

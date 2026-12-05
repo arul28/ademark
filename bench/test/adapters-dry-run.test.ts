@@ -305,7 +305,11 @@ describe("t3code dry run", () => {
 
     lines.length = 0;
     await t3code.newThread(ctx);
-    expect(lines).toEqual(["plan: press pid=0 combo=cmd+n"]);
+    expect(lines).toEqual([
+      "plan: press pid=0 combo=cmd+n",
+      "plan: pause ms=500",
+      "plan: click pid=0 at=700,472 count=1",
+    ]);
 
     lines.length = 0;
     await t3code.send(ctx, "hi there");

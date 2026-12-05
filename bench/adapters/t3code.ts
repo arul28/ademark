@@ -4,6 +4,7 @@ import { basename, join } from "node:path";
 import type { Adapter, AdapterContext, RunOptions, Trigger } from "../core/contracts.ts";
 import { restore } from "../core/snapshot.ts";
 import {
+  click,
   isRealRun,
   killPids,
   moveAside,
@@ -42,6 +43,11 @@ const T3_CLI = "~/.t3/bin/t3";
 const T3_CLI_MISSING =
   "~/.t3/bin/t3 is missing: open T3 Code once in this account, or install it in Settings > About > t3 command";
 const PROJECT_SETTLE_MS = 3_000;
+// Inside calibrated composerRect (x 548..1268, y 448..496, text line y 472). Verified on 1600x1000 C1
+// screenshot-start.png (control-2026-12-03T22-39-59Z-t3code-orchestration-3): when already on New thread,
+// Cmd+N leaves focus on the project selector, so paste is ignored and Enter opens the Projects picker.
+const COMPOSER_FOCUS = { x: 700, y: 472 };
+const NEW_THREAD_FOCUS_MS = 500;
 // `t3 app` right after launch reports success and selects nothing: the app stays on "Choose a project", Cmd+N opens no thread
 // and every key is lost. Checked 2026-11-07 from a clean seed: lost at 0 s, working at 8 s.
 const APP_BOOT_MS = 8_000;
@@ -207,7 +213,10 @@ export const t3code: Adapter = {
     if (!ctx.dryRun && !existsSync(join(ctx.home, ".t3", "bin", "t3"))) throw new Error(T3_CLI_MISSING);
     runTool(ctx, [T3_CLI, "project", "add", "--title", "arena", ctx.worktree]);
     // Track C configures a fresh arena while the app is open; Cmd+N opens a thread in the selected project, so select it.
-    if ((await pidsFor(ctx, APP_HINTS)).length > 0) runTool(ctx, [T3_CLI, "app", ctx.worktree]);
+    if ((await pidsFor(ctx, APP_HINTS)).length > 0) {
+      runTool(ctx, [T3_CLI, "app", ctx.worktree]);
+      await pause(ctx, PROJECT_SETTLE_MS);
+    }
   },
   async launch(ctx: AdapterContext): Promise<{ pid: number }> {
     isRealRun(ctx);
@@ -232,6 +241,8 @@ export const t3code: Adapter = {
       calibration.newThreadShortcut ??
       missingValue(ctx, "newThreadShortcut", NEW_THREAD_WORDING, "<newThreadShortcut>");
     await press(ctx, pidOrZero(), shortcut);
+    await pause(ctx, NEW_THREAD_FOCUS_MS);
+    await click(ctx, pidOrZero(), COMPOSER_FOCUS);
     state.since = Date.now();
   },
   async send(ctx: AdapterContext, text: string): Promise<void> {
