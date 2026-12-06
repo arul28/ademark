@@ -4,7 +4,6 @@
 // "chooser": centred headline over a strip of the apps tested, mark over name, the way apple.com lists its Macs.
 // "keynote": a black stage edge to edge, one very large line, the pink only on the full stop, the orb below.
 import Mark from "./Mark.astro";
-import { REQUEST_ADE_URL } from "../data/links";
 import { ADES } from "../data/results";
 
 interface Props {
@@ -12,7 +11,6 @@ interface Props {
 }
 const { variant } = Astro.props;
 const apps = [...ADES].sort((a, b) => a.name.localeCompare(b.name));
-const chevron = `<svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 ---
 <section class:list={["hero", variant]} data-apple-hero={variant}>
   {variant === "product" && <canvas class="sphere" aria-hidden="true" data-sphere data-decals={JSON.stringify(apps.map((a) => a.mark).filter(Boolean))}></canvas>}
@@ -23,7 +21,6 @@ const chevron = `<svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true
     </p>
     <div class="ctas enter" style="--d:250ms" data-ctas>
       <a class="pill" href="#results">See results</a>
-      <a class="more" href={REQUEST_ADE_URL}>Request an ADE <Fragment set:html={chevron} /></a>
     </div>
 
     {variant === "chooser" && (

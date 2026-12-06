@@ -17,8 +17,6 @@
   <a href="FAIRNESS.md">Fairness</a>
   &nbsp;·&nbsp;
   <a href="https://github.com/zqkra/ademark/releases/latest">Download</a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/zqkra/ademark/issues/new?template=ade-request.yml">Request an ADE</a>
 </p>
 
 # ADEMark
@@ -150,9 +148,9 @@ Changes: [CHANGELOG.md](CHANGELOG.md).
 | `.github/` | Issue forms and the images of this README |
 | `results/` | Gitignored. Raw rows of your own local runs |
 
-## Request an ADE or report a number
+## Report a number
 
-[Request an ADE](https://github.com/zqkra/ademark/issues/new?template=ade-request.yml) and vote on requests with a thumbs up. If a number looks wrong, [open a wrong-number issue](https://github.com/zqkra/ademark/issues/new?template=wrong-number.yml). See [CONTRIBUTING.md](CONTRIBUTING.md).
+If a number looks wrong, [open a wrong-number issue](https://github.com/zqkra/ademark/issues/new?template=wrong-number.yml). See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

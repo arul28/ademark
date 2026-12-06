@@ -360,8 +360,7 @@ ADEs whose calibration gate is `ok`.
 ### 5.1 Check that it can enter
 
 An ADE enters when it is a macOS desktop app, publicly downloadable, that runs coding agents on a local repository
-(METHODOLOGY.md §2). Open an [ADE request](https://github.com/zqkra/ademark/issues/new?template=ade-request.yml) first
-if you want to know whether someone is already on it.
+(METHODOLOGY.md §2). Search the open pull requests first to see whether someone is already on it.
 
 ### 5.2 Pick the closest profile to copy
 
@@ -681,8 +680,7 @@ The screen agent sends screenshots of the app window to its model provider (Open
 - **Results from your Mac**: open the
   [share-results form](https://github.com/zqkra/ademark/issues/new?template=share-results.yml) and attach the three
   files of §8. Every submission shows its hardware and macOS version.
-- **A new ADE**: open an [ADE request](https://github.com/zqkra/ademark/issues/new?template=ade-request.yml), or send a
-  pull request with the files of §5.3 to §5.6, the gate file when your gate passed, and a passing `cd bench && bun test`.
+- **A new ADE**: send a pull request with the files of §5.3 to §5.6, the gate file when your gate passed, and a passing `cd bench && bun test`.
 - **A wrong number**: open a [wrong-number issue](https://github.com/zqkra/ademark/issues/new?template=wrong-number.yml)
   with the test ID and your evidence.
 

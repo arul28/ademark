@@ -10,7 +10,6 @@ import {
   GUIDE_URL,
   METHOD_URL,
   REPO_URL,
-  REQUEST_ADE_URL,
   SHARE_RESULTS_URL,
   WRONG_NUMBER_URL,
   issueUrl,
@@ -311,7 +310,7 @@ const chapters: { id: string; title: string; blocks: Block[] }[] = [
         p: `Everything lives in one <a href="${REPO_URL}">public repository</a>: the harness, the tests, the rows of both editions and this site. To measure an ADE on your own Mac, hand the repository to your coding agent. <a href="${AGENTS_URL}">AGENTS.md</a> tells it what to run and what only you can do. <a href="${GUIDE_URL}">GUIDE.md</a> is the full procedure.`,
       },
       {
-        p: `Each ADE is driven by a small adapter and a profile that says how to launch the app, send a prompt, wait for the answer and quit. To add one, write both, pass its calibration gate and open a pull request. Or <a href="${REQUEST_ADE_URL}">request it</a> and vote with a thumbs up.`,
+        p: `Each ADE is driven by a small adapter and a profile that says how to launch the app, send a prompt, wait for the answer and quit. To add one, write both, pass its calibration gate and open a pull request.`,
       },
       {
         p: `If a number looks wrong, open a <a href="${WRONG_NUMBER_URL}">wrong-number issue</a> with the test, the app and what you saw. Corrections land in the repository and in the <a href="${CHANGELOG_URL}">changelog</a>.`,
