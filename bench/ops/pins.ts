@@ -11,8 +11,8 @@ import type { Pin, PinsFile } from "./doctor.ts";
 import { readPins } from "./doctor.ts";
 import type { OpsRunner } from "./runner.ts";
 import { defaultOpsRunner } from "./runner.ts";
+import { RUN_USER } from "../core/run-user.ts";
 
-const RUN_USER = "ademark";
 const PROFILE_DIR = join(repoRoot, "bench", "adapters", "profiles");
 const GATE_DIR = join(repoRoot, "bench", "adapters", "gates");
 
@@ -39,11 +39,15 @@ export type CliResolve = (command: string) => { version: string | null; path: st
 
 // claude, codex and ghostty are command line tools or helpers, not field apps: the pin is the `--version` string
 // doctor compares. codex is recorded only when installed; the bench measures Claude only, so it is never required.
+// Prefer the agent-shell resolved binary (`resolve`) so version and binary_sha256 come from the claude agents run.
 export function cliPin(name: string, runner: OpsRunner, resolve: CliResolve = versionOf): Pin | null {
-  const result = runner.run([name, "--version"]);
-  const version = result.code === 0 ? parseVersionOutput(result.stdout) : null;
   const found = resolve(name);
-  const pinned = version ?? found.version;
+  let pinned = found.version;
+  if (pinned === null) {
+    const byPath = found.path !== null ? runner.run([found.path, "--version"]) : null;
+    const result = byPath !== null && byPath.code === 0 ? byPath : runner.run([name, "--version"]);
+    pinned = result.code === 0 ? parseVersionOutput(result.stdout) : null;
+  }
   if (pinned === null) return null;
   const pin: Pin = { version: pinned };
   if (found.path !== null && existsSync(found.path)) pin.binary_sha256 = hashFile(found.path);

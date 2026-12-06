@@ -45,7 +45,8 @@ interface Scenario {
   snapshot: boolean;
   gitDirty: number;
   onAc: boolean;
-  lowPower: number;
+  lowPower: number | null;
+  battery?: boolean;
   dnd: boolean;
   pfAnchor: string;
   seeds: boolean;
@@ -277,10 +278,11 @@ function scenarioRunner(scenario: Scenario): OpsRunner {
       }
       if (command === "pmset") {
         if (second === "-g" && third === "batt") {
-          return result(0, scenario.onAc ? "Now drawing from 'AC Power'\n" : "Now drawing from 'Battery Power'\n");
+          const batt = scenario.battery === false ? "" : " -InternalBattery-0 (id=1)\t100%; charged;\n";
+          return result(0, (scenario.onAc ? "Now drawing from 'AC Power'\n" : "Now drawing from 'Battery Power'\n") + batt);
         }
         if (second === "-g" && third === "custom") {
-          return result(0, `AC Power:\n lowpowermode         ${scenario.lowPower}\n`);
+          return result(0, scenario.lowPower === null ? "AC Power:\n sleep                0\n" : `AC Power:\n lowpowermode         ${scenario.lowPower}\n`);
         }
       }
       if (command === "osascript") return result(0, "120\n");
@@ -427,6 +429,14 @@ describe("doctor", () => {
       "pf anchor empty",
       "seeds",
     ]);
+  });
+
+  test("a virtual Mac with no battery and no Low Power Mode setting passes; a laptop with an unreadable one does not", async () => {
+    const pick = CHECKS.filter((entry) => entry.name === "AC power and Low Power Mode off");
+    const virtual = await runDoctor({ ...options({ ...happyScenario(), lowPower: null, battery: false }), checks: pick });
+    expect(virtual.results[0]!.status).toBe("ok");
+    const laptop = await runDoctor({ ...options({ ...happyScenario(), lowPower: null }), checks: pick });
+    expect(laptop.results[0]!.status).toBe("fail");
   });
 
   test("--agent without codex skips the Codex login and the adapters that run none of the agents", async () => {

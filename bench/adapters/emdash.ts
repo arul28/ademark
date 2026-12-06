@@ -39,6 +39,14 @@ const TELEMETRY_OFF: readonly Point[] = [
 ];
 const SETTINGS_SETTLE_MS = 1200;
 
+// Auto-approve permissions toggle inside the Create Task modal. Stored per (host, providerId) in Emdash
+// (providerSettingsKeySchema), so clicking it once per reset turns it on for all projects without toggling it off
+// when Track C runs openProject again for a fresh arena.
+const AUTO_APPROVE_TOGGLE: Point = { x: 576, y: 533 };
+const AUTO_APPROVE_OPEN_MS = 1500;
+const AUTO_APPROVE_SETTLE_MS = 600;
+const AUTO_APPROVE_CLOSE_MS = 800;
+
 // With an agent session alive, quit asks "Quit Emdash?" and Cancel holds the focus, so the Return of the profile adapter's
 // quit cancels it. cmd+enter is the dialog's Quit. With no session the app is gone before the dialog wait ends.
 const QUIT_DIALOG_MS = 1500;
@@ -127,7 +135,16 @@ emdash.reset = async (ctx) => {
 const launchApp = emdash.launch;
 emdash.launch = async (ctx) => {
   const launched = await launchApp(ctx);
-  if (freshData) await clickThrough(ctx, TELEMETRY_OFF, SETTINGS_SETTLE_MS);
+  if (freshData) {
+    const pid = (await mainPid(ctx, APP)) ?? 0;
+    await press(ctx, pid, "cmd+n");
+    await pause(ctx, AUTO_APPROVE_OPEN_MS);
+    await click(ctx, pid, AUTO_APPROVE_TOGGLE);
+    await pause(ctx, AUTO_APPROVE_SETTLE_MS);
+    await press(ctx, pid, "escape");
+    await pause(ctx, AUTO_APPROVE_CLOSE_MS);
+    await clickThrough(ctx, TELEMETRY_OFF, SETTINGS_SETTLE_MS);
+  }
   freshData = false;
   return launched;
 };
@@ -140,11 +157,22 @@ emdash.newThread = async (ctx) => {
   taskOpened = true;
 };
 
+// Inside calibrated threadRect (328,85,1260,780): after Create Task submits, Emdash 1.2.14 can leave the terminal
+// unfocused (hollow cursor in emdash-1 A8, 54/60 probes lost). Clicking the terminal focuses it for A8 and follow-ups.
+const TERMINAL_FOCUS: Point = { x: 800, y: 500 };
+const TERMINAL_FOCUS_WAIT_MS = 1200;
+
 const sendText = emdash.send;
 emdash.send = async (ctx, text) => {
-  taskSentAt = taskOpened ? Date.now() : null;
+  const created = taskOpened;
+  taskSentAt = created ? Date.now() : null;
   taskOpened = false;
   await sendText(ctx, text);
+  if (created) {
+    const pid = (await mainPid(ctx, APP)) ?? 0;
+    await pause(ctx, TERMINAL_FOCUS_WAIT_MS);
+    await click(ctx, pid, TERMINAL_FOCUS);
+  }
 };
 
 const waitTurn = emdash.waitDone;

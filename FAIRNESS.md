@@ -1,6 +1,6 @@
 # ADEMark fairness ledger
 
-Version: v1.0, 2026-10-19 (first results published 2026-11-12).
+Version: v1.1, 2026-12-06 (first results published 2026-11-12, v2 results 2026-12-06).
 
 This file lists every objection we expect, our verdict, what we changed, and where you can check it.
 [METHODOLOGY.md](METHODOLOGY.md) is the source of truth for test IDs and names.
@@ -53,6 +53,20 @@ Results are published whatever they show, including results that contradict the 
 - **What we did:** ADEMark sells nothing to vendors and lives on donations. No donation buys inclusion, exclusion,
   position, grades, tasks or publication timing.
 - **Verify:** BUSINESS.md.
+
+### K7. "Theo paid for the subscriptions and builds T3 Code. T3 Code gets a pass."
+- **Verdict:** Valid as a concern.
+- **What we did:** The help is disclosed on the site, in METHODOLOGY.md §7 and in BUSINESS.md §3. It buys nothing:
+  T3 Code runs the same adapter steps, settings and gates as every other ADE, and its v2 results are reported the same
+  way, including the tests where it is among the slowest (first word, typing lag) and the gaps our harness caused.
+- **Verify:** `bench/adapters/t3code.ts`, the T3 Code rows in `data/v2/`, and the set-aside entries for T3 Code in
+  `bench/night/set-aside.ts`.
+
+### K8. "Revyl gave you the machine, so Revyl decides what you publish."
+- **Verdict:** Not valid.
+- **What we did:** Revyl provided the cloud Mac and makes no ADE in the field. It has no say in the field, the method,
+  the results or the timing of a publication.
+- **Verify:** BUSINESS.md §3.
 
 ## 2. Field and claims
 
@@ -361,6 +375,14 @@ Results are published whatever they show, including results that contradict the 
   The ADE order is random with a published seed.
 - **Verify:** RUNBOOK.md. Drift probe log.
 
+### O7b. "Your follow-up tests pass even when the follow-up never arrived."
+- **Verdict:** Valid.
+- **What we did:** In v2 the hidden tests for the three follow-ups passed in every graded ADE, including MonoCode,
+  where none of the 3 follow-ups reached the model: the agent could make those changes without them. The site and the
+  report therefore lead with delivery (the follow-up's text in a later request) and show the hidden-test count as
+  secondary.
+- **Verify:** `C2/dropped` and `C2/applied` in `data/v2/`.
+
 ### O8. "You let an AI touch the benchmark during the run."
 - **Verdict:** Partly valid.
 - **What we did:** An agent may repair how the harness drives a failed ADE, because an app update can move a menu and
@@ -393,15 +415,23 @@ Results are published whatever they show, including results that contradict the 
 
 ### P4. "You adjusted the analysis after seeing the data."
 - **Verdict:** Valid as a risk.
-- **What we did:** v1 did not freeze the analysis before the run. The rules are in METHODOLOGY.md §6, every number
-  on the site comes from `site/scripts/results.ts`, and anyone can rebuild them from `data/`. From the next
-  release, the scripts are frozen in the pre-registration tag.
+- **What we did:** The ranking rules in METHODOLOGY.md §6 are the same in v1 and v2. Every number on the site comes
+  from `site/scripts/results.ts`, and anyone can rebuild it from `data/`. A change made during a pass fixes a fault in
+  the harness, applies to every ADE the same way, and is dated in the METHODOLOGY.md changelog with the rows it
+  touched.
 
 ### P5. "Only true on your machine."
 - **Verdict:** Partly valid.
 - **What we did:** Results are labeled with the reference machine. The harness is open and one command runs it on
   another Mac. Community results are not shown yet.
 - **Verify:** README.md, "Run the harness".
+
+### P6. "A cloud Mac is a virtual machine, not a real Mac."
+- **Verdict:** Partly valid.
+- **What we did:** v2 ran on an Apple M5 Pro cloud Mac, a macOS virtual machine (`VirtualMac2,1`). Every ADE ran on the
+  same machine in the same run, so the comparison between ADEs holds. Absolute times and megabytes may differ from a
+  physical Mac, which is why v1 and v2 are compared by position only, never value by value.
+- **Verify:** `machine` in every `data/v2/runs/*/manifest.json`.
 
 ## 8. The author's own claims
 

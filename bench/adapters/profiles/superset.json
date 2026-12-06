@@ -2,15 +2,15 @@
   "schema": 1,
   "ade": "superset",
   "app": {
-    "path": "/Applications/Superset.app",
-    "version": "2.0.11",
-    "bundleSha256": "7de0e46936808c707ffd82bc14b666e18273426b9bfd5033959b16b2cfee8c38",
+    "path": "/Applications/Paradev.app",
+    "version": "2.0.14",
+    "bundleSha256": "6dc1526ea42d9da53b020c0d5a07e88b20d6705ad2d954ba2b3eb2f032b1c029",
     "processNames": [
       "Superset",
-      "Superset Helper",
-      "Superset Helper (GPU)",
-      "Superset Helper (Plugin)",
-      "Superset Helper (Renderer)"
+      "Paradev Helper",
+      "Paradev Helper (GPU)",
+      "Paradev Helper (Plugin)",
+      "Paradev Helper (Renderer)"
     ]
   },
   "window": {
@@ -18,40 +18,50 @@
     "h": 1000
   },
   "calibration": {
-    "appName": "Superset",
+    "appName": "Paradev",
     "bundleId": "com.superset.desktop",
     "composerRect": {
-      "x": 652,
-      "y": 842,
-      "w": 575,
-      "h": 32
+      "x": 704,
+      "y": 531,
+      "w": 476,
+      "h": 37
     },
-    "activeComposerRect": null,
+    "activeComposerRect": {
+      "x": 348,
+      "y": 923,
+      "w": 1232,
+      "h": 36
+    },
     "launchComposerRect": null,
     "threadRect": {
-      "x": 288,
-      "y": 120,
-      "w": 964,
-      "h": 860
+      "x": 345,
+      "y": 80,
+      "w": 1240,
+      "h": 830
     },
     "focusClick": {
-      "x": 940,
-      "y": 860
+      "x": 942,
+      "y": 549
     },
     "masks": [],
     "drive": "cli",
     "dataDirs": [
-      "~/.superset",
-      "~/Library/Application Support/Superset"
+      "~/.paradev",
+      "~/Library/Application Support/Paradev"
     ],
-    "launchAgents": []
+    "launchAgents": [],
+    "clearKeys": [
+      "cmd+a",
+      "delete",
+      "ctrl+u"
+    ]
   },
   "login": {
     "kind": "app",
     "files": [
-      "~/.superset/auth-token.enc"
+      "~/.paradev/auth-token.enc"
     ],
-    "signIn": "Sign in to Superset with GitHub or Google in the app window, then finish onboarding."
+    "signIn": "Sign in to Paradev (formerly Superset) with GitHub or Google in the app window, then finish onboarding."
   },
   "reset": {
     "seeds": [],
@@ -80,7 +90,7 @@
         {
           "kind": "goal",
           "maxActions": 12,
-          "goal": "This step needs Paradev's new workspace page: the prompt box 'Do anything in Paradev' in the middle of the window, with 'Select project', 'Worktree' and 'This device' above it, and 'Full access' and the model selector below it. If a workspace terminal shows instead, press cmd+n and look again. The model selector is the button at the right below the prompt box; it reads 'Default model Default' until a model is chosen. Make it read 'Opus 5.5 High'. Click it; the orange asterisk (Claude) in the row of agent icons at the top of its menu must be the underlined one. Click 'Search models', type Opus 5.5, and click the row 'Opus 5.5' (not the row 'Opus'). Then click the selector again: the slider at the bottom of its menu has six stops, Default, Low, Medium, High, xHigh and Max from left to right, and the label above it names the choice. Click the fourth stop so the label reads High, then press escape. Change nothing else, and never send a message. Answer done only when the closed selector reads Opus 5.5 High."
+          "goal": "This step needs Paradev's new workspace page: the prompt box 'Do anything in Paradev' in the middle of the window, with the project selector, 'Worktree' and 'This device' above it, and the model selector below it at the right. If a workspace terminal shows instead, press cmd+n and look again. The model selector is the button at the right below the prompt box; it shows the orange asterisk and reads 'Default' until a model is chosen. Make it read 'Opus 5.5 High'. Click it; the orange asterisk (Claude) in the row of agent icons at the top of its menu must be the underlined one. Click 'Search models', type Opus 5.5, and click the row 'Opus 5.5' (not the row 'Opus'). Then click the selector again: the slider at the bottom of its menu has six stops, Default, Low, Medium, High, xHigh and Max from left to right, and the label above it names the choice. Click the fourth stop so the label reads High, then press escape. Change nothing else, and never send a message. Answer done only when the closed selector reads Opus 5.5 High."
         },
         {
           "kind": "expectText",
@@ -95,10 +105,37 @@
             "Opus 5,5"
           ],
           "timeoutMs": 8000
+        },
+        {
+          "kind": "click",
+          "point": {
+            "x": 942,
+            "y": 549
+          }
         }
       ],
       "codex": []
     },
+    "beforeRelaunchQuit": [
+      {
+        "kind": "keys",
+        "combo": "cmd+n"
+      },
+      {
+        "kind": "wait",
+        "ms": 1500
+      }
+    ],
+    "beforeColdQuit": [
+      {
+        "kind": "keys",
+        "combo": "cmd+n"
+      },
+      {
+        "kind": "wait",
+        "ms": 1500
+      }
+    ],
     "quit": []
   },
   "timed": {
@@ -118,6 +155,18 @@
       {
         "kind": "enter"
       }
+    ],
+    "longThread": [
+      {
+        "kind": "keys",
+        "combo": "cmd+1"
+      }
+    ],
+    "shortThread": [
+      {
+        "kind": "keys",
+        "combo": "cmd+2"
+      }
     ]
   },
   "waitDone": {
@@ -126,8 +175,8 @@
   },
   "processes": {
     "vendorDirs": [
-      "~/.superset",
-      "~/Library/Application Support/Superset"
+      "~/.paradev",
+      "~/Library/Application Support/Paradev"
     ],
     "launchAgentLabels": [],
     "teamId": "2HVBK29S3C",
@@ -137,12 +186,11 @@
       "/Users/ademark/.local/share/claude/versions/"
     ]
   },
-  "orchestrationTrigger": "/superset:orchestrate",
+  "orchestrationTrigger": "/paradev:orchestrate",
   "orchestration": {
     "workers": "sessions"
   },
   "claudeTrustScanDirs": [
-    "~/.superset/worktrees",
     "~/.paradev/worktrees"
   ],
   "notes": [
@@ -170,6 +218,17 @@
     "2026-11-22, v2 night on 2.0.11 (control-2026-11-22T09-46-47Z-superset-1 and -2): in each run one try of configure.claude[0] ran out of its 10 actions and the other passed the goal but found no 'Opus 5.5' at 940,894. The wait screenshots (superset-1/waits/2026-11-22T14-33-36-605Z-Opus-5-5.png, superset-2/waits/2026-11-22T16-21-22-580Z-Opus-5-5.png) show the new workspace page in the middle of the window: 'Select project', 'Worktree', 'Select base branch...' and 'This device' above the prompt box (y 499 to 510), the prompt box 'Do anything in Paradev' (x 666 to 1258, y 529 to 571), and 'Full access' and the model selector below it, with 'Opus 5.5 High' at x 1147 to 1227, y 589 to 600. The helper's OCR on both PNGs reads '* Opus 5.5 High' at 1090,580 170x30 and nothing at 940,894 240x30; before the goal (superset-1/agent/2026-11-22T14-32-39-368Z-004-goal/look-01.png) it reads 'Default tnodel Default' there. In the 2.0.11 renderer (dist/renderer/assets/page-DFTq_yRa.js, NewWorkspaceScreen) this centered layout is the branch for an enabled 'new-workspace-page' store, which is persisted in localStorage and defaults to enabled: true (new-workspace-page-CzZ2nqJC.js); reset moves ~/Library/Application Support/Superset aside, so every block starts with it. The layout of the 2.0.5 and 2.0.8 notes, with the model inside a composer at the bottom, is the other branch. Changes: the expectText region is 1090,580 170x30, and the goal names what the agent looks of that night show (the search field, the row 'Opus 5.5' rather than 'Opus', a slider with stops Default, Low, Medium, High, xHigh, Max at x 984 to 1230, y 554, High being the fourth) and has 12 actions; both failed tries lost actions on 'Opus' and on the xHigh stop.",
     "2026-11-22, home folder of 2.0.11, from the bundle (dist/main/chunks/claude-project-links-CUDC-OaZ.js and app-environment-C2bI98x7.js): the default home is ~/.paradev (APP_HOME_DIR_NAME). At boot moveLegacyAppHome renames a real ~/.superset to ~/.paradev and leaves a ~/.superset symlink, but returns 'failed' and keeps using ~/.superset when ~/.paradev exists and any entry is in both. The bench account has both as real folders: ~/.superset/app-state.json says lastRunVersion 2.0.11 and was written by this night, while ~/.paradev froze at 2.0.5 on 11 Nov (with legacy-home-move.json). auth-token.enc is in both, so the move fails at every launch and 2.0.11 lives in ~/.superset: the folder reset moves aside, with the auth-token.enc that login.files keeps. If ~/.paradev went away, one launch would move ~/.superset there; the next reset would move only the symlink aside and write a real ~/.superset with auth-token.enc, and the launch after it fails the move again on that file and starts empty in ~/.superset. So reset, login.files and seeds (none) stay as they are, and claudeTrustScanDirs keeps both worktrees roots.",
     "2026-11-22, openProject from the 2.0.11 bundle: cmd+shift+o is OPEN_PROJECT, 'Add Project from Folder' (dist/renderer/assets/hotkeys-DNB2UWz-.js), handled by FileMenuListener in the signed-in layout (layout-DtNq4bqH.js) with enableOnFormTags and enableOnContentEditable, so it works while the prompt box has focus. File > Add Project from Folder... sends the same event (dist/main/index.js). Both run useFolderFirstImport: electron dialog.showOpenDialog with openDirectory (the macOS open panel), then project.findByPath on this host and, with no local project at that path (reset leaves none), project.create importLocal named after the folder, then /new-workspace with that project selected and the toast 'Project imported and selected.'. The first goal now presses cmd+shift+o and keeps the menu as the fallback. Because configure runs before openProject and the import opens the page again, the last look also checks that the model still reads Opus 5.5 High. The bundled CLI can import too (superset projects create --local --name --import), but it needs an organization from 'superset auth login', and the account has no ~/.superset/config.json. Not yet run on the real screen.",
-    "2026-11-22, not changed, and wrong on 2.0.11 by the same night screenshots: composerRect 652,842 575x32 and focusClick 940,860 lie on empty background below the centered page (the prompt box is at x 666 to 1258, y 529 to 571, and has focus at launch: a caret shows at x 714), so A1, A2 and A3 would type nowhere or click the focus away. timed.newThread cmd+n is still NEW_WORKSPACE and opens the same /new-workspace page (useOpenNewWorkspace). threadRect and launchComposerRect are not seen. Calibration task: probe-region on that page for composerRect, and focusClick inside the prompt box, before Track A."
+    "2026-11-22, not changed, and wrong on 2.0.11 by the same night screenshots: composerRect 652,842 575x32 and focusClick 940,860 lie on empty background below the centered page (the prompt box is at x 666 to 1258, y 529 to 571, and has focus at launch: a caret shows at x 714), so A1, A2 and A3 would type nowhere or click the focus away. timed.newThread cmd+n is still NEW_WORKSPACE and opens the same /new-workspace page (useOpenNewWorkspace). threadRect and launchComposerRect are not seen. Calibration task: probe-region on that page for composerRect, and focusClick inside the prompt box, before Track A.",
+    "2026-12-01, calibration on 2.0.11 (Paradev) at 1600x1000, bench account, branch calib/v2-night-dec01. The new workspace page shows the prompt box 'Do anything in Paradev' at x 666 to 1258, y 529 to 571 (results/calib-2026-12-01/superset/new-workspace.png). probe-region --search 660,520,600,60 --text ademarkqz returned 714,536 538x28 with ocr_found false: the box includes the send button, which turns white when text is typed. With --search 660,520,520,60 (button left out) it returned 714,541 149x17 three times (twice on the first launch, once after a relaunch), ocr_found false: 'Do anything in Paradev' is the placeholder that goes away, and the typed text starts at x 714, so the 8 point pad cuts its first letters ('lemarkqz' on the same PNG). composerRect is that line with about 10 points above and below and 10 to the left, ending before the microphone button at x 1190: 704,531 476x37; the helper's OCR reads 'ademarkqz' and the placeholder there on new-workspace.png and typed-probe.png. focusClick is its centre, 942,549. Raising the window took the focus out of the prompt box (the first probe after --front typed nowhere), so focusClick stays set. An echo with cmd+n as the trigger, this region and this focusClick was Ready at 323 ms and settled at 1891 ms (echo-frames.json: no dirty rect kept changing after the clear, so no mask).",
+    "2026-12-01, project and relaunch on 2.0.11: cmd+shift+o opened the macOS open panel; cmd+shift+g, ~/arena/superset, Enter, a 1.2 s wait and Enter imported the folder ('Project imported and selected.', selector 'superset', 'Worktree', 'main'). After quit and relaunch the app opened the same new workspace page with the project still selected and the prompt box at the same place (relaunch.png; probe-region again 714,541 149x17), so launchComposerRect stays null. Quit: AppleScript quit (and cmd+q) showed the dialog 'Are you sure you want to quit?' (Cancel / Quit) with no workspace terminal open, only the imported project; a second AppleScript quit answered 'User canceled' and Enter on the dialog quit the app. The first quit of the session went through without a visible dialog. steps.quit is unchanged (empty).",
+    "2026-12-03, Paradev 2.0.13 (Superset renamed, desktop-v2.0.12 and later): checked on the Revyl computer. The bundle is /Applications/Paradev.app with the same bundle id com.superset.desktop, the same team 2HVBK29S3C and the same main executable Contents/MacOS/Superset; the helpers are 'Paradev Helper', '(GPU)', '(Plugin)' and '(Renderer)'. A first launch created ~/.paradev and ~/Library/Application Support/Paradev, not ~/.superset. The Claude plugin is now 'paradev' (~/.claude/skills/paradev/plugin.json, version 0.3.12; skill ~/.claude/skills/paradev/skills/orchestrate), so the trigger is /paradev:orchestrate. The id stays 'superset' so earlier rows keep their app. The auth token path ~/.paradev/auth-token.enc follows the old ~/.superset/auth-token.enc and is not checked yet; check it after the sign-in.",
+    "2026-12-04, repair after control-2026-12-03T22-39-59Z-superset-3 (A block exit 1), on the real screen in the bench account. Two causes. (1) Onboarding: after reset the app opened a three-step onboarding ('Connect GitHub', 'How do you want to work?' Terminal or Chat, 'Add your first project' with no skip), and the clear agent and configure.claude stopped on its last step. In the 2.0.14 bundle (renderer layout, routes/_authenticated/onboarding) the app sends every signed-in user there while session.user.onboardedAt is empty, and only the project step ends it (apiTrpcClient.user.completeOnboarding). onboardedAt is a field of the account on the Paradev server, so it survives reset; the account had never finished it. Finished once on 2026-12-04: Continue, Terminal, Continue, 'Open a folder', cmd+shift+g, ~/arena/superset, Enter, Enter. The app then opened the new workspace page with the project 'superset'. The mode step saves userSettings.experimentalChat on the server as soon as it shows (default Chat); Terminal was chosen, because ADES 3.7 says Claude runs as the CLI in node-pty, and Settings > General 'Open agents in chat' reads off. If the onboarding ever shows again, a person must finish it with Terminal: the clear agent would leave Chat saved. (2) Update: launchd had no DISABLE_UPDATE_CHECK at 07:44 (machine off), so 2.0.13 downloaded 2.0.14 and installed it at quit (~/Library/Logs/Paradev/main.log); the block then failed the install check. superset.ts now sets DISABLE_UPDATE_CHECK=1 in launchd before every launch (the app still honours it, main/index.js, macOS only). app.version and bundleSha256 follow the installed 2.0.14; ~/ademark-private/pins/versions.json still says 2.0.13 and must be re-pinned by the owner (`pins record`). On 2.0.14 the new workspace page has the same layout: probe-region --search 660,520,520,60 returned 714,541 149x17 (ocr_found false, placeholder), and a typed 'ademarkqz' reads in 704,531 476x37, so composerRect and focusClick stay. The model selector reads 'Default' with the asterisk until a model is chosen and 'Opus 5.5 High' at x 1126 to 1229, y 594 after; the helper reads '* Opus 5.5 High' in 1090,580 170x30. 'Full access' is no longer shown below the prompt box. The menu (Claude tab, Search models, row 'Opus 5.5', slider stops at x 984, 1033, 1082, 1131, 1180, 1230, y 554, the fourth is High) is as in the 2026-11-22 note. The quit dialog 'Are you sure you want to quit?' still shows, and Enter quits.",
+    "2026-12-04, repair attempt 2, gate-superset-2026-12-04T07-58-45Z-1: configure and openProject passed, then 'seed thread 1/2 did not finish: timeout' with no workspace created (host-service.log has no request in those 2 minutes). failure-A-1.png shows the model menu open and the prompt box empty. Cause, reproduced on the real screen on 2.0.14: configure.claude ends with escape on the model menu, so the focus stays on the model selector button; the open panel of cmd+shift+o gives the focus back to that button when it closes; cmd+n on the new workspace page does not move it; so the seed's paste went nowhere and Enter opened the model menu. With the focus in the prompt box before cmd+shift+o, the paste lands after the import, and cmd+n from a workspace terminal also focuses the prompt box (both checked). configure.claude now ends with a click at 942,549 (focusClick, inside the prompt box, left of the microphone at x 1190), so the open panel gives the focus back to the prompt box; openProject itself keeps no fixed click (its test). On the same screen the prompt field is at window x 714, y 538, 464x24 (agent-desktop), inside composerRect, and the model selector is at 1117,581 138x29, inside the expectText region. Enter in the prompt box made the workspace 'replay-seed-...' under ~/.paradev/worktrees/superset and ran `claude --dangerously-skip-permissions --model claude-opus-5-5 --effort high <prompt>` in a terminal, Claude Code showing 'Opus 5.5 with high effort', with no trust prompt; its session log was under ~/.claude/projects. The first try of that gate failed on keys not_frontmost for pid 54194, a Superset process left from the earlier manual session: quit the app and check that no Superset process is left before a gate. The app launch of that first try ran the update check (main.log 07:59:01), so superset.ts also sets DISABLE_UPDATE_CHECK in reset, before any launch.",
+    "2026-12-04, repair attempt 2, Track A on 2.0.14 after the gate gate-superset-2026-12-04T08-16-54Z-1 (cut at 585 s inside A2; seeds, A4, A5, A6, A7, A9 and A10 wrote valid rows). A workspace shows a terminal running Claude Code: the transcript at x 345 to 1585, y 80 to 910, and the prompt line between two rules at y 925 and 957. A8 lost all 10 probes because it typed there while the region was composerRect (the new workspace page). probe-region --search 340,915,1250,50 --text ademarkqz --clear ctrl+u returned 358,933 79x16 with ocr_found true (twice), so activeComposerRect is 348,923 1232x36 and threadRect is 345,80 1240x830 (was 288,120 964x860, from the new workspace page). The default clear (cmd+a, delete) leaves the terminal prompt full; clearKeys cmd+a, delete, ctrl+u cleared both the terminal prompt and the new workspace prompt box (probe-region cleared true; ctrl+u does nothing in the prompt box). The sidebar lists workspaces newest first, named after the prompt when the naming call goes to the replay server (replay:seed, replay:stream-1, replay:hi), and opening one does not reorder them. cmd+1 to cmd+9 are JUMP_TO_WORKSPACE_1..9 (hotkeys bundle) and open rows 1 and 2 (checked). A11 builds a short seed thread and then the long thread, so longThread is cmd+1 and shortThread cmd+2; for A3 cmd+2 is only the fallback after its own seed. After a quit or a kill the app opens the last view: a workspace terminal, or the new workspace page when that was shown (checked by quit, kill and relaunch), so cmd+n then a 1500 ms wait as beforeRelaunchQuit and beforeColdQuit would keep composerRect right for A1 and A2 (checked by hand). The profile does not set them: test/adapters-profiles.test.ts allows those steps for Capy, Conductor and Orca only, so adding Superset there is a change for a person. Without them A1 and A2 relaunch into the last workspace terminal, where the probe lands on the prompt line at y 933, outside composerRect.",
+    "2026-12-04, BLOCKER for A2 (needs a harness decision, not a profile change): the pty-daemon (dist/main/pty-daemon.js) runs as the app's own main executable Contents/MacOS/Superset in node mode, as a launchd child (ppid 1) after the quit, and keeps every workspace terminal with its claude process. It has no idle exit and no setting stops it (it ends only on SIGTERM or SIGINT; persist_terminal is deprecated and read by nothing). A2's stillRunning counts every process of CFBundleExecutable, so it reads this background process as 'the app is still running' ('quit failed: the app is still running (1 processes after 45 s: Superset)'), which the Zeron Engine escapes only because it is a second executable. Ending it in quit would also empty A9, which measures exactly what it keeps (54 processes 5 s after the quit in that gate), so the profile does not do it. A leftover daemon is also picked by mainPid (ppid 1 in Contents/MacOS): after a manual session, quit the app and end the daemon before a gate.",
+    "2026-12-04, gate-superset-2026-12-04T08-32-38Z-1 with these values (cut by the repair session at 560 s, after A4, because a foreground command ends at 600 s): seeds, configure and openProject passed, and every row written was valid: A5, A6, A7, A8 (9 probes, 1 lost), A10 (lag-p95-20 104 ms), A11 (open 224 and 174 ms, scroll, switch), A3 default-mode and A4. A9, A2, A1 and A12 were not reached. Two harness effects seen in both gates, not changed here: (1) while a Track A block runs, the replay URL is in the env of ~/.claude/settings.json, so the screen agent's recovery calls go to the replay server and fail ('no JSON in the answer: ok'); (2) a Claude Code session of the same account applies that env live and keeps ANTHROPIC_BASE_URL after the key is removed, which ended repair attempt 1 with ECONNREFUSED after its gate.",
+    "2026-12-04, repair attempt 1 after control-2026-12-03T22-39-59Z-superset-4 (A block exit 1, 'A9 rep 1: ademark-native window failed (exit 4): window_not_found: pid 86988 has no standard window'). Seeds and A3 to A8, A10 and A11 had written valid rows. Pid 86988 was the pty-daemon: it is the parent of every kept zsh in A9/rep-01/samples-no-sessions.csv, and those shells ran from pid 682 to 99508, so the pids had wrapped during the night. After the quit the daemon is the only process left (reproduced on the real screen: Contents/MacOS/Superset pty-daemon.js, ppid 1), and the main-pid pick takes the highest ppid-1 pid in Contents/MacOS, so the relaunched app with its lower pid lost to the daemon and launch resized a pid with no window. A relaunch reuses the old daemon (the new host-service spawns none), so the daemon's pid stays high for the rest of the block. superset.ts now reads the next free pid before every launch and ends a leftover Contents/MacOS ppid-1 process whose pid is above it (SIGTERM, then kill -9 after 5 s); without a wrap nothing is ended and the kept terminals stay. The real fix belongs in pickMainProc (a process with a script argument, or with no window, is not the app); that is harness code and is reported, not changed. On the same screen on 2.0.14 the rects hold: the new workspace page prompt box at x 666 to 1258, y 529 to 571 (probe-region --search 660,520,520,60 returned 714,541 149x17 again), 'Opus 5.5 High' at y 594, and a workspace terminal with its prompt line at y 941, inside activeComposerRect.",
+    "2026-12-04, repair attempt 2 after control-2026-12-03T22-39-59Z-superset-4. The gate of attempt 1 (gate-superset-2026-12-04T16-45-20Z-1, after the pid-wrap fix) passed A9 and every row up to A4 was valid except A3 rep 1 (one 'new thread did not appear in 30 s'; its video stays on the seed terminal for 30 s; cmd+n from a workspace terminal opened the new workspace page at once by hand on 2.0.14, so it is not changed here). Then A2 rep 1 was 'quit failed: the app is still running (1 processes after 45 s: Superset)' (the pty-daemon, see the BLOCKER above), and the block ended in A1 rep 1 with 'keys failed (exit 4): not_frontmost: pid 42703'. Cause, reproduced on the real screen: with the app gone and the daemon left, the profile quit takes the daemon as the main pid and presses Enter on it (the Enter that confirms Paradev's 'Are you sure you want to quit?'); the front fallback runs `open` on the bundle, which starts Paradev again, and the keys still fail. superset.ts now skips the profile quit when no Contents/MacOS process without an app.asar script argument runs (host-service.js and pty-daemon.js have one); checked: quit with the app open confirms the dialog and leaves the daemon, as before; quit with only the daemon returns at once and opens nothing. On the same screen the rects hold: prompt field 714,538 464x24 (agent-desktop), probe change at 714,541 149x17, 'Opus 5.5' at 1145,587. A2 still needs a person: TESTS.md A2 counts every process of CFBundleExecutable as the app, and the daemon runs that executable, so A2 is invalid on every repetition until the harness tells a script process from the app (stillRunning in a2-relaunch.ts) or the owner accepts the limit; ending the daemon in quit would break A2's 'daemons it keeps are left alive' and empty A9. The gate was not run in this repair: it cannot pass on A2, it needs about 13 minutes (more than one foreground command), and a cut gate leaves the replay URL in ~/.claude/settings.json.",
+    "2026-12-05, A1/A2 relaunch view (control-2026-12-03T22-39-59Z-superset-5 A1): without leaving the workspace terminal before quit, Paradev 2.0.14 reopens on the workspace terminal ('Resume sessiorb', prompt at y=933, outside composerRect y=531). Added beforeColdQuit and beforeRelaunchQuit (cmd+n + 1500 ms wait, verified live on 2.0.14 in the 2026-12-04 note above) so Paradev returns to /new-workspace before quitting."
   ]
 }

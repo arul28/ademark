@@ -1,0 +1,28 @@
+{
+ "run_id": "control-2026-12-03T22-39-59Z-capy-tokens-11",
+ "apps": {
+  "capy": {
+   "version": "0.10.0"
+  }
+ },
+ "agent_versions": {
+  "claude": "2.1.308 (Claude Code)",
+  "codex": "codex-cli 0.166.0"
+ },
+ "model": [],
+ "effort": [],
+ "started_at": "2026-12-05T22:36:02.928Z",
+ "ended_at": "2026-12-05T22:36:31.190Z",
+ "test_ids": [
+  "B1",
+  "B3",
+  "B2",
+  "B4"
+ ],
+ "machine": {
+  "model": "VirtualMac2,1",
+  "chip": "Apple M5 Pro (Virtual)",
+  "ram_gb": 38
+ },
+ "macos_build": "25G83"
+}

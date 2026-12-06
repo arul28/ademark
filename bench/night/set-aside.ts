@@ -76,6 +76,110 @@ export const SET_ASIDE: readonly SetAside[] = [
     evidence: "control-2026-11-10T08-31-19Z-bb-1/bb/A1/rep-01/frames.json and control-2026-11-10T08-31-19Z-bb-1/bb/A1/rep-01/video.mov",
     date: "2026-11-11",
   })),
+  // Audit of 2026-12-04/05 on the cloud night (control-2026-12-03T22-39-59Z): rows made valid before issues #87 to #90.
+  {
+    run: "control-2026-12-03T22-39-59Z",
+    ade: "orca",
+    test: "A1",
+    attempt: "topup-2",
+    reason: "ScreenCaptureKit stalled 30.2 s before Ready in all five valid rows (issue #88)",
+    evidence: "control-2026-12-03T22-39-59Z-orca-topup-2/orca/A1/rep-02/frames.json",
+    date: "2026-12-05",
+  },
+  {
+    run: "control-2026-12-03T22-39-59Z",
+    ade: "emdash",
+    test: "A8",
+    attempt: "1",
+    reason: "only 6 of 60 typing probes echoed (unfocused terminal), collapsing p95 to max (issue #90)",
+    evidence: "control-2026-12-03T22-39-59Z-emdash-1/rows.jsonl",
+    date: "2026-12-05",
+  },
+  {
+    run: "control-2026-12-03T22-39-59Z",
+    ade: "bb",
+    test: "C1",
+    attempt: "orchestration-1",
+    reason: "main thread sent effort xhigh instead of pinned high on all 188 Opus requests (issue #89)",
+    evidence: "control-2026-12-03T22-39-59Z-bb-orchestration-1/rows.jsonl",
+    date: "2026-12-05",
+  },
+  ...["C2", "C3"].map((test) => ({
+    run: "control-2026-12-03T22-39-59Z",
+    ade: "synara",
+    test,
+    attempt: "reliability-2",
+    reason: "recorded before the C2/C3 capture gate change (issue #87), not comparable with later runs",
+    evidence: "control-2026-12-03T22-39-59Z-synara-reliability-2/rows.jsonl",
+    date: "2026-12-05",
+  })),
+  ...["A1", "A2"].map((test) => ({
+    run: "control-2026-12-03T22-39-59Z",
+    ade: "synara",
+    test,
+    attempt: "1",
+    reason:
+      "launchComposerRect was null so composerRect (y=890..922) missed the active-thread launch composer (y=923..939) " +
+      "and only fired Ready ~4.5 s late when the probe wrapped onto a second line",
+    evidence:
+      "control-2026-12-03T22-39-59Z-synara-1/synara/A1/rep-01/video.mov and " +
+      "control-2026-12-03T22-39-59Z-synara-1/synara/A2/rep-01/video.mov",
+    date: "2026-12-05",
+  })),
+  {
+    run: "control-2026-12-03T22-39-59Z",
+    ade: "synara",
+    test: "A2",
+    attempt: "topup-1",
+    reason:
+      "default probe ademarkqz matched ar in placeholder Synara on A2 rep-01 before focus, so clearKeys ran unfocused and left a draft that rep-02 fired Ready on",
+    evidence: "control-2026-12-03T22-39-59Z-synara-topup-1/synara/A2/rep-02/frames.json",
+    date: "2026-12-05",
+  },
+  {
+    run: "control-2026-12-03T22-39-59Z",
+    ade: "synara",
+    test: "A2",
+    attempt: "topup-2",
+    reason:
+      "IPC-buffered probe keys drained after echo() clearKeys and persisted across SIGTERM, so rep-02 reopened with leftover draft text from rep-01",
+    evidence: "control-2026-12-03T22-39-59Z-synara-topup-2/synara/A2/rep-02/frames.json",
+    date: "2026-12-05",
+  },
+  {
+    run: "control-2026-12-03T22-39-59Z",
+    ade: "synara",
+    test: "A2",
+    attempt: "topup-3",
+    reason:
+      "Introducing Remote Connections modal stole focus before cmd+a delete, leaving rep-01 probe text persisted across SIGTERM into rep-02",
+    evidence: "control-2026-12-03T22-39-59Z-synara-topup-3/synara/A2/rep-01/video.mov",
+    date: "2026-12-05",
+  },
+  ...["C2", "C3", "C4", "C5", "A12"].map((test) => ({
+    run: "control-2026-12-03T22-39-59Z",
+    ade: "t3code",
+    test,
+    attempt: "reliability-2",
+    reason:
+      "ran before commit 9ab838c added COMPOSER_FOCUS to t3code.ts: Cmd+N left focus on the project selector, pasting the C2/C5 prompts into the Command Palette so the whole block sat idle at 900 s with empty diff",
+    evidence:
+      "control-2026-12-03T22-39-59Z-t3code-reliability-2/t3code/C2/rep-01/screenshot-queued-C2-F1.png and " +
+      "control-2026-12-03T22-39-59Z-t3code-reliability-2/t3code/C5/rep-01/screenshot-fault.png",
+    date: "2026-12-05",
+  })),
+  ...["C2", "C3", "C4", "C5", "A12"].map((test) => ({
+    run: "control-2026-12-03T22-39-59Z",
+    ade: "monocode",
+    test,
+    attempt: "reliability-4",
+    reason:
+      "configure.claude left the Effort submenu open over the composer when the Sessions sidebar was open, blocking paste/Enter so the whole block sat idle at 900 s with empty diff",
+    evidence:
+      "control-2026-12-03T22-39-59Z-monocode-reliability-4/monocode/C2/rep-01/screenshot-queued-C2-F1.png and " +
+      "control-2026-12-03T22-39-59Z-monocode-reliability-4/monocode/C5/rep-01/screenshot-fault.png",
+    date: "2026-12-05",
+  })),
 ];
 
 /** The name of the attempt folder an entry names, without the `-dry` of a dry run. */

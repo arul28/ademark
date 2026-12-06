@@ -169,12 +169,13 @@ async function orchestratedRows(ctx: TestContext, rep: number): Promise<ResultRo
   const wentOn = run.wentOnMs > 0 ? `; went on ${Math.round(run.wentOnMs / 1000)} s after the first end of turn` : "";
   // At the cap the agents were still at work: the time is the cap, not the moment the build turned green.
   const cut = run.done ? "" : `; cut at the cap of ${Math.round(task.time_cap_s / 60)} minutes`;
+  const effortNote = check.observedEffort === null ? "" : `; effort: ${check.observedEffort}`;
   const notes: Record<string, string> = {
     shipped: failed.length === 0 ? "5/5 groups passed" : `failed: ${failed.join(", ")}`,
     "time-to-green": `${shipped === 5 ? "minutes to green" : "not green"}${wentOn}${cut}`,
     "fan-out-max": `${FAN_OUT_NOTE}${seen}`,
     "fan-out-total": `${FAN_OUT_NOTE}${seen}`,
-    "tokens-total": `${run.capture.length} requests`,
+    "tokens-total": `${run.capture.length} requests${effortNote}`,
     "usd-total": tokens.unpriced.length === 0 ? "" : `no price for ${tokens.unpriced.join(", ")}`,
   };
 
@@ -202,14 +203,26 @@ const TOKEN_VARIANTS = new Set(["tokens-total", "usd-total", "solo-tokens-total"
 
 // A dry run captures no request, and its rows are plans, not measurements: the check is for a real run.
 function checkOf(ctx: TestContext, run: TaskRun, prompts: readonly string[]): RunCheck {
-  if (ctx.instruments.dryRun) return { problem: null, tokensProblem: null };
+  if (ctx.instruments.dryRun) return { problem: null, tokensProblem: null, observedEffort: null };
   try {
     const codes = Object.values(generateHandoffCodes(handoffSeedFor(ctx.runId)));
     // A run cut at the cap ends by rule while its agents still work: what they do after it is not a fault of the run.
-    return runCheck({ rows: run.capture, prompts, model: ctx.options.model, bodyText: (row) => bodyTextOf(ctx, row), afterEnd: run.done ? run.afterEnd : [], codes });
+    return runCheck({
+      rows: run.capture,
+      prompts,
+      model: ctx.options.model,
+      effort: ctx.options.effort,
+      bodyText: (row) => bodyTextOf(ctx, row),
+      afterEnd: run.done ? run.afterEnd : [],
+      codes,
+    });
   } catch (error) {
     // A check that breaks must not cost the rows of a 45-minute run, and must not pass them either.
-    return { problem: `the run check failed: ${error instanceof Error ? error.message : String(error)}`, tokensProblem: null };
+    return {
+      problem: `the run check failed: ${error instanceof Error ? error.message : String(error)}`,
+      tokensProblem: null,
+      observedEffort: null,
+    };
   }
 }
 
@@ -251,9 +264,10 @@ async function soloRows(ctx: TestContext, rep: number): Promise<ResultRow[]> {
   const check = checkOf(ctx, solo, [renderHandoffCodes(soloTask.prompt, seed)]);
   const gradeReason = gradeInvalidReason(solo.grade);
   const soloTokens = runTokens(solo.capture, prices);
+  const soloEffortNote = check.observedEffort === null ? "" : `; effort: ${check.observedEffort}`;
   const soloValues: Array<{ variant: string; unit: string; value: number | null; notes: string }> = [
     { variant: "solo-shipped", unit: "x/5", value: shippedCount(solo.grade), notes: "one agent, no subagents" },
-    { variant: "solo-tokens-total", unit: "tokens", value: soloTokens.tokens, notes: `${solo.capture.length} requests` },
+    { variant: "solo-tokens-total", unit: "tokens", value: soloTokens.tokens, notes: `${solo.capture.length} requests${soloEffortNote}` },
     {
       variant: "solo-usd-total",
       unit: "USD",

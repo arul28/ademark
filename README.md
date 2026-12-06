@@ -23,76 +23,79 @@
 
 # ADEMark
 
-ADEMark is an open benchmark of agentic development environments (ADEs), the desktop apps that run coding agents such as Claude Code. v1 measures 15 of them side by side on one Mac: how fast they start and answer, how much memory and CPU they use, how many tokens they send, and how well they run several agents on one job. Every app is compared with a control, Claude Code alone in a terminal.
+ADEMark is an open benchmark of agentic development environments (ADEs), the desktop apps that run coding agents such as Claude Code. It measures 15 of them side by side on one Mac: how fast they start and answer, how much memory and CPU they use, how many tokens they send, how well they run several agents on one job, and what happens when something goes wrong. Every app is compared with a control, Claude Code alone in a terminal.
+
+This is the second edition (v2). The first edition, published on 12 November 2026, stays online at [ademark.dev/v1](https://ademark.dev/v1/) and in [`data/v1`](data/v1).
 
 ## Results at a glance
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/overview-dark.png">
-  <img alt="Every test of v1 for 15 ADEs and the Bare CLI, with what each app is built with. Pink marks first place in a test." src=".github/readme/overview-light.png">
+  <img alt="Every ranked test of v2 for 15 ADEs and the Bare CLI, with each app's place in v1. Pink marks first place in a test." src=".github/readme/overview-light.png">
 </picture>
 
 Each test is ranked on its own, so there is no overall winner.
 
-- super.engineering comes first in 4 of the 12 ranked tests: cold start, memory at rest, idle CPU and memory under load. Diri, Paseo and Zeron come first in 2 each, Emdash and T3 Code in 1.
-- The terminal still launches first. The Bare CLI is ready 0.69 s after a cold start, and the apps need between 1.76 s and 11.4 s.
-- With 5 idle threads, memory goes from 134 MB (super.engineering) to 2,334 MB (Emdash). The Bare CLI uses 1,013 MB.
-- A "hi" sends between 22.2K tokens (Paseo) and 77.0K tokens (Emdash). The Bare CLI sends 38.2K.
-- In the orchestrated build, Synara and super.engineering passed every hidden test, in 5.2 and 7.1 minutes. bb and Cloudroom each ran a lead and 4 workers and left main unchanged. The Bare CLI passed every test with one agent in 7.3 minutes.
+- super.engineering comes first in 6 of the 12 ranked tests: cold start, relaunch, long thread, memory at rest, idle CPU and memory under load. Paseo leads 3: typing lag, hello tokens and real prompt tokens. Emdash, Orca and Diri lead one each.
+- The terminal still launches first. The Bare CLI is ready 0.77 s after a cold start, and the apps need between 1.50 s and 11.5 s.
+- With 5 idle threads, memory goes from 119 MB (super.engineering) to 2,397 MB (Emdash). The Bare CLI uses 873 MB.
+- A "hi" sends between 19.5K tokens (Paseo) and 120.4K tokens (Paradev). The Bare CLI sends 72.7K, 39.5K of them in side calls that Claude Code makes on its own.
+- 9 apps ran the orchestrated build with their own orchestration, and all 9 passed every hidden test. Cloudroom was done first, in 2.8 minutes. The Bare CLI did the job alone in 5.0 minutes on 1.48M tokens, fewer than any orchestrated run.
+- Reliability is new in v2. No app resumed by itself after its agent was killed. super.engineering, MonoCode and Cloudroom carried on by themselves after a 30 s network cut.
 
 Empty cells are tests an app did not finish or that the harness could not measure. The site gives the cause of each one.
-
-### Speed
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/cold-start-dark.png">
-  <img alt="Cold start: seconds from launch to typing, per ADE, against the Bare CLI at 0.69 s." src=".github/readme/cold-start-light.png">
-</picture>
-
-### Memory
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/memory-at-rest-dark.png">
-  <img alt="Memory with 5 idle threads, per ADE, against the Bare CLI." src=".github/readme/memory-at-rest-light.png">
-</picture>
-
-### Tokens
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/tokens-hi-dark.png">
-  <img alt="Tokens sent for hi, per ADE, against the Bare CLI at 38.2K." src=".github/readme/tokens-hi-light.png">
-</picture>
 
 ### Orchestration
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/orchestration-dark.png">
-  <img alt="Every model request of the orchestrated build, agent by agent, for Synara, super.engineering, the Bare CLI, Cloudroom and bb." src=".github/readme/orchestration-light.png">
+  <img alt="Every model request of the orchestrated build, agent by agent, for 9 ADEs and the Bare CLI." src=".github/readme/orchestration-light.png">
+</picture>
+
+### Reliability
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/reliability-dark.png">
+  <img alt="Follow-up delivery, chat locks, agent killed, network cut and memory growth, per ADE." src=".github/readme/reliability-light.png">
 </picture>
 
 Every chart, the Compare view and the full report are on [ademark.dev](https://ademark.dev).
 
-## What v1 measured
+## What v2 measured
 
-Run `control-2026-11-10T08-31-19Z`, the last complete run, which ended on 12 November 2026. Work began on 18 October.
+Run `control-2026-12-03T22-39-59Z`, measured from 3 to 5 December 2026.
 
-- 15 ADEs and one control, the Bare CLI (Claude Code alone in Ghostty). The control runs every test and is never ranked.
-- One Mac mini M4 with 16 GB on macOS 27, in a macOS user made for the benchmark. Every ADE runs in local mode.
+- 15 ADEs and one control, the Bare CLI (Claude Code 2.1.308 in Ghostty). The control runs every test and is never ranked.
+- One Apple M5 Pro cloud Mac on macOS 26, provided by Revyl, in a macOS user made for the benchmark. Every ADE runs in local mode. v1 ran on a Mac mini M4, so v1 and v2 are compared by position only.
 - Claude Opus 5.5 at high effort in every app.
-- Track A, speed and weight: launch, new thread, first word, typing lag, long thread, memory, idle CPU and power. A replay server answers in place of the model.
+- Track A, speed and weight: launch, new thread, first word, typing lag, long thread, memory and idle CPU. A replay server answers in place of the model.
 - Track B, tokens: the first request of a "hi", what the ADE adds to it, one real prompt, and whether the repo's `AGENTS.md` reaches the agent.
-- Track C, orchestration: one build (C1) where a lead agent splits 4 work items across workers and hidden tests grade the merge. C2 to C6 (message delivery, chat lock, killed agent, network cut, restart) were not part of v1.
+- Track C, orchestration: one build (C1) where a lead agent splits 4 work items across workers and hidden tests grade the merge.
+- Track C, reliability: follow-up delivery (C2), chat lock (C3), agent killed (C4), network cut (C5) and memory growth (A12). App restart (C6) did not run, because the step that reopens the thread is not calibrated yet.
 
-Tested as shipped: we added no skills, plugins, MCP servers or instructions. We did set the model, the effort, full access inside the app's worktree and no automatic model routing. Orca, super.engineering and Capy had experimental orchestration switched on for C1 only. Cloud modes were not tested.
+Tested as shipped: we added no skills, plugins, MCP servers or instructions. We did set the model, the effort, full access inside the app's worktree and no automatic model routing. For Track C only, super.engineering has its experimental orchestration switched on and Paseo its agent tools, as their makers document. Cloud modes were not tested.
 
-The field planned 17 ADEs. The Codex app is not in v1, because the GPT pass has not run. Conductor was measured, but it left the field before publication: its maker was bought, and since 4 November 2026 new users can no longer download the app, so it fails the inclusion rule. Its rows stay in `data/`.
+The field planned 17 ADEs. The Codex app is not measured, because it runs only OpenAI models and the GPT pass has not run. Conductor left the field in v1: since 4 November 2026 new users can no longer download it.
 
-There is no overall winner. Each test is ranked on its own. Tie intervals are not in v1, so two ADEs with close medians may swap places. Gaps are labeled "did not finish" (the app could not complete the test) or "not measured" (our harness could not measure it).
+There is no overall winner. Each test is ranked on its own. Tie intervals are not published yet, so two ADEs with close medians may swap places. Gaps are labeled "did not finish" (the app could not complete the test) or "not measured" (our harness could not measure it).
+
+## What changed from v1, and why
+
+- **A new machine.** Revyl provided a cloud Mac for the benchmark. A machine of its own lets ADEMark run passes more often and with more repetitions.
+- **Reliability tests.** C2 to C5 and A12 ran for the first time, on every ADE.
+- **More orchestration.** C1 ran on 9 ADEs instead of 4, each started the way its makers document.
+- **Fixes found during the pass.** Each fault in the harness was fixed, the rows it touched were set aside with a reason in [`bench/night/set-aside.ts`](bench/night/set-aside.ts), and the test ran again. Method changes are in issues [#87](https://github.com/zqkra/ademark/issues/87) to [#91](https://github.com/zqkra/ademark/issues/91) and dated in the [METHODOLOGY.md changelog](METHODOLOGY.md#changelog). One is still open: [#93](https://github.com/zqkra/ademark/issues/93), grading follow-ups for ADEs that work in a git worktree.
+
+The site's Report has the full list, in plain words.
+
+## Thanks
+
+Thanks to Theo for the subscriptions and to Revyl for the cloud Mac. Theo builds T3 Code, which is measured here like every other app. Help of any kind buys no inclusion, position or change of result ([BUSINESS.md](BUSINESS.md) §3).
 
 ## Where the results are
 
 - The site: [ademark.dev](https://ademark.dev). Its Data section links `results.json`, with medians, ranges and run counts.
-- [`data/`](data/): one row per run of every test, with the app versions. Every number on the site can be rebuilt from it with `cd site && bun scripts/results.ts`.
+- [`data/v2`](data/v2): one row per run of every test, with the app versions. Every number on the site can be rebuilt from it with `cd site && bun scripts/results.ts`. [`data/v1`](data/v1) holds the first edition. See [data/README.md](data/README.md).
 
 Screen recordings, screenshots and network captures are not published, because they show the reference machine and its account.
 
@@ -105,7 +108,7 @@ git clone https://github.com/zqkra/ademark.git ~/ADEMark
 cd ~/ADEMark
 ```
 
-Or download the ZIP of the [latest release](https://github.com/zqkra/ademark/releases/latest). The release also has `ademark-v1-data.zip`, with only the data of v1.
+Or download the ZIP of the [latest release](https://github.com/zqkra/ademark/releases/latest).
 
 [GUIDE.md](GUIDE.md) is the full procedure: machine setup, measuring an ADE in the field, adding a new one, reading and sharing results. If you hand this repo to a coding agent, it reads [AGENTS.md](AGENTS.md).
 
@@ -140,7 +143,7 @@ Changes: [CHANGELOG.md](CHANGELOG.md).
 | `arena/` | Ledger, the TypeScript repository every agent works in |
 | `tasks/` | Prompts, task settings and the SHA-256 of each hidden test |
 | `bench/` | The harness: sampler, timer, replay server, capture, fault injector, adapters, Control panel |
-| `data/` | The published v1 data |
+| `data/` | The published data: `data/v2` (current) and `data/v1` |
 | `site/` | The ademark.dev site (Astro) |
 | `brand/` | Mark, orb and app icons |
 | `prices/` | The API price table used for dollar figures |

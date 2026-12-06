@@ -3,8 +3,8 @@
   "ade": "paseo",
   "app": {
     "path": "/Applications/Paseo.app",
-    "version": "0.17.1",
-    "bundleSha256": "475d5f15853d084efdcf0df5126bbc88f63e487f0d6b793b82d343de4dc89180",
+    "version": "0.19.1",
+    "bundleSha256": "42c52a08b68bbe3f6ebeb50c6b21d147e970fbf826087c44bfcd8c4a6f5b60f7",
     "processNames": [
       "Paseo",
       "Paseo Helper",
@@ -122,13 +122,6 @@
         "ms": 1500
       },
       {
-        "kind": "enter"
-      },
-      {
-        "kind": "wait",
-        "ms": 1200
-      },
-      {
         "kind": "type",
         "text": "${worktree}"
       },
@@ -187,8 +180,8 @@
       {
         "kind": "click",
         "point": {
-          "x": 773,
-          "y": 395
+          "x": 777,
+          "y": 431
         }
       },
       {
@@ -409,7 +402,11 @@
     "Positions checked on 0.15.0, window points: the bottom composer box is x 550-1370, y 868-984, and probe-region found the typed line at 567,886 412x18 (ocr_found false, so composerRect stays; it contains that line). The tab strip is at y 54, above threadRect, and the thread column ends above the composer, inside threadRect. The sidebar card at the bottom left (update offer, then 'Set up worktree scripts') sits under the mask.",
     "A4 is not settled. The nights of 2026-11-05, on this same 0.15.0, timed out on 15 of 26 repetitions: the first frame shows the empty tab's 'Import session', then the prompt and 'Worked for 0s', and LEDGERMARK never shows. A smoke gate runs one A4 repetition, and the failures began at repetition 3 and 5, so the passing gates of 2026-11-06 do not rule it out. Their cause is not known; A11 left the long thread half painted on those nights, and whether that caused it is unchecked.",
     "2026-11-22, 0.17.1: calibration.probe xkvw, as for bb, Traycer and Capy. A1 and A2 of control-2026-11-22T09-46-47Z-paseo-1 and -paseo-topup-1 were invalid with 'Ready came from text that is not the probe' (7 and 11 rows). Their frames.json (for example paseo/A1/rep-01, ready_ns 14788032725416) read the composer placeholder in composerRect at the Ready frame: '|bii'ssage the agent, tag @liles, or use Icommands and Iskills'. The bundle's string is 'Message the agent, tag @files, or use /commands and /skills' (app-dist/_expo/static/js/web/index-e708bf7cb3ef31b35d0c400720135800.js, composer.placeholders.desktop). 'ma' in 'commands' is a pair of the default probe ademarkqz, and the placeholder shows a moment after the empty tab, so the native rule took it as Ready. It has no pair of xkvw (xk, kv, vw, wx). The valid rows of the same night first read typed text in this composerRect ('zadeh', 'zad•mq'), so the rect stays. The probe also applies to A2.",
-    "2026-11-22, 0.17.1, A11 NOT FIXED (needs the screen): every open timed out and the rows say 'the long thread did not open' (paseo-1 reps 1 to 3, paseo-topup-1 reps 1 to 5). frames-setup.json shows cmd+alt+1 still works (long thread, then 'replay:seed ... unchanged'), and frames-open.json shows the seed thread for the whole 30 s after cmd+alt+left. Cause, from the bundle (same index js): 0.17.1 split Previous tab. The binding the seed rebinds, workspace-tab-navigate-relative-alt-shift-left, now has when {mac: false}; on a Mac desktop Previous tab is the new workspace-tab-navigate-relative-cmd-shift-left-mac, combo Cmd+Shift+[. buildEffectiveBindings keeps a binding's when clause for an override, so the seed's '{\"workspace-tab-navigate-relative-alt-shift-left\":\"Alt+Cmd+ArrowLeft\"}' (seeds/paseo Local Storage) never matches on a Mac, and the native helper has no [ key. Calibration task: in the ademark account with the screen, after reset and openProject, open Settings > Shortcuts, rebind 'Previous tab' (it shows Cmd+Shift+[) to Alt+Cmd+Left, check that @paseo:keyboard-shortcut-overrides now names workspace-tab-navigate-relative-cmd-shift-left-mac, then with three agent tabs open press `ademark-native keys --pid <pid> --combo cmd+alt+1` and `--combo cmd+alt+left` and confirm the last tab opens (screenshot). Quit and save the seed again with the GUIDE.md section 4.3 step 4 loop. timed.longThread stays cmd+alt+left."
+    "2026-11-22, 0.17.1, A11 NOT FIXED (needs the screen): every open timed out and the rows say 'the long thread did not open' (paseo-1 reps 1 to 3, paseo-topup-1 reps 1 to 5). frames-setup.json shows cmd+alt+1 still works (long thread, then 'replay:seed ... unchanged'), and frames-open.json shows the seed thread for the whole 30 s after cmd+alt+left. Cause, from the bundle (same index js): 0.17.1 split Previous tab. The binding the seed rebinds, workspace-tab-navigate-relative-alt-shift-left, now has when {mac: false}; on a Mac desktop Previous tab is the new workspace-tab-navigate-relative-cmd-shift-left-mac, combo Cmd+Shift+[. buildEffectiveBindings keeps a binding's when clause for an override, so the seed's '{\"workspace-tab-navigate-relative-alt-shift-left\":\"Alt+Cmd+ArrowLeft\"}' (seeds/paseo Local Storage) never matches on a Mac, and the native helper has no [ key. Calibration task: in the ademark account with the screen, after reset and openProject, open Settings > Shortcuts, rebind 'Previous tab' (it shows Cmd+Shift+[) to Alt+Cmd+Left, check that @paseo:keyboard-shortcut-overrides now names workspace-tab-navigate-relative-cmd-shift-left-mac, then with three agent tabs open press `ademark-native keys --pid <pid> --combo cmd+alt+1` and `--combo cmd+alt+left` and confirm the last tab opens (screenshot). Quit and save the seed again with the GUIDE.md section 4.3 step 4 loop. timed.longThread stays cmd+alt+left.",
+    "Repair 2026-12-04 on 0.19.1 (checked on the screen): cmd+o opens an 'Add project' dialog (Existing, Clone, New folder) with the search field 'Search folders or enter a path' already focused, so the Enter that picked 'Search for directory' is gone. On the night of 2026-12-03 the project never opened: failure-A-1.png shows the dialog still open with 'replay:seed' in its search field, so every seed paste went there and 'seed thread 1/5 did not finish'. Why the typed path did not open it that night is not known; by hand on a fresh data folder, with the extra Enter left out, it opens every time. Typing the path lists ~/arena/paseo first and Enter opens it on 'New workspace' with the composer focused (probe-region 583,474 412x18, as before). The effort menu gained Low at the top (Low 359, Medium 395, High 431, Extra high 467, Max 503), so the old click at y 395 picked Medium; it is now 777,431. Model (660,545 > type > 670,201 'Opus 5.5 Claude · Opus 5.5 · Latest release') and mode (893,545 > Bypass 869,503) are unchanged; the factory default is Medium and Auto mode.",
+    "Repair 2026-12-04, A11 seed: the seed is saved again from a clean 0.19.1 launch. Settings > Shortcuts > Previous tab (shown as ⇧⌘[) > Actions > Rebind, then ademark-native keys cmd+alt+left and Done; after the quit @paseo:keyboard-shortcut-overrides holds workspace-tab-navigate-relative-cmd-shift-left-mac: Alt+Cmd+ArrowLeft (the old alt-shift-left entry stays and does nothing on a Mac). Paths: Library/Application Support/Paseo/Local Storage and .paseo/server-id.",
+    "Repair 2026-12-04: 0.19.1 shows a 'Welcome to Paseo' setup dialog (Appearance, Providers, Projects, Orchestration, Mobile; Skip setup) at the first launch on a host with no projects, until @paseo:onboarding ({completedAt}) is in Local Storage. The night's clear agent closed it with Escape. The new seed holds that key, so a reset no longer shows it.",
+    "Repair gate 2026-12-04 (calibrate gate --runs 1 --scratch --agent claude,own, run gate-paseo-2026-12-04T09-20-14Z-1, profile 5988b2c): passed, 42 rows, all valid. Seed threads finished, A4 3 rows valid (LEDGERMARK seen), A11 open 148 and 151 ms with the rebound Previous tab, switch valid. The clear agent closed the 'Set up worktree scripts' sidebar card once (click 296,835), which sits under the mask. A scratch gate writes no live gate file, so gates/paseo.json still needs a full gate run."
   ],
   "agentGuide": "Cmd+Shift+A opens a new agent tab and Cmd+L focuses its message box. Never open a second window."
 }

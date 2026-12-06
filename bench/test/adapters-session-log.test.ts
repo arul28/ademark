@@ -4,6 +4,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   findSessionLogs,
+  hasActivitySince,
+  hasEndedSince,
+  hasPromptSince,
   parseCodexLog,
   parseCpuTime,
   parseLsofCwds,
@@ -88,6 +91,25 @@ describe("parseClaudeLog", () => {
   test("a half-written last line does not break the parse", () => {
     const parsed = parseClaudeLog(`${fixture("claude-tool-use-then-end.jsonl")}{"type":"assistant","mess`);
     expect(parsed.ended).toBe(true);
+  });
+
+  test("exit and bookkeeping lines do not count as turn activity", () => {
+    const exitLines = [
+      JSON.stringify({ type: "last-prompt", lastPrompt: "Run the task.", sessionId: "claude-session-1" }),
+      JSON.stringify({ type: "atis-latch", atis: "", sessionId: "claude-session-1" }),
+      JSON.stringify({ type: "cost-state", sessionId: "claude-session-1", totalCostUSD: 0.19 }),
+      JSON.stringify({ type: "system", subtype: "turn_duration", timestamp: "2026-10-19T12:00:00.000Z", sessionId: "claude-session-1" }),
+    ].join("\n");
+    const parsed = parseClaudeLog(`${fixture("claude-tool-use-then-end.jsonl")}\n${exitLines}\n`);
+    expect(parsed.ended).toBe(true);
+    expect(parsed.endedAt).toBe("2026-10-19T10:00:03.000Z");
+    expect(parsed.lastActivityAt).toBe("2026-10-19T10:00:03.000Z");
+    expect(parsed.userMessages).toEqual([{ text: "Run the task.", timestamp: "2026-10-19T10:00:00.000Z" }]);
+    const later = Date.parse("2026-10-19T11:00:00.000Z");
+    expect(hasActivitySince(parsed, later)).toBe(false);
+    expect(hasEndedSince(parsed, later)).toBe(false);
+    expect(hasPromptSince(parsed, "Run the task.", later)).toBe(false);
+    expect(hasPromptSince(parsed, "Run the task.", Date.parse("2026-10-19T10:00:00.000Z"))).toBe(true);
   });
 });
 
@@ -211,6 +233,72 @@ describe("findSessionLogs", () => {
       rmSync(cwd, { recursive: true, force: true });
     }
   });
+
+  // Synara Track B (2026-12-04): starting rep 3 killed rep 1's claude process, which appended `cost-state`
+  // to the old session file and bumped its mtime past `since`. Only the new session belongs to rep 3.
+  test("excludes an old Claude session touched after since by only an exit line, and still finds a normal session", () => {
+    const home = temporaryHome();
+    const cwd = mkdtempSync(join(tmpdir(), "ademark-cwd-"));
+    try {
+      const rep1Start = "2026-12-04T12:03:27.653Z";
+      const rep1End = "2026-12-04T12:03:28.824Z";
+      const rep3Since = Date.parse("2026-12-04T12:04:45.000Z");
+      const rep3Start = "2026-12-04T12:04:45.867Z";
+      const rep3End = "2026-12-04T12:04:47.082Z";
+
+      const oldBody = [
+        JSON.stringify({ type: "user", isSidechain: false, sessionId: "fdedd9a3", cwd, timestamp: rep1Start, message: { role: "user", content: "hi" } }),
+        JSON.stringify({ type: "assistant", isSidechain: false, sessionId: "fdedd9a3", cwd, timestamp: rep1End, message: { id: "m1", role: "assistant", model: "claude-opus-5-5", stop_reason: "end_turn", content: [{ type: "text", text: "Hi!" }], usage: { input_tokens: 10, output_tokens: 5 } } }),
+        JSON.stringify({ type: "last-prompt", lastPrompt: "hi", sessionId: "fdedd9a3" }),
+        JSON.stringify({ type: "cost-state", sessionId: "fdedd9a3", totalCostUSD: 0.19 }),
+      ].join("\n");
+      const oldPath = writeClaudeLog(home, "fdedd9a3.jsonl", cwd, oldBody);
+      // Exit line bumped mtime to 12:04:45.375Z (after rep3Since).
+      const exitTouch = new Date("2026-12-04T12:04:45.375Z");
+      utimesSync(oldPath, exitTouch, exitTouch);
+
+      // Before rep 3 writes its own log, the touched old session must not be returned.
+      expect(findSessionLogs({ home, agent: "claude", cwd, since: rep3Since })).toHaveLength(0);
+
+      // Once rep 3 writes its normal session, only rep 3 is returned.
+      const currentBody = [
+        JSON.stringify({ type: "user", isSidechain: false, sessionId: "b11f8da9", cwd, timestamp: rep3Start, message: { role: "user", content: "hi" } }),
+        JSON.stringify({ type: "assistant", isSidechain: false, sessionId: "b11f8da9", cwd, timestamp: rep3End, message: { id: "m2", role: "assistant", model: "claude-opus-5-5", stop_reason: "end_turn", content: [{ type: "text", text: "Hi!" }], usage: { input_tokens: 10, output_tokens: 5 } } }),
+      ].join("\n");
+      const currentPath = writeClaudeLog(home, "b11f8da9.jsonl", cwd, currentBody);
+      const currentMtime = new Date("2026-12-04T12:04:47.100Z");
+      utimesSync(currentPath, currentMtime, currentMtime);
+
+      const found = findSessionLogs({ home, agent: "claude", cwd, since: rep3Since });
+      expect(found.map((log) => log.summary.sessionId)).toEqual(["b11f8da9"]);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  });
+
+  test("excludes an old Codex rollout touched after since by only a non-turn line", () => {
+    const home = temporaryHome();
+    const cwd = mkdtempSync(join(tmpdir(), "ademark-cwd-"));
+    try {
+      const dir = join(home, ".codex", "sessions", "2026", "10", "19");
+      mkdirSync(dir, { recursive: true });
+      const oldPath = join(dir, "rollout-2026-10-19T10-20-00-old.jsonl");
+      const exitLine = JSON.stringify({
+        timestamp: "2026-12-04T12:04:45.375Z",
+        type: "event_msg",
+        payload: { type: "shutdown_complete" },
+      });
+      writeFileSync(oldPath, `${fixture("codex-complete.jsonl").replaceAll(FIXTURE_CWD, cwd)}\n${exitLine}\n`);
+      const touch = new Date("2026-12-04T12:04:45.375Z");
+      utimesSync(oldPath, touch, touch);
+
+      expect(findSessionLogs({ home, agent: "codex", cwd, since: Date.parse("2026-12-04T12:04:45.000Z") })).toHaveLength(0);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("waitForEndOfTurn", () => {
@@ -223,6 +311,75 @@ describe("waitForEndOfTurn", () => {
       const result = await waitForEndOfTurn({ ctx, agent: "claude", cwd, since: 0, timeoutMs: 2000, pollMs: 10 });
       expect(result).toEqual({ done: true, reason: "end_turn" });
       expect(lines).toHaveLength(1);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  });
+
+  test("ignores an old finished Claude log touched after since by an exit line, and ends on the new session", async () => {
+    const home = temporaryHome();
+    const cwd = mkdtempSync(join(tmpdir(), "ademark-cwd-"));
+    try {
+      const since = Date.parse("2026-12-04T12:04:45.000Z");
+      const oldBody = [
+        JSON.stringify({ type: "user", isSidechain: false, sessionId: "fdedd9a3", cwd, timestamp: "2026-12-04T12:03:27.653Z", message: { role: "user", content: "hi" } }),
+        JSON.stringify({ type: "assistant", isSidechain: false, sessionId: "fdedd9a3", cwd, timestamp: "2026-12-04T12:03:28.824Z", message: { id: "m1", role: "assistant", model: "claude-opus-5-5", stop_reason: "end_turn", content: [{ type: "text", text: "Hi!" }], usage: { input_tokens: 10, output_tokens: 5 } } }),
+        JSON.stringify({ type: "cost-state", sessionId: "fdedd9a3", totalCostUSD: 0.19 }),
+      ].join("\n");
+      const oldPath = writeClaudeLog(home, "fdedd9a3.jsonl", cwd, oldBody);
+      const touch = new Date("2026-12-04T12:04:45.375Z");
+      utimesSync(oldPath, touch, touch);
+
+      const { ctx, lines } = captureContext({ home, worktree: cwd, dryRun: false });
+      let now = since;
+      const timedOut = await waitForEndOfTurn({
+        ctx,
+        agent: "claude",
+        cwd,
+        since,
+        timeoutMs: 6000,
+        pollMs: 1000,
+        idleFallback: false,
+        deps: {
+          now: () => now,
+          sleep: async (ms) => {
+            now += ms;
+          },
+          probe: () => ({ newestChangeMs: now, agentCpuMs: 0, agentPids: [] }),
+        },
+      });
+      expect(timedOut).toEqual({ done: false, reason: "timeout" });
+      expect(lines).toHaveLength(0);
+
+      // Now the real session for this repetition finishes after `since`.
+      const newBody = [
+        JSON.stringify({ type: "user", isSidechain: false, sessionId: "b11f8da9", cwd, timestamp: "2026-12-04T12:04:45.867Z", message: { role: "user", content: "hi" } }),
+        JSON.stringify({ type: "assistant", isSidechain: false, sessionId: "b11f8da9", cwd, timestamp: "2026-12-04T12:04:47.082Z", message: { id: "m2", role: "assistant", model: "claude-opus-5-5", stop_reason: "end_turn", content: [{ type: "text", text: "Hi!" }], usage: { input_tokens: 10, output_tokens: 5 } } }),
+      ].join("\n");
+      const newPath = writeClaudeLog(home, "b11f8da9.jsonl", cwd, newBody);
+      const newMtime = new Date("2026-12-04T12:04:47.100Z");
+      utimesSync(newPath, newMtime, newMtime);
+
+      now = since;
+      const done = await waitForEndOfTurn({
+        ctx,
+        agent: "claude",
+        cwd,
+        since,
+        timeoutMs: 6000,
+        pollMs: 1000,
+        idleFallback: false,
+        deps: {
+          now: () => now,
+          sleep: async (ms) => {
+            now += ms;
+          },
+          probe: () => ({ newestChangeMs: now, agentCpuMs: 0, agentPids: [] }),
+        },
+      });
+      expect(done).toEqual({ done: true, reason: "end_turn" });
+      expect(lines).toEqual([`waitDone: end of turn in ${newPath}`]);
     } finally {
       rmSync(home, { recursive: true, force: true });
       rmSync(cwd, { recursive: true, force: true });

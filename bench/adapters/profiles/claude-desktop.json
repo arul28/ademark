@@ -3,8 +3,8 @@
   "ade": "claude-desktop",
   "app": {
     "path": "/Applications/Claude.app",
-    "version": "6.28899.6",
-    "bundleSha256": "541400dcb4b9e0f28853258a91ca532181a7cd2d764eaeeb6cebacf89616c207",
+    "version": "7.37095.0",
+    "bundleSha256": "858ddf20067dc4c68b77e17eeab30ce25f7a207e1460cb972e7339e687df5865",
     "processNames": [
       "Claude"
     ]

@@ -1,0 +1,41 @@
+{
+  "run_id": "control-2026-12-03T22-39-59Z-cloudroom-topup-1",
+  "rows": 9,
+  "invalid_rows": 9,
+  "generated_from": "rows.jsonl",
+  "smoke": false,
+  "ades": {
+    "cloudroom": {
+      "family": "EL-SDK",
+      "tests": {
+        "A3/default-mode": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "A2/relaunch": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "A1/cold": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        }
+      }
+    }
+  }
+}

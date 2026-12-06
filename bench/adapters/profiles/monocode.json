@@ -13,6 +13,7 @@
     "w": 1600,
     "h": 1000
   },
+  "blankRelaunchMs": 5000,
   "calibration": {
     "appName": "MonoCode",
     "bundleId": "com.monocode.desktop",
@@ -98,11 +99,27 @@
         "ms": 2000
       },
       {
+        "kind": "open",
+        "bundleId": "com.monocode.desktop"
+      },
+      {
+        "kind": "wait",
+        "ms": 500
+      },
+      {
         "kind": "click",
         "point": {
           "x": 1562,
           "y": 33
         }
+      },
+      {
+        "kind": "wait",
+        "ms": 500
+      },
+      {
+        "kind": "open",
+        "bundleId": "com.monocode.desktop"
       },
       {
         "kind": "wait",
@@ -151,6 +168,14 @@
     ],
     "configure": {
       "claude": [
+        {
+          "kind": "open",
+          "bundleId": "com.monocode.desktop"
+        },
+        {
+          "kind": "wait",
+          "ms": 500
+        },
         {
           "kind": "click",
           "point": {
@@ -216,6 +241,33 @@
         {
           "kind": "wait",
           "ms": 800
+        },
+        {
+          "kind": "keys",
+          "combo": "escape"
+        },
+        {
+          "kind": "wait",
+          "ms": 300
+        },
+        {
+          "kind": "keys",
+          "combo": "escape"
+        },
+        {
+          "kind": "wait",
+          "ms": 300
+        },
+        {
+          "kind": "click",
+          "point": {
+            "x": 1200,
+            "y": 520
+          }
+        },
+        {
+          "kind": "wait",
+          "ms": 300
         }
       ],
       "codex": [
@@ -337,7 +389,10 @@
     "Repair 2026-11-07 (A11 switch): the switch did reach the short thread, but the live capture OCR (Vision fast) of the 1120x790 threadRect read 'unchanged' as 'uThchanged'/'uThthanged' at display scale 1, so every switch timed out. A screenshot of the same screen reads it right; the capture of a region up to about 320 pt tall reads it right too (checked with ademark-native watch at 470,45,1120,250/300 and 520,45,1000,320; 590,45,880,400 already misreads). threadRect is now 470,45,1120,300. MonoCode anchors the latest prompt to the top of the transcript (Settings > Chat > Anchor prompts to top, factory on), so the last turn of the seed thread, of the long thread (LONGTHREAD-END) and of an A4 thread is in that band. Checked: watch 'unchanged' with triggers cmd+9, ctrl+shift+tab from a new tab -> 118 ms.",
     "Track B prove-2 2026-11-07 stopped at the contamination check (body_sha256 9f4eb621... != baseline 3039327d...). The same mismatch hit every ADE whose B block started after about 09:25Z that morning (bb, claude-desktop, cloudroom, emdash, orca, paseo, synara, t3code, traycer, zeron), and the check is the bare claude in arena/_contamination before the ADE launches, so it is not caused by MonoCode; reported to the orchestrator, nothing in this profile can change it.",
     "Repair 2026-11-07 attempt 2 (prove-2 B, no rows): rechecked live on 0.16.0 with ademark-native replaying the profile's own input. The seed restores Opus 5.5 High; the update toast X (1562,33), model pill > Model row > Claude tab > Opus 5.5, access pill > Full access, cmd+o project open, composer text line at 601,516 (inside composerRect), cmd+t, ctrl+shift+tab and cmd+9 all land as written, so the profile needs no change. calibrate gate --runs 1 --scratch with ADEMARK_BASELINE set still stops both tries at the contamination check, before MonoCode is driven: the bare claude control body is 89540 bytes (9f4eb621...) against the run baseline's 89809 bytes (3039327d...), while ~/.claude plugins, skills and settings equal snapshots/clean. Only ~/.claude/cache/model-catalog/*-cc.json changed nearby (09:12Z), and the snapshot restore does not cover it. The orchestrator must find the drift or re-baseline the run; no MonoCode file can change it. Attempt 1's 1/1 pass (A11 switch 101/104 ms) was run with the baseline unset.",
-    "2026-11-21: the usemono.dev download is now the native GPUI preview build (bundle id dev.usemono.gpui), a different app. v2 keeps the production Tauri app at 0.16.0, its latest stable release; the GPUI build is an experimental preview per the repo README."
+    "2026-11-21: the usemono.dev download is now the native GPUI preview build (bundle id dev.usemono.gpui), a different app. v2 keeps the production Tauri app at 0.16.0, its latest stable release; the GPUI build is an experimental preview per the repo README.",
+    "2026-12-04 (Track B tokens-1 and Track A attempt 1, 0.16.0): steps.configure.claude[0] (click 557,571) failed with not_frontmost on pid 24439 (monocode-1 attempt 1), pid 53385 and pid 53532 (both monocode-tokens-1 attempts). In all three, afterLaunch[1] (click 1562,33) ran without error, then clearBlockers look-01.png 500 ms later showed grey traffic lights (inactive window), and in Track B the Harness updates toast had appeared after the 2 s click so clearBlockers' own click failed with not_frontmost too. Unlike keys (which retries with bringToFront in macos.ts), click never activates the app. afterLaunch now activates com.monocode.desktop before and after the 1562,33 click, and configure.claude activates com.monocode.desktop before its first click.",
+    "2026-12-05 (Track B tokens-2 and tokens-3, 0/49 valid, 42 'the turn failed'): MonoCode's WKWebView window rendered completely blank dark grey (35,956 B screenshots in clear-monocode and B1-rep-01-before vs 97-124 KB in tokens-1 and reliability-1) from 18:06Z onward with no profile diff. Because the window stayed blank, configure.claude clicks missed Full access (leaving supervised mode; bodies/0167.json returned AbortError on tool permission stream) and openProject never opened the macOS Open panel, so prompts ran with cwd /Users/computer instead of /Users/computer/arena/monocode and waitDone ('cwd: worktree') found no session log and timed out on every B1 and B3 rep. blankRelaunchMs: 5000 now relaunches once if the window shows no text after launch; needs live confirmation on a quiet Mac that one relaunch paints WKWebView.",
+    "2026-12-05 (Track C monocode-reliability-4, C2/C3/C5): when configure.claude ran again with a project already open (260 pt Sessions sidebar visible), the composer shifted right by 130 pt so click (676,571) hit the Opus 5.5 High pill and click (695,479) opened the Effort submenu and left it covering the composer (C2/rep-01/screenshot-queued-C2-F1.png and C5/rep-01/screenshot-fault.png), blocking paste/Enter so C2/C3/C5 timed out at 900 s with empty diff. Appended Escape x2 and click (1200,520) (inside calibrated composerRect 595..1465, 506..536) at the end of configure.claude to close any open menu and focus the composer."
   ],
   "agentGuide": "Each conversation is a session. Cmd+T opens a new session; an empty session shows its message box in the middle."
 }

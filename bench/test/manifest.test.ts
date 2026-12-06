@@ -112,6 +112,17 @@ describe("collectManifest", () => {
     expect(manifest.ade_versions.bb!.version).toBe("0.46.1");
   }, 60000);
 
+  test("records cli_versions from the agent-shell resolver when supplied", async () => {
+    const manifest = await collectManifest({
+      runId: "check-cli",
+      orderSeed: "s",
+      order: [],
+      adeVersions: {},
+      cliVersion: (name) => (name === "claude" ? "2.1.308 (Claude Code)" : null),
+    });
+    expect(manifest.cli_versions).toEqual({ claude: "2.1.308 (Claude Code)" });
+  }, 60000);
+
   test("writeManifest creates the run folder and writes manifest.json", async () => {
     const dir = mkdtempSync(join(tmpdir(), "ademark-manifest-"));
     try {

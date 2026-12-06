@@ -9,6 +9,12 @@ const rows = [
     status: "Download",
   },
   {
+    name: "First edition",
+    text: "The v1 results of 12 November 2026, measured on a Mac mini M4, as they were published",
+    link: "/v1/",
+    status: "Archive",
+  },
+  {
     name: "Raw rows",
     text: "One row per run of each test, with the app version",
     link: DATA_URL,
@@ -35,7 +41,7 @@ const rows = [
             {row.text}
           </span>
           {row.href ? (
-            <a class="btn get" href={row.href} download="ademark-first-results.json">{row.status}</a>
+            <a class="btn get" href={row.href} download="ademark-v2-results.json">{row.status}</a>
           ) : row.link ? (
             <a class="btn get" href={row.link}>{row.status}</a>
           ) : (

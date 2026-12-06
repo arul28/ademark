@@ -4,7 +4,9 @@
 // app it launches. Pilot 2026-10-20: Ghostty opened from inside a Claude Code session passed the marker on, and
 // Claude Code in that Ghostty turned transcripts off ("inherited CLAUDE_CODE_CHILD_SESSION marker"). waitDone reads
 // those transcripts, and an ADE must never run as a child of another agent session.
-const AGENT_SESSION_KEY = /^(CLAUDECODE|CLAUDE_CODE_.+|CLAUDE_PID|CLAUDE_EFFORT|AI_AGENT)$/;
+// CLAUDE_CODE_OAUTH_TOKEN is a sign-in, not a marker: a cloud Mac whose Claude.ai login page refuses the browser
+// (a Revyl computer, 2026-12-03) signs Claude Code in with `claude setup-token` and this variable, so it must pass.
+const AGENT_SESSION_KEY = /^(CLAUDECODE|CLAUDE_CODE_(?!OAUTH_TOKEN$).+|CLAUDE_PID|CLAUDE_EFFORT|AI_AGENT)$/;
 
 export function withoutAgentSession(env: Record<string, string | undefined> = process.env): Record<string, string> {
   const clean: Record<string, string> = {};

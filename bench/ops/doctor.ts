@@ -343,7 +343,9 @@ export const CHECKS: readonly DoctorCheck[] = [
           warnings.push(`${name}: no pin`);
           continue;
         }
-        const result = ctx.runner.run([name, "--version"]);
+        const resolved = ctx.runner.run(["/bin/zsh", "-lc", 'whence -p -- "$1"', "_", name]);
+        const bin = resolved.code === 0 ? resolved.stdout.trim().split("\n")[0]?.trim() ?? "" : "";
+        const result = bin.startsWith("/") ? ctx.runner.run([bin, "--version"]) : ctx.runner.run([name, "--version"]);
         if (result.code !== 0) {
           failures.push(`${name}: not installed`);
           continue;
@@ -591,6 +593,11 @@ export const CHECKS: readonly DoctorCheck[] = [
       const onAc = battery.code === 0 && battery.stdout.includes("AC Power");
       const low = power.code === 0 ? parseLowPowerMode(power.stdout) : null;
       if (onAc && low === 0) return ok("AC power; Low Power Mode off");
+      // A virtual Mac (a Revyl computer, 2026-12-03) has no battery and no lowpowermode setting at all: it cannot be
+      // in Low Power Mode. A Mac with the setting still needs it at 0.
+      if (onAc && low === null && power.code === 0 && !battery.stdout.includes("InternalBattery")) {
+        return ok("AC power; this Mac offers no Low Power Mode");
+      }
       return fail(
         `${onAc ? "AC power" : "not on AC power"}; Low Power Mode ${low === null ? "unknown" : low}`,
         "Plug in the power adapter and turn Low Power Mode off (System Settings > Battery).",

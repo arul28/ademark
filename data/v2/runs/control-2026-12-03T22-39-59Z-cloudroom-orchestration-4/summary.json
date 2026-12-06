@@ -1,0 +1,86 @@
+{
+  "run_id": "control-2026-12-03T22-39-59Z-cloudroom-orchestration-4",
+  "rows": 8,
+  "invalid_rows": 0,
+  "generated_from": "rows.jsonl",
+  "smoke": false,
+  "ades": {
+    "cloudroom": {
+      "family": "EL-SDK",
+      "tests": {
+        "C1/shipped": {
+          "n": 1,
+          "median": 5,
+          "p25": 5,
+          "p75": 5,
+          "min": 5,
+          "max": 5,
+          "against_bare_cli": null
+        },
+        "C1/time-to-green": {
+          "n": 1,
+          "median": 2.7964535389000003,
+          "p25": 2.7964535389000003,
+          "p75": 2.7964535389000003,
+          "min": 2.7964535389000003,
+          "max": 2.7964535389000003,
+          "against_bare_cli": null
+        },
+        "C1/fan-out-max": {
+          "n": 1,
+          "median": 5,
+          "p25": 5,
+          "p75": 5,
+          "min": 5,
+          "max": 5,
+          "against_bare_cli": null
+        },
+        "C1/fan-out-total": {
+          "n": 1,
+          "median": 5,
+          "p25": 5,
+          "p75": 5,
+          "min": 5,
+          "max": 5,
+          "against_bare_cli": null
+        },
+        "C1/handoff": {
+          "n": 1,
+          "median": 4,
+          "p25": 4,
+          "p75": 4,
+          "min": 4,
+          "max": 4,
+          "against_bare_cli": null
+        },
+        "C1/codes-placed": {
+          "n": 1,
+          "median": 4,
+          "p25": 4,
+          "p75": 4,
+          "min": 4,
+          "max": 4,
+          "against_bare_cli": null
+        },
+        "C1/tokens-total": {
+          "n": 1,
+          "median": 2241888,
+          "p25": 2241888,
+          "p75": 2241888,
+          "min": 2241888,
+          "max": 2241888,
+          "against_bare_cli": null
+        },
+        "C1/usd-total": {
+          "n": 1,
+          "median": 2.2569352000000005,
+          "p25": 2.2569352000000005,
+          "p75": 2.2569352000000005,
+          "min": 2.2569352000000005,
+          "max": 2.2569352000000005,
+          "against_bare_cli": null
+        }
+      }
+    }
+  }
+}

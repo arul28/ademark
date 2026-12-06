@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { getAdapter } from "../adapters/registry.ts";
@@ -1294,10 +1294,16 @@ describe("Ready must come from the probe, not from ordinary text (ADEMARK-55 rev
       paseo: "Message the agent, tag @files, or use /commands and /skills",
       orca: "claude --plugin-dir '/Users/ademark/Library/Application Support/orca/claude-agent-view/e60884a74ded385a14bb/orca-agent-view' '--dangerously-skip-permissions' '--effort' 'high' '--resume' '559ef064-7853-42f5-9cd6-166e962c550b'",
     };
+    const expectedProbe: Record<string, string> = {
+      bb: "xkvw",
+      traycer: "xkvw",
+      paseo: "xkvw",
+      orca: "xkqz",
+    };
     for (const [ade, placeholder] of Object.entries(placeholders)) {
       const profile = JSON.parse(readFileSync(join(import.meta.dir, "..", "adapters", "profiles", `${ade}.json`), "utf8")) as { calibration: { probe?: string } };
       const probe = profile.calibration.probe!;
-      expect(probe).toBe("xkvw");
+      expect(probe).toBe(expectedProbe[ade]);
       const letters = placeholder.toLowerCase().replace(/[^a-z]/g, " ");
       // The default probe has a pair in the placeholder; the profile's probe has none.
       expect(pairs("ademarkqz").some((pair) => letters.includes(pair))).toBe(true);
@@ -1307,7 +1313,9 @@ describe("Ready must come from the probe, not from ordinary text (ADEMARK-55 rev
     }
     // Typed text of that probe is an echo, with a misread letter and the caret too.
     for (const line of ["xkvw", "xkv", "kvwxkl", "> xkvwxkvw", "xkyw xk"]) expect(`${line}: ${lineHoldsProbe(line, "xkvw")}`).toBe(`${line}: true`);
+    for (const line of ["xkqz", "xkq", "kqzxkl", "> xkqzxkqz"]) expect(`${line}: ${lineHoldsProbe(line, "xkqz")}`).toBe(`${line}: true`);
     expect(lineHoldsProbe("ademarkqz", "xkvw")).toBe(false);
+    expect(lineHoldsProbe("ademarkqz", "xkqz")).toBe(false);
     expect(probeRunLength("xkvwxkvwxk", "xkvw")).toBe(10);
     expect(probeRunLength("Ask anything", "xkvw")).toBeLessThanOrEqual(1);
   });
@@ -1338,5 +1346,92 @@ describe("Ready must come from the probe, not from ordinary text (ADEMARK-55 rev
     };
     const rows = await runnerFor("A3").runRep(h.ctx, 1);
     expect(rows[0]!.invalid_reason).toBe(READY_NOT_PROBE);
+  });
+});
+
+describe("capture stall frame gap and notes.md receipts (P1, P6)", () => {
+  function writeRawFrames(path: string, frames: Array<{ t_ns: number; ocr: string[] }>): void {
+    mkdirSync(join(path, ".."), { recursive: true });
+    const rows = frames.map((f) => ({ t_ns: f.t_ns, source: "pts", ocr: f.ocr, dirty_outside_masks: 1, dirty_rects: [] }));
+    writeFileSync(path, `${JSON.stringify({ cleared: true, time_sources: { pts: rows.length, display: 0, arrival: 0 }, frames: rows })}\n`);
+  }
+
+  test("A1 invalidates a run with a 30.25 s capture stall before the stop frame (orca-topup-2 rep-02)", async () => {
+    const base = makeTimingAdapter();
+    const adapter: Adapter = { ...base, calibration: { ...base.calibration, probe: "xkvw" } };
+    const h = harness({ dryRun: false, adapter });
+    const t0 = 1_000_000_000;
+    const readyNs = t0 + 32_566_362_000;
+    const f0 = readyNs - 30_433_300_000;
+    h.instruments.echo = async (o) => {
+      writeRawFrames(o.frames, [
+        { t_ns: f0, ocr: [] },
+        { t_ns: f0 + 166_700_000, ocr: [] },
+        { t_ns: f0 + 183_300_000, ocr: [] },
+        { t_ns: readyNs, ocr: ["kwxkvwxkvwxkvwyl"] },
+        { t_ns: readyNs + 16_700_000, ocr: ["kwxkvwxkvwxkvwyl"] },
+      ]);
+      return { t0_ns: t0, ready_ns: readyNs, ready_ms: 32_566.362, settled_ms: null, frames: 5, timed_out: false };
+    };
+    const rows = await runnerFor("A1").runRep(h.ctx, 2);
+    const cold = rows.at(-1)!;
+    expect(cold.valid).toBe(false);
+    expect(cold.invalid_reason).toContain("capture stalled");
+  });
+
+  test("A1 keeps a healthy run whose window sits still for 2.53 s while loading", async () => {
+    const h = harness({ dryRun: false });
+    const t0 = 1_000_000_000;
+    const readyNs = t0 + 4_216_700_000;
+    h.instruments.echo = async (o) => {
+      writeRawFrames(o.frames, [
+        { t_ns: t0, ocr: [] },
+        { t_ns: t0 + 1_333_300_000, ocr: [] },
+        { t_ns: t0 + 3_866_700_000, ocr: [] },
+        { t_ns: readyNs, ocr: ["adem"] },
+      ]);
+      return { t0_ns: t0, ready_ns: readyNs, ready_ms: 4216.7, settled_ms: null, frames: 4, timed_out: false };
+    };
+    const rows = await runnerFor("A1").runRep(h.ctx, 2);
+    const cold = rows.at(-1)!;
+    expect(cold.valid).toBe(true);
+    expect(existsSync(join(h.runDir, cold.receipts.log!))).toBe(true);
+  });
+
+  test("A4 invalidates a run with a capture stall before the stop frame", async () => {
+    const h = harness({ dryRun: false });
+    const seenNs = 6_200_000_000;
+    h.instruments.watch = async (o) => {
+      writeRawFrames(o.frames, [
+        { t_ns: 0, ocr: [] },
+        { t_ns: 100_000_000, ocr: [] },
+        { t_ns: seenNs, ocr: ["LEDGERMARK"] },
+      ]);
+      return { t0_ns: 0, seen_ns: seenNs, ms: 6200, timed_out: false, seen_text: "LEDGERMARK" };
+    };
+    const rows = await runnerFor("A4").runRep(h.ctx, 1);
+    expect(rows.every((r) => !r.valid)).toBe(true);
+    expect(rows[0]!.invalid_reason).toContain("capture stalled");
+  });
+
+  test("valid A1, A2 and A3 rows write their notes.md receipt on disk", async () => {
+    const h = harness({ dryRun: false });
+    const a1 = (await runnerFor("A1").runRep(h.ctx, 2)).at(-1)!;
+    const a2 = (await runnerFor("A2").runRep(h.ctx, 1))[0]!;
+    const h3 = harness({ adapterDryRun: false, dryRun: false });
+    h3.instruments.watch = async (o) =>
+      o.frames.endsWith("frames-after-ready.json")
+        ? { t0_ns: 0, seen_ns: null, ms: null, timed_out: true }
+        : { t0_ns: 0, seen_ns: 1, ms: 50, timed_out: false };
+    const a3 = (await runnerFor("A3").runRep(h3.ctx, 1))[0]!;
+    for (const [row, runDir] of [
+      [a1, h.runDir],
+      [a2, h.runDir],
+      [a3, h3.runDir],
+    ] as const) {
+      expect(row.valid).toBe(true);
+      expect(row.receipts.log).not.toBeNull();
+      expect(existsSync(join(runDir, row.receipts.log!))).toBe(true);
+    }
   });
 });

@@ -1,6 +1,6 @@
 # ADEMark funding
 
-Version: v1.0, 2026-10-19 (first results published 2026-11-12).
+Version: v1.1, 2026-12-06 (first results published 2026-11-12, v2 results 2026-12-06).
 
 ADEMark sells nothing to vendors. It accepts donations to cover its costs. No donation can change a result.
 
@@ -23,7 +23,18 @@ No donation, payment, discount or favor buys any of these:
 5. A preview of results before they are public.
 6. The removal or edit of a published result. Only method errors are fixed, in the public corrections log.
 
-## 3. Free for every ADE
+## 3. Help in kind
+
+Help in kind follows the same rules as a donation: it buys nothing in section 2.
+
+- For v2, Theo provided the Claude subscriptions the agents run on. Theo builds T3 Code, which is in the field and is
+  measured with the same steps as every other ADE.
+- For v2, Revyl provided the cloud Mac that runs the benchmark. Revyl makes no ADE in the field.
+
+Neither is a sponsor. The site thanks both once, in plain text: "Thanks to Theo for the subscriptions and to Revyl
+for the cloud Mac".
+
+## 4. Free for every ADE
 
 - Inclusion when it meets the inclusion rule in [METHODOLOGY.md](METHODOLOGY.md) §2.
 - A scheduled re-run every 60 days on its newest stable release.
@@ -31,7 +42,7 @@ No donation, payment, discount or favor buys any of these:
 - The ADEMark badge while its results are current. The badge shows the date of the result.
 - Its improvement report (what to fix first, from the data).
 
-## 4. Costs
+## 5. Costs
 
 The supporters page shows what the money pays for, and a yearly report of income and spending:
 

@@ -1,14 +1,18 @@
 // `ademark account check|setup`: settings that live only in the ademark account, set once and kept.
+import { homedir } from "node:os";
 import { join } from "node:path";
 import type { AdapterContext } from "../core/contracts.ts";
 import { trustClaudeFolder } from "../adapters/macos.ts";
 import { assertApplyAllowed } from "../fault/kill-agent.ts";
+import { RUN_USER } from "../core/run-user.ts";
 import { defaultOpsRunner, type OpsRunner } from "./runner.ts";
 
-// RUNBOOK.md 4.10, comments included, exactly as the owner typed it in the pilot.
+// RUNBOOK.md 4.10, comments included, exactly as the owner typed it in the pilot. With another run user
+// (ADEMARK_RUN_USER, a cloud Mac) the PATH names that account's home instead of /Users/ademark.
+const RUN_HOME = RUN_USER === "ademark" ? "/Users/ademark" : homedir();
 export const GHOSTTY_CONFIG = `# Clean shell with no rc files; PATH fixed so claude, codex and bun resolve without a profile. CLAUDE_CODE_NO_FLICKER=1
 # keeps Claude Code's fullscreen renderer: after a killed start it otherwise falls back to the classic one (pilot).
-command = /usr/bin/env PATH=/Users/ademark/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin CLAUDE_CODE_NO_FLICKER=1 /bin/zsh -f
+command = /usr/bin/env PATH=${RUN_HOME}/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin CLAUDE_CODE_NO_FLICKER=1 /bin/zsh -f
 # bare-cli adapter: tabs close without a dialog; reset and quit close every tab but the harness tab.
 confirm-close-surface = false
 keybind = super+alt+shift+o=close_tab:other
@@ -21,6 +25,19 @@ export const ADOBE_AGENTS = [
   "com.adobe.ccxprocess",
 ] as const;
 export const ADOBE_FINDER_SYNC = "com.adobe.accmac.ACCFinderSync";
+// macOS text substitutions the bench account keeps off. A cloud Mac (Revyl, 2026-12-03) shipped capitalization on: the
+// A4 prompt "replay:hi" arrived as "Replay:hi" in MonoCode's composer, the replay server did not know that session, and
+// 4 of 6 repetitions timed out. The ademark account has every one at 0.
+export const TEXT_SUBSTITUTION_KEYS = [
+  "NSAutomaticCapitalizationEnabled",
+  "NSAutomaticSpellingCorrectionEnabled",
+  "NSAutomaticPeriodSubstitutionEnabled",
+  "NSAutomaticQuoteSubstitutionEnabled",
+  "NSAutomaticDashSubstitutionEnabled",
+  "NSAutomaticTextCompletionEnabled",
+  "WebAutomaticSpellingCorrectionEnabled",
+] as const;
+
 export const MITM_CA_FIX =
   "security add-trusted-cert -r trustRoot -k ~/Library/Keychains/login.keychain-db ~/.mitmproxy/mitmproxy-ca-cert.pem";
 
@@ -234,6 +251,13 @@ export function checkAccount(runner: OpsRunner = defaultOpsRunner): AccountItem[
     );
   }
 
+  const textOn = TEXT_SUBSTITUTION_KEYS.filter((key) => {
+    const read = runner.run(["defaults", "read", "-g", key]);
+    return read.code !== 0 || read.stdout.trim() !== "0";
+  });
+  if (textOn.length === 0) items.push(item("text-substitutions", "ok", "capitalization, corrections and substitutions off"));
+  else items.push(item("text-substitutions", "missing", `not off: ${textOn.join(", ")}`, setupFix));
+
   if (mitmCaTrusted(runner)) items.push(item("mitmproxy-ca", "ok", "trusted in the login keychain"));
   else {
     items.push(item("mitmproxy-ca", "missing", "not trusted in the login keychain", MITM_CA_FIX));
@@ -324,6 +348,10 @@ export function setupAccount(options: AccountOptions = {}): AccountItem[] {
         const label = entry.name.slice("adobe-agent:".length);
         runAndReport(["launchctl", "disable", `gui/${runner.uid()}/${label}`]);
       }
+      continue;
+    }
+    if (entry.name === "text-substitutions") {
+      if (apply) for (const key of TEXT_SUBSTITUTION_KEYS) runAndReport(["defaults", "write", "-g", key, "-bool", "false"]);
       continue;
     }
     if (entry.name === "adobe-finder-sync") {

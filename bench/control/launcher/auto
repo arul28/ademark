@@ -1,0 +1,36 @@
+#!/bin/zsh
+# The one button: a double-click on ADEMark Control (ademark Desktop) measures everything with no other step. It opens Ghostty, because the screen
+# permissions belong to Ghostty, and there:
+#   1. puts the repo back on main and pulls (a calibration branch left there on 2026-12-01 must not hold the night),
+#   2. builds the native helper when its sources changed,
+#   3. turns on Claude's repair of the apps that fail, at the end of the pass (~/.config/ademark/claude-repair),
+#   4. starts Control with --start: the Start button with no click. It goes on with an open night, begins one, or after
+#      the first pass measures what is missing. It never ends a night, so a second press loses nothing.
+# From 27 Nov to 1 Dec a second app, ADEMark Auto, ran a Claude calibration of 35 minutes first. It committed nothing and then a stale lock kept
+# Control from starting, so the whole night measured nothing. Calibration now happens inside the night, by the repair,
+# and ADEMark Auto is gone. When Control already runs, a double-click only opens its panel.
+repo=${0:A:h:h:h:h}
+[[ -f $repo/bench/cli.ts ]] || repo=$HOME/ADEMark
+if /usr/bin/curl -fsS -m 3 -o /dev/null "http://127.0.0.1:7788/api/state"; then
+  /usr/bin/open "http://127.0.0.1:7788"
+  exit 0
+fi
+read -r -d '' body <<'EOF'
+export PATH="$HOME/.local/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+unset CLAUDECODE CLAUDE_CODE_ENTRYPOINT
+for v in ${(k)parameters[(I)CODEX_*]}; do unset "$v"; done
+fail() { echo; echo "ADEMark: $1"; echo "Nothing was started. This window stays open for 1 hour."; sleep 3600; exit 1; }
+cd "$1" || fail "the ADEMark folder is missing"
+branch=$(git branch --show-current)
+if [[ $branch != main ]]; then
+  echo "Back to main from $branch..."
+  git switch -q main || fail "git could not switch to main (see the error above)"
+fi
+git pull --ff-only -q || echo "git pull failed; going on with the code that is here"
+bash bench/native/build.sh --if-stale || fail "the native helper did not build"
+mkdir -p "$HOME/.config/ademark"
+print on > "$HOME/.config/ademark/claude-repair"
+echo "Starting ADEMark Control and the night. Leave the Mac alone."
+exec bun bench/cli.ts control --no-open --start
+EOF
+exec /usr/bin/open -na Ghostty --args -e /bin/zsh -lc "$body" zsh "$repo"

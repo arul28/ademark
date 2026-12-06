@@ -1,0 +1,50 @@
+{
+  "run_id": "control-2026-12-03T22-39-59Z-capy-tokens-11",
+  "rows": 4,
+  "invalid_rows": 4,
+  "generated_from": "rows.jsonl",
+  "smoke": false,
+  "ades": {
+    "capy": {
+      "family": "OWN",
+      "tests": {
+        "B1/excluded": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "B3/excluded": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "B2/excluded": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "B4/excluded": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        }
+      }
+    }
+  }
+}

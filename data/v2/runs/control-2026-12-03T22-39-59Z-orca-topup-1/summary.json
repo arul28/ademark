@@ -1,0 +1,32 @@
+{
+  "run_id": "control-2026-12-03T22-39-59Z-orca-topup-1",
+  "rows": 17,
+  "invalid_rows": 4,
+  "generated_from": "rows.jsonl",
+  "smoke": false,
+  "ades": {
+    "orca": {
+      "family": "EL-PTY",
+      "tests": {
+        "A2/relaunch": {
+          "n": 10,
+          "median": 1.9869080000000001,
+          "p25": 1.95880625,
+          "p75": 2.0901177499999997,
+          "min": 1.797868,
+          "max": 2.152431,
+          "against_bare_cli": null
+        },
+        "A1/cold": {
+          "n": 3,
+          "median": 3.868042,
+          "p25": 3.830962,
+          "p75": 3.9477045,
+          "min": 3.793882,
+          "max": 4.027367,
+          "against_bare_cli": null
+        }
+      }
+    }
+  }
+}

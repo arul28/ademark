@@ -16,8 +16,9 @@ import { runAll } from "../run/loop.ts";
 import { realInstruments } from "../run/real.ts";
 import { loadRunners, type TestRunner } from "../run/registry.ts";
 import { passFailures } from "./pass.ts";
+import { RUN_USER } from "../core/run-user.ts";
 
-export const MEASURE_USER = "ademark";
+export const MEASURE_USER = RUN_USER;
 export const GATE_RUNS = 5;
 
 /** The message `ademark run` prints (bench/cli.ts cmdRun): a real measurement is only allowed in the ademark user. */

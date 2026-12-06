@@ -19,8 +19,9 @@ import {
 } from "../core/native.ts";
 import { planMessage } from "./support.ts";
 import { withoutAgentSession } from "../core/env.ts";
+import { RUN_USER } from "../core/run-user.ts";
 
-export const ADEMARK_USER = "ademark";
+export const ADEMARK_USER = RUN_USER;
 
 export interface RunResult {
   code: number;

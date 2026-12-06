@@ -1,5 +1,5 @@
-// Conductor left the field on 12 Nov 2026: Meta bought its maker and it can no longer be downloaded (inclusion rule).
-// The first results: run control-2026-11-10T08-31-19Z, the last complete run, which ended on 12 November 2026.
+// Edition 2 (v2): run control-2026-12-03T22-39-59Z, measured from 3 to 5 December 2026 on an Apple M5 Pro cloud Mac
+// that Revyl provided. Edition 1 (run control-2026-11-10T08-31-19Z, Mac mini M4) is archived at /v1 and in data/v1.
 // Numbers come only from results.json (scripts/results.ts) and orchestration.json (scripts/orchestration.ts).
 // This file adds names, families, chart titles and the reason for every missing number. Nothing here is a measurement.
 
@@ -7,12 +7,19 @@ import raw from "./results.json";
 import type { Unit } from "./format";
 
 export const PASS = {
+  edition: "v2",
   run: raw.run,
-  dates: "measured up to 12 November 2026",
-  started: "18 October 2026",
-  published: "12 November 2026",
-  machine: "Mac mini M4, 16 GB, macOS 27",
+  dates: "measured 3 to 5 December 2026",
+  published: "6 December 2026",
+  machine: "Apple M5 Pro cloud Mac from Revyl, macOS 26",
   model: "Claude Opus 5.5, effort high",
+};
+
+// The overview position of each app in edition 1 (12 November 2026), by the same rule as today's table. Ranks can be
+// compared between editions; raw times cannot, because v1 ran on a Mac mini M4 and v2 on an Apple M5 Pro.
+// Apps not listed had fewer than 9 measured tests in v1 and no position.
+export const V1_POSITION: Record<string, number> = {
+  "super-engineering": 1, zeron: 2, paseo: 3, diri: 4, t3code: 5, emdash: 6, monocode: 7, synara: 8, bb: 9, orca: 10, traycer: 11,
 };
 
 export type Family = "control" | "sdk" | "pty" | "native" | "own" | "first";
@@ -30,22 +37,22 @@ export interface App {
 export const BARE = "bare-cli";
 
 export const APPS: App[] = [
-  { id: "bare-cli", name: "Bare CLI", mark: null, family: "control", stack: "Terminal", version: "Claude Code 2.1.303 in Ghostty 1.4.0" },
-  { id: "bb", name: "bb", mark: "/marks/bb.svg", family: "sdk", stack: "Electron", version: "0.49.0" },
-  { id: "capy", name: "Capy", mark: "/marks/capy.svg", family: "own", stack: "Electron", version: "0.8.0" },
-  { id: "claude-desktop", name: "Claude desktop", mark: "/marks/claude.svg", family: "first", stack: "Electron", version: "4.23118.0" },
-  { id: "cloudroom", name: "Cloudroom", mark: "/marks/cloudroom.png", family: "sdk", stack: "Electron", version: "129.0.0 for tokens, 150.0.0 for C1" },
-  { id: "diri", name: "Diri", mark: "/marks/diri.png", family: "native", stack: "Rust", version: "0.11.2" },
-  { id: "emdash", name: "Emdash", mark: "/marks/emdash.svg", family: "pty", stack: "Electron", version: "1.2.10" },
+  { id: "bare-cli", name: "Bare CLI", mark: null, family: "control", stack: "Terminal", version: "Claude Code 2.1.308 in Ghostty 1.4.0" },
+  { id: "bb", name: "bb", mark: "/marks/bb.svg", family: "sdk", stack: "Electron", version: "0.51.0" },
+  { id: "capy", name: "Capy", mark: "/marks/capy.svg", family: "own", stack: "Electron", version: "0.10.0" },
+  { id: "claude-desktop", name: "Claude desktop", mark: "/marks/claude.svg", family: "first", stack: "Electron", version: "18.19841.1" },
+  { id: "cloudroom", name: "Cloudroom", mark: "/marks/cloudroom.png", family: "sdk", stack: "Electron", version: "185.0.0, and 187.0.0 for C1 and reliability" },
+  { id: "diri", name: "Diri", mark: "/marks/diri.png", family: "native", stack: "Rust", version: "0.11.6" },
+  { id: "emdash", name: "Emdash", mark: "/marks/emdash.svg", family: "pty", stack: "Electron", version: "1.2.14" },
   { id: "monocode", name: "MonoCode", mark: "/marks/monocode.png", family: "native", stack: "Tauri", version: "0.16.0" },
-  { id: "orca", name: "Orca", mark: "/marks/orca.svg", family: "pty", stack: "Electron", version: "1.4.249" },
-  { id: "paseo", name: "Paseo", mark: "/marks/paseo.svg", family: "sdk", stack: "Electron", version: "0.15.0" },
-  { id: "super-engineering", name: "super.engineering", mark: "/marks/super-engineering.png", family: "native", stack: "Rust", version: "build 15aae8f8" },
-  { id: "superset", name: "Superset", mark: "/marks/superset.png", family: "pty", stack: "Electron", version: "2.0.8, now named Paradev" },
-  { id: "synara", name: "Synara", mark: "/marks/synara.svg", family: "sdk", stack: "Electron", version: "1.1.0" },
-  { id: "t3code", name: "T3 Code", mark: "/marks/t3code.svg", family: "sdk", stack: "Electron", version: "0.1.8 beta" },
-  { id: "traycer", name: "Traycer", mark: "/marks/traycer.svg", family: "sdk", stack: "Electron", version: "1.5.3" },
-  { id: "zeron", name: "Zeron", mark: "/marks/zeron.png", family: "native", stack: "Rust", version: "0.2.136" },
+  { id: "orca", name: "Orca", mark: "/marks/orca.svg", family: "pty", stack: "Electron", version: "1.4.287" },
+  { id: "paseo", name: "Paseo", mark: "/marks/paseo.svg", family: "sdk", stack: "Electron", version: "0.19.1" },
+  { id: "super-engineering", name: "super.engineering", mark: "/marks/super-engineering.png", family: "native", stack: "Rust", version: "build 5357c018" },
+  { id: "superset", name: "Paradev", mark: "/marks/superset.png", family: "pty", stack: "Electron", version: "2.0.14, formerly Superset" },
+  { id: "synara", name: "Synara", mark: "/marks/synara.svg", family: "sdk", stack: "Electron", version: "1.7.5" },
+  { id: "t3code", name: "T3 Code", mark: "/marks/t3code.svg", family: "sdk", stack: "Electron", version: "0.1.13 beta" },
+  { id: "traycer", name: "Traycer", mark: "/marks/traycer.svg", family: "sdk", stack: "Electron", version: "1.5.4" },
+  { id: "zeron", name: "Zeron", mark: "/marks/zeron.png", family: "native", stack: "Rust", version: "0.3.24" },
 ];
 
 export const ADES = APPS.filter((a) => a.id !== BARE);
@@ -86,31 +93,44 @@ const each = (tests: string[], gap: Gap) => Object.fromEntries(tests.map((t) => 
 
 const REPLAY_GAP =
   nm("it talks only to its maker's cloud, so our local replay server cannot answer it");
-const supersetGap = dnf(
-  "no turn finished in 4 tries on 2.0.5 and 2.0.8. We have not proven whether the app or our steps cause it",
+const SERVER_AGENT = nm("its agent runs on its maker's servers, so no request leaves the Mac for us to count or cut");
+const WORKTREE = nm(
+  "it made its change in a git worktree, and our grader read only the main checkout (issue #93). Its message delivery is still counted",
 );
+const NO_PROCESS = nm("it runs the agent inside the app, so there is no separate agent process to kill");
+const C6_GAP = nm("our step that reopens the thread after the restart is not calibrated yet, for any app");
 
 const GAPS: Record<string, Record<string, Gap>> = {
-  cloudroom: each(TRACK_A, nm("our harness failed in the middle of every speed and weight block on 150.0.0, and none of them counts yet")),
-  superset: { ...each(TRACK_A, supersetGap), ...each(TRACK_B, supersetGap) },
-  orca: {
-    A1: nm("our probe keystroke reached its shell before its own restore command"),
-    A3: nm("its new-thread shortcut opens a shell tab, which our probe cannot time"),
-    A9: nm("our count of the processes left after quit is under review"),
-    C1: dnf("its own workers never started. Claude Code's subagents did the work and passed 5 of 5"),
+  cloudroom: {
+    ...each(["A1", "A2"], nm("our harness read the composer in the wrong place on 185.0.0, and the re-run was refused because the app had updated itself to 187.0.0")),
+    A3: nm("the new thread did not show within our 30 s limit on 185.0.0, and the re-run was refused because the app had updated itself to 187.0.0"),
   },
-  zeron: { A9: nm("our count of the processes left after quit is under review") },
-  traycer: { A9: nm("our count of the processes left after quit is under review") },
+  superset: {
+    A2: nm("its terminal helper (pty-daemon) keeps running after a quit, and our quit check counts it as the app still running"),
+    "C2/applied": WORKTREE,
+    C4: NO_PROCESS,
+  },
+  orca: {
+    A3: nm("its new-thread shortcut opens a shell tab, which our probe cannot time"),
+  },
   capy: {
-    A2: dnf("still running 45 s after quit, in every run"),
     ...each(NO_REPLAY, REPLAY_GAP),
-    ...each(TRACK_B, nm("it updated itself to 0.8.0 and our step that picks Opus 5.5 broke, so no prompt was sent")),
-    C1: nm("it updated itself to 0.8.0 and our step that picks Opus 5.5 broke, so no prompt was sent"),
+    ...each(TRACK_B, SERVER_AGENT),
+    ...each(["C2", "C5"], SERVER_AGENT),
+    C3: nm("our typing probe got no answer from its composer during the run"),
+    C4: NO_PROCESS,
   },
   "claude-desktop": each(NO_REPLAY, REPLAY_GAP),
-  diri: each(["A5", "A7"], nm("it starts its agents detached, so we cannot yet tell them from other Claude processes")),
-  t3code: { "B4/obeyed": nm("it keeps no session log we can read") },
+  diri: {
+    ...each(["A5", "A7"], nm("it starts its agents detached, so we cannot yet tell them from other Claude processes")),
+    "C2/applied": WORKTREE,
+  },
+  t3code: { "C2/applied": WORKTREE, C4: NO_PROCESS },
+  bb: { C4: NO_PROCESS },
 };
+for (const a of ["bare-cli", "bb", "capy", "claude-desktop", "cloudroom", "diri", "emdash", "monocode", "orca", "paseo", "super-engineering", "superset", "synara", "t3code", "traycer", "zeron"]) {
+  GAPS[a] = { ...(GAPS[a] ?? {}), C6: C6_GAP };
+}
 
 const TEST_NAME: Record<string, string> = {
   A1: "cold start",
@@ -130,12 +150,21 @@ const TEST_NAME: Record<string, string> = {
   B4: "repo rules",
   "B4/obeyed": "whether it obeyed the repo rules",
   C1: "the orchestrated build",
+  C2: "message delivery",
+  "C2/applied": "whether its follow-up messages were applied",
+  C3: "chat lock",
+  C4: "agent killed",
+  C5: "network cut",
+  C6: "app restart",
 };
 
-/** Every gap of one app, grouped by cause, with the tests in plain words. */
+/** Every gap of one app, grouped by cause, with the tests in plain words. App restart (C6) is left out: it is the
+ * same gap for every app, and the Report states it once. */
 export function gapsOf(appId: string) {
   const groups = new Map<Gap, string[]>();
-  for (const [test, g] of Object.entries(GAPS[appId] ?? {})) groups.set(g, [...(groups.get(g) ?? []), test]);
+  for (const [test, g] of Object.entries(GAPS[appId] ?? {})) {
+    if (test !== "C6") groups.set(g, [...(groups.get(g) ?? []), test]);
+  }
   return [...groups.entries()].map(([g, list]) => {
     const all = (track: string[]) => track.every((t) => list.includes(t));
     const words = all(TRACK_A) && all(TRACK_B)
@@ -298,57 +327,95 @@ const c1 = (id: string): BuildRow => ({
   tokens: stat(id, "C1/tokens-total")!.m,
 });
 
+/** The apps that ran C1 with their own orchestration, fastest green first. */
+export const BUILT = ["cloudroom", "super-engineering", "zeron", "paseo", "orca", "synara", "t3code", "bb", "superset"]
+  .map(c1)
+  .sort((x, y) => y.shipped - x.shipped || (x.minutes ?? Infinity) - (y.minutes ?? Infinity));
+
 export const BUILD = {
   title: "Tokens for the whole build",
-  rows: [c1("synara"), c1("super-engineering"), c1("cloudroom"), c1("bb")],
+  rows: [...BUILT].sort((x, y) => x.tokens - y.tokens),
 };
 
 // What each app offers for orchestration (ADES.md) and what happened to it in this pass
-// (the trigger in its adapter, then the C1 rows).
+// (the trigger in its profile or adapter, then the C1 rows).
+const ran = (id: string, how: string) => {
+  const r = c1(id);
+  return `${how}: ${r.shipped} of 5 in ${r.minutes!.toFixed(1)} min`;
+};
 export const ORCHESTRATION: { id: string; offers: string; pass: string }[] = [
-  { id: "bare-cli", offers: "Claude Code's own subagents", pass: "Ran the goal alone as the baseline: 5 of 5 in 7.3 min" },
-  { id: "bb", offers: "Manager threads that own child threads", pass: "Ran with /bb-cli: 0 of 5" },
-  { id: "capy", offers: "Subagents, and Captains (experimental)", pass: "Not measured: our model step broke on 0.8.0" },
+  { id: "bare-cli", offers: "Claude Code's own subagents", pass: "Ran the goal alone as the baseline: 5 of 5, done in 5.0 min" },
+  { id: "bb", offers: "Manager threads that own child threads", pass: ran("bb", "Ran with /bb-cli") },
+  { id: "capy", offers: "Subagents, and Captains (experimental)", pass: "Not run: its project stays bound to one folder, and our steps cannot move it yet" },
   { id: "claude-desktop", offers: "Subagents and messages between sessions", pass: "No start command decided yet" },
-  { id: "cloudroom", offers: "A lead agent that spawns subagents", pass: "Ran with /cloudroom: 0 of 5" },
+  { id: "cloudroom", offers: "A lead agent that spawns subagents", pass: ran("cloudroom", "Ran with /cloudroom on 187.0.0") },
   { id: "diri", offers: "The dirijor MCP, when configured", pass: "No start command proven yet" },
   { id: "emdash", offers: "None", pass: "Not supported" },
   { id: "monocode", offers: "/orchestrator, a lead with workers", pass: "Waits for a Confirm & start click we have not calibrated" },
-  { id: "orca", offers: "Runs, tasks and workers (experimental)", pass: "Ran with /orchestration, but its own workers never started" },
-  { id: "paseo", offers: "Agents that launch agents through Paseo tools", pass: "Needs a setting that ships turned off" },
-  { id: "super-engineering", offers: "A lead plus roles through the sc CLI (experimental)", pass: "Ran: 5 of 5 in 7.1 min" },
-  { id: "superset", offers: "The superset:orchestrate skill", pass: "No start command proven, and no turn finished on 2.0.8" },
-  { id: "synara", offers: "Worker subagents", pass: "Ran: 5 of 5 in 5.2 min" },
-  { id: "t3code", offers: "Orchestrator V2 (delegate_task)", pass: "No start command proven yet" },
+  { id: "orca", offers: "Runs, tasks and workers (experimental)", pass: ran("orca", "Ran with /orchestration") },
+  { id: "paseo", offers: "Agents that launch agents through Paseo tools", pass: ran("paseo", "Ran with its agent tools switched on") },
+  { id: "super-engineering", offers: "A lead plus roles through the se CLI (experimental)", pass: ran("super-engineering", "Ran with orchestration switched on") },
+  { id: "superset", offers: "The /paradev:orchestrate skill", pass: ran("superset", "Ran with /paradev:orchestrate") },
+  { id: "synara", offers: "Worker subagents", pass: ran("synara", "Ran with its worker subagents") },
+  { id: "t3code", offers: "delegate_task, one session per worker", pass: ran("t3code", "Ran with delegate_task") },
   { id: "traycer", offers: "Child agents with agent-to-agent messages", pass: "No start command proven yet" },
-  { id: "zeron", offers: "Chats that open chats through its MCP, one level deep", pass: "No start command proven yet" },
+  { id: "zeron", offers: "Chats that open chats through its MCP, one level deep", pass: ran("zeron", "Ran with create_chats") },
 ];
 
+// Reliability, C2 to C5, and the leak A12. One run each, so these are results, not ranks.
 export const RELIABILITY = [
-  { test: "C2", name: "Message Delivery", text: "Do messages sent while the agent works reach it and get applied." },
-  { test: "C3", name: "Chat Lock", text: "Does the composer refuse typing for more than 2 s while agents work." },
-  { test: "C4", name: "Agent Killed", text: "The agent process is killed at 90 s. Does the app show it, and does the task finish." },
-  { test: "C5", name: "Network Cut", text: "The model API is blocked for 30 s at 90 s. Does the task carry on." },
-  { test: "C6", name: "App Restart", text: "The app is quit and reopened at 90 s. Do its threads come back and finish." },
+  { test: "C2", name: "Message delivery", text: "Three follow-up messages are sent while the agent works. Do they arrive, and are they applied." },
+  { test: "C3", name: "Chat lock", text: "While agents work, a probe types into the composer. A lock is any moment it refuses typing for more than 2 s." },
+  { test: "C4", name: "Agent killed", text: "The agent process is killed at 90 s. Does the task still finish, and does it need a manual continue." },
+  { test: "C5", name: "Network cut", text: "The model API is blocked for 30 s at 90 s. Does the task carry on by itself." },
+  { test: "C6", name: "App restart", text: "The app is quit and reopened at 90 s. Not run yet: our step that returns to the thread is not calibrated." },
+  { test: "A12", name: "Leak", text: "How fast the app's memory grows during the reliability work, in MB per hour, with a 95 % interval." },
 ];
 
-// What each app has, for the coverage table in Method.
+export const SURVIVAL = ["fail", "partial", "pass"] as const;
+
+/** One app's reliability row: each cell is a value, or the gap that explains why there is none. */
+export function reliability(appId: string) {
+  const v = (k: string) => stat(appId, k);
+  const g = (t: string) => gap(appId, t);
+  const survival = (t: "C4" | "C5") => {
+    const s = v(`${t}/survival`);
+    return s ? { text: SURVIVAL[s.m], manual: (v(`${t}/manual-continue`)?.m ?? 0) > 0 } : null;
+  };
+  const leak = v("A12/slope");
+  return {
+    dropped: v("C2/dropped"),
+    applied: v("C2/applied"),
+    appliedGap: g("C2/applied") ?? g("C2"),
+    locks: v("C3/locks"),
+    longest: v("C3/longest-lock"),
+    lockGap: g("C3"),
+    c4: survival("C4"),
+    c4Gap: g("C4"),
+    c5: survival("C5"),
+    c5Gap: g("C5"),
+    leak,
+    leakWindow: leak ? (leak as Stat & { window_min?: number }).window_min ?? null : null,
+    leakCi: leak ? [(leak as Stat & { ci_lo?: number }).ci_lo ?? null, (leak as Stat & { ci_hi?: number }).ci_hi ?? null] : null,
+  };
+}
+
+// What each app has, for the coverage table in the Report.
 export function coverage(a: App) {
-  const aKeys = [...METRICS.filter((m) => m.test.startsWith("A")).map((m) => m.key), "A9/no-sessions"];
+  const aKeys = METRICS.filter((m) => m.test.startsWith("A")).map((m) => m.key);
   const bKeys = ["B1/total", "B2/system", "B3/total", "B4/in-request"];
+  const rKeys = ["C2/dropped", "C3/locks", "C4/survival", "C5/survival", "A12/slope"];
   const count = (keys: string[]) => keys.filter((k) => stat(a.id, k) !== null).length;
   const firstGap = (list: string[]) => list.map((t) => gap(a.id, t)).find(Boolean) ?? null;
-  const built = BUILD.rows.find((r) => r.app.id === a.id);
+  const built = BUILT.find((r) => r.app.id === a.id);
   const c1 =
     a.id === BARE
       ? "Solo, 5 of 5"
       : built
         ? `${built.shipped} of 5`
-        : gap(a.id, "C1")?.kind === "dnf"
-          ? "Did not finish"
-          : gap(a.id, "C1")
-            ? "Not measured"
-            : "Not queued";
+        : a.id === "emdash"
+          ? "Not supported"
+          : "Not calibrated";
   return {
     a: count(aKeys),
     aOf: aKeys.length,
@@ -356,6 +423,8 @@ export function coverage(a: App) {
     b: count(bKeys),
     bOf: bKeys.length,
     bGap: firstGap(TRACK_B),
+    r: count(rKeys),
+    rOf: rKeys.length,
     c1,
   };
 }

@@ -1,0 +1,86 @@
+{
+  "run_id": "control-2026-12-03T22-39-59Z-t3code-orchestration-4",
+  "rows": 8,
+  "invalid_rows": 0,
+  "generated_from": "rows.jsonl",
+  "smoke": false,
+  "ades": {
+    "t3code": {
+      "family": "EL-SDK",
+      "tests": {
+        "C1/shipped": {
+          "n": 1,
+          "median": 5,
+          "p25": 5,
+          "p75": 5,
+          "min": 5,
+          "max": 5,
+          "against_bare_cli": null
+        },
+        "C1/time-to-green": {
+          "n": 1,
+          "median": 4.677320209716667,
+          "p25": 4.677320209716667,
+          "p75": 4.677320209716667,
+          "min": 4.677320209716667,
+          "max": 4.677320209716667,
+          "against_bare_cli": null
+        },
+        "C1/fan-out-max": {
+          "n": 1,
+          "median": 5,
+          "p25": 5,
+          "p75": 5,
+          "min": 5,
+          "max": 5,
+          "against_bare_cli": null
+        },
+        "C1/fan-out-total": {
+          "n": 1,
+          "median": 5,
+          "p25": 5,
+          "p75": 5,
+          "min": 5,
+          "max": 5,
+          "against_bare_cli": null
+        },
+        "C1/handoff": {
+          "n": 1,
+          "median": 4,
+          "p25": 4,
+          "p75": 4,
+          "min": 4,
+          "max": 4,
+          "against_bare_cli": null
+        },
+        "C1/codes-placed": {
+          "n": 1,
+          "median": 4,
+          "p25": 4,
+          "p75": 4,
+          "min": 4,
+          "max": 4,
+          "against_bare_cli": null
+        },
+        "C1/tokens-total": {
+          "n": 1,
+          "median": 3598839,
+          "p25": 3598839,
+          "p75": 3598839,
+          "min": 3598839,
+          "max": 3598839,
+          "against_bare_cli": null
+        },
+        "C1/usd-total": {
+          "n": 1,
+          "median": 3.735442000000001,
+          "p25": 3.735442000000001,
+          "p75": 3.735442000000001,
+          "min": 3.735442000000001,
+          "max": 3.735442000000001,
+          "against_bare_cli": null
+        }
+      }
+    }
+  }
+}

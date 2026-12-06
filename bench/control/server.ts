@@ -531,6 +531,7 @@ export function startControl(options: ControlOptions = {}): { url: string; stop(
   return {
     url: `http://127.0.0.1:${server.port}`,
     continueRun,
+    start,
     stop: async () => {
       closing = true;
       clearInterval(beats);

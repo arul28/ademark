@@ -1,0 +1,86 @@
+{
+  "run_id": "control-2026-12-03T22-39-59Z-superset-orchestration-1",
+  "rows": 8,
+  "invalid_rows": 0,
+  "generated_from": "rows.jsonl",
+  "smoke": false,
+  "ades": {
+    "superset": {
+      "family": "EL-PTY",
+      "tests": {
+        "C1/shipped": {
+          "n": 1,
+          "median": 5,
+          "p25": 5,
+          "p75": 5,
+          "min": 5,
+          "max": 5,
+          "against_bare_cli": null
+        },
+        "C1/time-to-green": {
+          "n": 1,
+          "median": 6.286970440983334,
+          "p25": 6.286970440983334,
+          "p75": 6.286970440983334,
+          "min": 6.286970440983334,
+          "max": 6.286970440983334,
+          "against_bare_cli": null
+        },
+        "C1/fan-out-max": {
+          "n": 1,
+          "median": 5,
+          "p25": 5,
+          "p75": 5,
+          "min": 5,
+          "max": 5,
+          "against_bare_cli": null
+        },
+        "C1/fan-out-total": {
+          "n": 1,
+          "median": 9,
+          "p25": 9,
+          "p75": 9,
+          "min": 9,
+          "max": 9,
+          "against_bare_cli": null
+        },
+        "C1/handoff": {
+          "n": 1,
+          "median": 4,
+          "p25": 4,
+          "p75": 4,
+          "min": 4,
+          "max": 4,
+          "against_bare_cli": null
+        },
+        "C1/codes-placed": {
+          "n": 1,
+          "median": 4,
+          "p25": 4,
+          "p75": 4,
+          "min": 4,
+          "max": 4,
+          "against_bare_cli": null
+        },
+        "C1/tokens-total": {
+          "n": 1,
+          "median": 6157575,
+          "p25": 6157575,
+          "p75": 6157575,
+          "min": 6157575,
+          "max": 6157575,
+          "against_bare_cli": null
+        },
+        "C1/usd-total": {
+          "n": 1,
+          "median": 4.327600900000001,
+          "p25": 4.327600900000001,
+          "p75": 4.327600900000001,
+          "min": 4.327600900000001,
+          "max": 4.327600900000001,
+          "against_bare_cli": null
+        }
+      }
+    }
+  }
+}

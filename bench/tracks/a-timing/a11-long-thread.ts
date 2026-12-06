@@ -7,6 +7,7 @@ import { SEED_PROMPT, SEED_TIMEOUT_MS } from "../../run/loop.ts";
 import {
   attempt,
   elapsedMs,
+  frameGapCheck,
   launchPid,
   receiptFields,
   SEED_FUZZY,
@@ -182,11 +183,14 @@ async function runRep(ctx: TestContext, rep: number): Promise<ResultRow[]> {
   // Council 2026-11-08: without a confirmed short thread the long one may still be on screen, and a redraw can take more
   // than any threshold, so the open is never timed then. The seed marker now matches one misread letter (bb).
   const notSetUp = setup.ok ? "the short thread did not show before the open" : setup.reason;
+  const openGap = opened.ok ? frameGapCheck(ctx, openFrames.abs, opened.value.seen_ns) : { reason: null, note: {} };
   const open = !setupSeen
     ? timingInvalid(ctx, fields("open"), notSetUp)
     : opened.ok
     ? opened.value.timed_out || opened.value.ms === null
       ? timingInvalid(ctx, fields("open"), "timed_out", { open: opened.value })
+      : openGap.reason !== null
+      ? timingInvalid(ctx, fields("open"), openGap.reason, { open: opened.value, ...openGap.note })
       : timingRow(ctx, { ...fields("open"), notes: OPEN_NOTES }, opened.value.ms)
     : timingInvalid(ctx, fields("open"), opened.reason);
 
@@ -211,12 +215,15 @@ async function runRep(ctx: TestContext, rep: number): Promise<ResultRow[]> {
       ]
     : [invalid("scroll-gaps", scrolled.reason, durationMs), invalid("scroll-max-gap", scrolled.reason, durationMs)];
 
+  const switchGap = switched.ok ? frameGapCheck(ctx, switchFrames.abs, switched.value.seen_ns) : { reason: null, note: {} };
   const switchedRow = !inLongThread
     ? invalid("switch", notOpen, durationMs)
     : switched.ok
     ? switched.value.timed_out || switched.value.ms === null
       ? timingInvalid(ctx, fields("switch"), "timed_out", { switch: switched.value })
-      : timingRow(ctx, { ...fields("switch"), notes: JSON.stringify({ text: SEED_MARKER }) }, switched.value.ms)
+      : switchGap.reason !== null
+      ? timingInvalid(ctx, fields("switch"), switchGap.reason, { switch: switched.value, ...switchGap.note })
+      : timingRow(ctx, { ...fields("switch"), notes: JSON.stringify({ text: SEED_MARKER, ...switchGap.note }) }, switched.value.ms)
     : timingInvalid(ctx, fields("switch"), switched.reason);
 
   writeNotes(log.abs, {

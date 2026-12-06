@@ -1,0 +1,167 @@
+{
+  "run_id": "control-2026-12-03T22-39-59Z-capy-3",
+  "rows": 53,
+  "invalid_rows": 18,
+  "generated_from": "rows.jsonl",
+  "smoke": false,
+  "ades": {
+    "capy": {
+      "family": "OWN",
+      "tests": {
+        "A5/app": {
+          "n": 1,
+          "median": 365.46148681640625,
+          "p25": 365.46148681640625,
+          "p75": 365.46148681640625,
+          "min": 365.46148681640625,
+          "max": 365.46148681640625,
+          "against_bare_cli": null
+        },
+        "A5/main": {
+          "n": 1,
+          "median": 82.2708740234375,
+          "p25": 82.2708740234375,
+          "p75": 82.2708740234375,
+          "min": 82.2708740234375,
+          "max": 82.2708740234375,
+          "against_bare_cli": null
+        },
+        "A5/dedup": {
+          "n": 1,
+          "median": 363.11773681640625,
+          "p25": 363.11773681640625,
+          "p75": 363.11773681640625,
+          "min": 363.11773681640625,
+          "max": 363.11773681640625,
+          "against_bare_cli": null
+        },
+        "A5/windowserver-delta": {
+          "n": 1,
+          "median": -0.328125,
+          "p25": -0.328125,
+          "p75": -0.328125,
+          "min": -0.328125,
+          "max": -0.328125,
+          "against_bare_cli": null
+        },
+        "A5/agents": {
+          "n": 1,
+          "median": 0,
+          "p25": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0,
+          "against_bare_cli": null
+        },
+        "A5/agent-count": {
+          "n": 1,
+          "median": 0,
+          "p25": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0,
+          "against_bare_cli": null
+        },
+        "A5/total": {
+          "n": 1,
+          "median": 365.46148681640625,
+          "p25": 365.46148681640625,
+          "p75": 365.46148681640625,
+          "min": 365.46148681640625,
+          "max": 365.46148681640625,
+          "against_bare_cli": null
+        },
+        "A6/front": {
+          "n": 1,
+          "median": 0.5584736996514174,
+          "p25": 0.5584736996514174,
+          "p75": 0.5584736996514174,
+          "min": 0.5584736996514174,
+          "max": 0.5584736996514174,
+          "against_bare_cli": null
+        },
+        "A6/covered": {
+          "n": 1,
+          "median": 0.4983911422777086,
+          "p25": 0.4983911422777086,
+          "p75": 0.4983911422777086,
+          "min": 0.4983911422777086,
+          "max": 0.4983911422777086,
+          "against_bare_cli": null
+        },
+        "A6/front-wakeups": {
+          "n": 1,
+          "median": 33.957886930340806,
+          "p25": 33.957886930340806,
+          "p75": 33.957886930340806,
+          "min": 33.957886930340806,
+          "max": 33.957886930340806,
+          "against_bare_cli": null
+        },
+        "A6/covered-wakeups": {
+          "n": 1,
+          "median": 32.13073072770194,
+          "p25": 32.13073072770194,
+          "p75": 32.13073072770194,
+          "min": 32.13073072770194,
+          "max": 32.13073072770194,
+          "against_bare_cli": null
+        },
+        "A6/front-energy": {
+          "n": 1,
+          "median": 0,
+          "p25": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0,
+          "against_bare_cli": null
+        },
+        "A6/covered-energy": {
+          "n": 1,
+          "median": 0,
+          "p25": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0,
+          "against_bare_cli": null
+        },
+        "A3/default-mode": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "A9/no-sessions": {
+          "n": 3,
+          "median": 0,
+          "p25": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0,
+          "against_bare_cli": null
+        },
+        "A2/relaunch": {
+          "n": 10,
+          "median": 1.8937300000000001,
+          "p25": 1.8356905000000001,
+          "p75": 2.134375,
+          "min": 1.799934,
+          "max": 2.298292,
+          "against_bare_cli": null
+        },
+        "A1/cold": {
+          "n": 9,
+          "median": 2.925411,
+          "p25": 2.91298,
+          "p75": 2.95236,
+          "min": 2.733252,
+          "max": 3.442297,
+          "against_bare_cli": null
+        }
+      }
+    }
+  }
+}

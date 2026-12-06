@@ -36,6 +36,160 @@ export interface OrbOptions {
   drag?: boolean;
   /** A ping leaves the orb every few seconds. */
   autoPing?: boolean;
+  /** Where the orb sits in the host, instead of beside the text. */
+  place?: (width: number, height: number) => { cx: number; cy: number; radius: number };
+  /** Dots near the cursor grow (on by default). */
+  lens?: boolean;
+  /** A click sends a ping (on by default). */
+  clickPing?: boolean;
+  /** Scrolling turns the sphere, radians per pixel scrolled. */
+  scrollSpin?: number;
+  /** Image URLs printed on the sphere as round stickers that turn with it: a clean disc, the mark in the sphere's dots. */
+  decals?: string[];
+}
+
+interface Decal {
+  center: Vec;
+  east: Vec;
+  north: Vec;
+  cosA: number;
+  /** Half the width of the mark inside the disc, in the same units as the tangent coordinates. */
+  half: number;
+  mask: Float32Array | null;
+  /** The mark grown by about one dot: the sphere's dots stay out of it, so the mark has a clean edge. */
+  halo: Float32Array | null;
+  a: number;
+}
+
+const MASK = 112;
+const INK = { light: "#0a0a0a", dark: "#f2f2f2" };
+
+/** A sticker centred at (lat, lon), `a` radians from its centre to its edge. Its mask loads in the background. */
+function makeDecal(src: string, lat: number, lon: number, a: number, roll = 0): Decal {
+  const e: Vec = [Math.cos(lon), 0, -Math.sin(lon)];
+  const n: Vec = [-Math.sin(lat) * Math.sin(lon), Math.cos(lat), -Math.sin(lat) * Math.cos(lon)];
+  const cr = Math.cos(roll);
+  const sr = Math.sin(roll);
+  const decal: Decal = {
+    center: fromLatLon(lat, lon),
+    // A small turn in its own plane, as if pressed on by hand.
+    east: [cr * e[0] + sr * n[0], cr * e[1] + sr * n[1], cr * e[2] + sr * n[2]],
+    north: [-sr * e[0] + cr * n[0], -sr * e[1] + cr * n[1], -sr * e[2] + cr * n[2]],
+    cosA: Math.cos(a),
+    half: Math.sin(a) * 0.68,
+    mask: null,
+    halo: null,
+    a,
+  };
+  const img = new Image();
+  img.decoding = "async";
+  img.onload = () => {
+    const c = document.createElement("canvas");
+    c.width = MASK;
+    c.height = MASK;
+    const g = c.getContext("2d", { willReadFrequently: true })!;
+    const scale = Math.min(MASK / img.naturalWidth, MASK / img.naturalHeight);
+    const w = img.naturalWidth * scale;
+    const h = img.naturalHeight * scale;
+    g.drawImage(img, (MASK - w) / 2, (MASK - h) / 2, w, h);
+    const data = g.getImageData(0, 0, MASK, MASK).data;
+    const mask = new Float32Array(MASK * MASK);
+    for (let i = 0; i < mask.length; i++) mask[i] = data[i * 4 + 3] / 255;
+    // Thin strokes get a little body (a 1 px dilation at mask scale), so they carry dots once printed.
+    const grown = new Float32Array(mask.length);
+    for (let y = 0; y < MASK; y++) {
+      for (let x = 0; x < MASK; x++) {
+        let m = 0;
+        for (let j = -1; j <= 1; j++) {
+          for (let i = -1; i <= 1; i++) {
+            const xx = x + i;
+            const yy = y + j;
+            if (xx >= 0 && yy >= 0 && xx < MASK && yy < MASK) m = Math.max(m, mask[yy * MASK + xx]);
+          }
+        }
+        grown[y * MASK + x] = m;
+      }
+    }
+    decal.mask = grown;
+    const reach = 5;
+    const halo = new Float32Array(mask.length);
+    for (let y = 0; y < MASK; y++) {
+      for (let x = 0; x < MASK; x++) {
+        let m = 0;
+        for (let j = -reach; j <= reach && m < 0.5; j++) {
+          for (let i = -reach; i <= reach; i++) {
+            if (i * i + j * j > reach * reach) continue;
+            const xx = x + i;
+            const yy = y + j;
+            if (xx >= 0 && yy >= 0 && xx < MASK && yy < MASK && grown[yy * MASK + xx] > 0.5) {
+              m = 1;
+              break;
+            }
+          }
+        }
+        halo[y * MASK + x] = m;
+      }
+    }
+    decal.halo = halo;
+  };
+  img.src = src;
+  return decal;
+}
+
+/** Lay the stickers over the band the fold leaves in view. */
+function placeDecals(sources: string[]): Decal[] {
+  // A symmetric pattern: a ring of nine low and a ring of six high, the high ring set between the low one, so the
+  // whole repeats every 120 degrees as the sphere turns. Neighbours sit almost the same distance apart in every
+  // direction (0.61 to 0.67 rad), every sticker is the same size and stands upright.
+  const rings = [
+    { lat: 0.3, count: 9, offset: 0 },
+    { lat: 0.95, count: 6, offset: 0.5 },
+  ];
+  const out: Decal[] = [];
+  let i = 0;
+  for (const ring of rings) {
+    for (let k = 0; k < ring.count && i < sources.length; k++, i++) {
+      const lon = ((k + ring.offset) / ring.count) * Math.PI * 2;
+      out.push(makeDecal(sources[i], ring.lat, lon, 0.25));
+    }
+  }
+  return out;
+}
+
+/** Whether this point is on the mark's clear margin (its strokes grown by about one dot). */
+function decalHalo(d: Decal, px: number, py: number, pz: number): boolean {
+  if (!d.halo) return false;
+  const along = px * d.center[0] + py * d.center[1] + pz * d.center[2];
+  if (along < d.cosA) return false;
+  const u = (px * d.east[0] + py * d.east[1] + pz * d.east[2]) / d.half;
+  const v = (px * d.north[0] + py * d.north[1] + pz * d.north[2]) / d.half;
+  if (Math.abs(u) >= 1 || Math.abs(v) >= 1) return false;
+  const mx = Math.min(MASK - 1, Math.floor(((u + 1) / 2) * MASK));
+  const my = Math.min(MASK - 1, Math.floor(((1 - v) / 2) * MASK));
+  return d.halo[my * MASK + mx] > 0.5;
+}
+
+/** How much of the sticker's mark covers this point of the sphere: -1 outside the disc, 0 to 1 inside. */
+function decalCover(d: Decal, px: number, py: number, pz: number): number {
+  const along = px * d.center[0] + py * d.center[1] + pz * d.center[2];
+  if (along < d.cosA) return -1;
+  if (!d.mask) return 0;
+  const u = (px * d.east[0] + py * d.east[1] + pz * d.east[2]) / d.half;
+  const v = (px * d.north[0] + py * d.north[1] + pz * d.north[2]) / d.half;
+  if (Math.abs(u) >= 1 || Math.abs(v) >= 1) return 0;
+  // Bilinear, so dot size follows the edge smoothly instead of stepping.
+  const fx = ((u + 1) / 2) * (MASK - 1);
+  const fy = ((1 - v) / 2) * (MASK - 1);
+  const x0 = Math.floor(fx);
+  const y0 = Math.floor(fy);
+  const x1 = Math.min(MASK - 1, x0 + 1);
+  const y1 = Math.min(MASK - 1, y0 + 1);
+  const tx = fx - x0;
+  const ty = fy - y0;
+  const m = d.mask;
+  const top = m[y0 * MASK + x0] * (1 - tx) + m[y0 * MASK + x1] * tx;
+  const bottom = m[y1 * MASK + x0] * (1 - tx) + m[y1 * MASK + x1] * tx;
+  return top * (1 - ty) + bottom * ty;
 }
 
 const PINK_SPOTS: Spot[] = [
@@ -88,6 +242,7 @@ export function mountOrb(canvas: HTMLCanvasElement, host: HTMLElement, text: HTM
   let visible = true;
 
   let angle = 0.6;
+  const decals = placeDecals(options.decals ?? []);
   let extraSpin = 0;
   const pings: Ping[] = [];
   const pointer = { x: -9999, y: -9999, targetX: -9999, targetY: -9999, strength: 0, target: 0 };
@@ -104,6 +259,12 @@ export function mountOrb(canvas: HTMLCanvasElement, host: HTMLElement, text: HTM
     canvas.style.height = `${height}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+    if (options.place) {
+      ({ cx, cy, radius } = options.place(width, height));
+      // A finer screen than the default, so marks printed on the sphere in its own dots still read.
+      step = Math.min(9, Math.max(6, radius / 54));
+      return;
+    }
     // On wide screens the orb starts where the text ends and may bleed off the right edge by half its radius.
     if (width >= 900) {
       const range = document.createRange();
@@ -174,6 +335,8 @@ export function mountOrb(canvas: HTMLCanvasElement, host: HTMLElement, text: HTM
     const grays: Path2D[] = Array.from({ length: BUCKETS }, () => new Path2D());
     const pink = new Path2D();
     const lensDots = new Path2D();
+    const stickers = new Path2D();
+    const stickerFade = reduceMotion ? 1 : easeOut((intro - 350) / 600);
 
     const firstCol = Math.ceil(-cx / step);
     const lastCol = Math.floor((width - cx) / step);
@@ -225,6 +388,19 @@ export function mountOrb(canvas: HTMLCanvasElement, host: HTMLElement, text: HTM
         const lat = Math.asin(Math.max(-1, Math.min(1, ty)));
         const lon = Math.atan2(px, pz);
 
+        // Each mark sits on a round sticker: the paper shows inside the disc, and the mark is printed in the
+        // sphere's own dots, in full ink.
+        let onDecal = false;
+        for (const d of decals) {
+          if (!d.mask) continue;
+          const cover = decalCover(d, px, ty, pz);
+          if (cover < 0) continue;
+          onDecal = true;
+          if (cover > 0.2) addDot(stickers, x, y, maxDot * Math.sqrt(cover) * (0.82 + 0.18 * lit) * Math.min(1, nz * 3) * stickerFade);
+          break;
+        }
+        if (onDecal) continue;
+
         let pinkness = 0;
         for (const spot of PINK_SPOTS) {
           const dot = px * spot.center[0] + ty * spot.center[1] + pz * spot.center[2];
@@ -259,7 +435,12 @@ export function mountOrb(canvas: HTMLCanvasElement, host: HTMLElement, text: HTM
     }
     ctx.fillStyle = SIGNAL;
     ctx.fill(pink);
+    ctx.fillStyle = darkQuery.matches ? INK.dark : INK.light;
+    ctx.fill(stickers);
   }
+
+
+
 
   function loop(now: number): void {
     draw(now);
@@ -303,6 +484,20 @@ export function mountOrb(canvas: HTMLCanvasElement, host: HTMLElement, text: HTM
 
   if (reduceMotion) return;
 
+  // Scrolling scrubs the spin: the page and the sphere move as one object.
+  if (options.scrollSpin) {
+    let lastY = window.scrollY;
+    window.addEventListener(
+      "scroll",
+      () => {
+        const y = window.scrollY;
+        angle += (y - lastY) * options.scrollSpin!;
+        lastY = y;
+      },
+      { passive: true },
+    );
+  }
+
   const local = (event: PointerEvent) => {
     const rect = host.getBoundingClientRect();
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
@@ -317,7 +512,7 @@ export function mountOrb(canvas: HTMLCanvasElement, host: HTMLElement, text: HTM
       pointer.x = p.x;
       pointer.y = p.y;
     }
-    pointer.target = event.pointerType === "mouse" ? 1 : 0;
+    pointer.target = options.lens !== false && event.pointerType === "mouse" ? 1 : 0;
 
     if (drag.active) {
       const dx = event.clientX - drag.lastX;
@@ -355,7 +550,7 @@ export function mountOrb(canvas: HTMLCanvasElement, host: HTMLElement, text: HTM
       drag.active = false;
       extraSpin = Math.max(-6, Math.min(6, drag.velocity));
     }
-    if (!wasDrag) {
+    if (!wasDrag && options.clickPing !== false) {
       const p = local(event);
       pingAt(p.x, p.y, 0, performance.now());
       navigator.vibrate?.(8);

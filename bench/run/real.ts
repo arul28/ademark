@@ -24,12 +24,13 @@ import type {
   ReplayControl,
   SampleHandle,
 } from "./instruments.ts";
+import { RUN_USER } from "../core/run-user.ts";
 
 // Only the model APIs are opened. Everything else passes untouched: opening an app's login traffic made T3 Code fail its TLS
 // handshake with Clerk and quit, on 2026-11-07.
 export const PROXY_HOSTS = ["^api\\.anthropic\\.com", "^api\\.openai\\.com", "^chatgpt\\.com"];
 
-export const APPLY_USER = "ademark";
+export const APPLY_USER = RUN_USER;
 export const REPLAY_PORT = 8787;
 
 function sleep(ms: number): Promise<void> {

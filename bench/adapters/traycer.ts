@@ -1,5 +1,5 @@
 // EL-SDK: Electron app plus a background Host service (ADES.md 3.5).
-import { click, pause, waitForText } from "./macos.ts";
+import { click, pause, press, waitForText } from "./macos.ts";
 import { profileAdapter } from "./profile.ts";
 
 // The Start Page composer takes keys about 300 ms after cmd+n, and A4 types right after newThread(). The wait lives here
@@ -60,17 +60,41 @@ traycer.newThread = async (ctx) => {
 };
 
 let appPid = 0;
+let sentSinceLaunch = false;
+
+const resetApp = traycer.reset;
+traycer.reset = async (ctx) => {
+  appPid = 0;
+  sentSinceLaunch = false;
+  await resetApp(ctx);
+};
+
 const launchApp = traycer.launch;
 traycer.launch = async (ctx) => {
+  sentSinceLaunch = false;
   const launched = await launchApp(ctx);
   appPid = launched.pid;
   return launched;
+};
+
+// Track C calls configure() before each task (C2, C4, C5). After a task has sent a prompt, Traycer sits on that
+// Task view (composer docked at y~840) rather than a Start Page (composer centered at y~596), so configure.claude
+// and openProject fail. Pressing cmd+n opens a fresh Start Page tab first (control-2026-12-03T22-39-59Z-traycer-reliability-4).
+const configureProfile = traycer.configure;
+traycer.configure = async (ctx, options) => {
+  if (appPid !== 0 && sentSinceLaunch) {
+    await press(ctx, appPid, "cmd+n");
+    await pause(ctx, COMPOSER_READY_MS);
+    sentSinceLaunch = false;
+  }
+  await configureProfile(ctx, options);
 };
 
 let lastPrompt = "";
 const sendPrompt = traycer.send;
 traycer.send = async (ctx, text) => {
   lastPrompt = text;
+  sentSinceLaunch = true;
   await sendPrompt(ctx, text);
 };
 

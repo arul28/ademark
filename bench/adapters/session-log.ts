@@ -6,6 +6,11 @@ import type { AdapterContext, Agent, CapturedUsage } from "../core/contracts.ts"
 
 export type SessionAgent = "claude" | "codex";
 
+export interface UserMessage {
+  text: string;
+  timestamp: string | null;
+}
+
 export interface SessionSummary {
   sessionId: string | null;
   cwd: string | null;
@@ -14,6 +19,8 @@ export interface SessionSummary {
   effort: string | null;
   ended: boolean;
   endedAt: string | null;
+  /** Latest turn-activity timestamp: main-chain user/assistant for Claude, turn events for Codex. */
+  lastActivityAt: string | null;
   usage: CapturedUsage;
   /** Tool-use blocks on the main chain (Claude) or function/custom tool calls (Codex). */
   toolCalls: number;
@@ -23,6 +30,8 @@ export interface SessionSummary {
   models: string[];
   /** What the user sent on the main chain (Claude), to tell the test's session from a title session in the same folder. */
   userTexts: string[];
+  /** Each main-chain user text entry with its own timestamp, to tell a repetition's prompt from an earlier one. */
+  userMessages: UserMessage[];
 }
 
 export interface SessionLogFile {
@@ -78,12 +87,46 @@ function emptySummary(): SessionSummary {
     effort: null,
     ended: false,
     endedAt: null,
+    lastActivityAt: null,
     usage: emptyUsage(),
     toolCalls: 0,
     lastText: null,
     models: [],
     userTexts: [],
+    userMessages: [],
   };
+}
+
+function sinceMsOf(since: number | Date): number {
+  return typeof since === "number" ? since : since.getTime();
+}
+
+function parseTimestampMs(value: unknown): number | null {
+  const raw = text(value);
+  if (raw === null) return null;
+  const ms = Date.parse(raw);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+export function hasActivitySince(summary: SessionSummary, since: number | Date): boolean {
+  const activityMs = parseTimestampMs(summary.lastActivityAt);
+  return activityMs !== null && activityMs >= sinceMsOf(since);
+}
+
+export function hasEndedSince(summary: SessionSummary, since: number | Date): boolean {
+  if (!summary.ended) return false;
+  const endedMs = parseTimestampMs(summary.endedAt);
+  return endedMs !== null && endedMs >= sinceMsOf(since);
+}
+
+export function hasPromptSince(summary: SessionSummary, prompt: string, since: number | Date): boolean {
+  const target = prompt.trim();
+  const cutoff = sinceMsOf(since);
+  return summary.userMessages.some((entry) => {
+    if (!entry.text.trim().endsWith(target)) return false;
+    const ms = parseTimestampMs(entry.timestamp);
+    return ms !== null && ms >= cutoff;
+  });
 }
 
 function asObject(value: unknown): Json | null {
@@ -182,6 +225,7 @@ export function addUsage(into: CapturedUsage, from: CapturedUsage): void {
 }
 
 // Claude Code 2.1.303: one JSON object per line. `isSidechain: true` marks a subagent's own chain.
+// Exit and bookkeeping lines (cost-state, last-prompt, atis-latch, system, etc.) are skipped and never count as turn activity.
 export function parseClaudeLog(content: string): SessionSummary {
   const summary = emptySummary();
   const usage = emptyUsage();
@@ -190,6 +234,7 @@ export function parseClaudeLog(content: string): SessionSummary {
   let lastType: string | null = null;
   let lastStopReason: string | null = null;
   let lastTimestamp: string | null = null;
+  let lastActivityMs: number | null = null;
 
   for (const entry of jsonLines(content)) {
     if (entry.isSidechain === true) continue;
@@ -202,13 +247,22 @@ export function parseClaudeLog(content: string): SessionSummary {
     summary.version ??= text(entry.version);
     summary.effort = firstText(entry.effort, entry.perTurnEffort) ?? summary.effort;
     lastType = type;
-    lastTimestamp = text(entry.timestamp) ?? lastTimestamp;
+    const entryTimestamp = text(entry.timestamp);
+    lastTimestamp = entryTimestamp ?? lastTimestamp;
+    const entryMs = parseTimestampMs(entryTimestamp);
+    if (entryMs !== null && (lastActivityMs === null || entryMs >= lastActivityMs)) {
+      lastActivityMs = entryMs;
+      summary.lastActivityAt = entryTimestamp;
+    }
 
     const message = asObject(entry.message);
     if (type !== "assistant" || message === null) {
       lastStopReason = null;
       const said = message === null ? null : typeof message.content === "string" ? message.content : contentText(message.content, CLAUDE_TEXT_BLOCKS);
-      if (said !== null) summary.userTexts.push(said);
+      if (said !== null) {
+        summary.userTexts.push(said);
+        summary.userMessages.push({ text: said, timestamp: entryTimestamp });
+      }
       continue;
     }
     summary.model = firstText(message.model) ?? summary.model;
@@ -239,9 +293,19 @@ export function parseCodexLog(content: string): SessionSummary {
   let lastStarted = -1;
   let lastComplete = -1;
   let completeAt: string | null = null;
+  let lastActivityMs: number | null = null;
+
+  const markActivity = (ts: string | null): void => {
+    const ms = parseTimestampMs(ts);
+    if (ms !== null && (lastActivityMs === null || ms >= lastActivityMs)) {
+      lastActivityMs = ms;
+      summary.lastActivityAt = ts;
+    }
+  };
 
   jsonLines(content).forEach((entry, index) => {
     const type = text(entry.type);
+    const entryTimestamp = text(entry.timestamp);
     const payload = asObject(entry.payload) ?? {};
     if (type === "session_meta") {
       summary.sessionId ??= firstText(payload.id, payload.session_id);
@@ -250,6 +314,7 @@ export function parseCodexLog(content: string): SessionSummary {
       return;
     }
     if (type === "turn_context") {
+      markActivity(entryTimestamp);
       summary.model = text(payload.model) ?? summary.model;
       const mode = asObject(payload.collaboration_mode);
       const settings = asObject(mode?.settings);
@@ -258,6 +323,7 @@ export function parseCodexLog(content: string): SessionSummary {
       return;
     }
     if (type === "response_item") {
+      markActivity(entryTimestamp);
       const kind = text(payload.type);
       if (kind === "function_call" || kind === "custom_tool_call") summary.toolCalls += 1;
       if (kind === "message" && text(payload.role) === "assistant") {
@@ -268,15 +334,25 @@ export function parseCodexLog(content: string): SessionSummary {
     if (type !== "event_msg") return;
     const kind = text(payload.type);
     if (kind === "agent_message") {
+      markActivity(entryTimestamp);
       summary.lastText = firstText(payload.message) ?? summary.lastText;
       return;
     }
-    if (kind === "task_started") lastStarted = index;
+    if (kind === "user_message") {
+      markActivity(entryTimestamp);
+      return;
+    }
+    if (kind === "task_started") {
+      markActivity(entryTimestamp);
+      lastStarted = index;
+    }
     if (kind === "task_complete") {
+      markActivity(entryTimestamp);
       lastComplete = index;
-      completeAt = text(entry.timestamp);
+      completeAt = entryTimestamp;
     }
     if (kind === "token_count") {
+      markActivity(entryTimestamp);
       const info = asObject(payload.info);
       // total_token_usage is cumulative for the session, so only the last event that has it counts.
       if (asObject(info?.total_token_usage) !== null) totalUsage = codexUsage(info);
@@ -354,7 +430,7 @@ function codexLogPaths(home: string): string[] {
 }
 
 export function findSessionLogs(options: FindSessionLogsOptions): SessionLogFile[] {
-  const since = typeof options.since === "number" ? options.since : options.since.getTime();
+  const since = sinceMsOf(options.since);
   const paths = options.agent === "claude" ? claudeLogPaths(options.home) : codexLogPaths(options.home);
   const found: SessionLogFile[] = [];
   for (const path of paths) {
@@ -369,9 +445,15 @@ export function findSessionLogs(options: FindSessionLogsOptions): SessionLogFile
     if (summary.cwd === null) continue;
     const under = options.cwdPrefix !== undefined && isUnderRealPath(summary.cwd, options.cwdPrefix);
     if (!under && !sameRealPath(summary.cwd, options.cwd)) continue;
+    // File mtime alone can be bumped by an exit line (e.g. Claude `cost-state` when an old process dies).
+    // Only a session whose own turn activity is at or after `since` belongs to this window.
+    if (!hasActivitySince(summary, since)) continue;
     found.push({ path, mtimeMs, summary });
   }
-  return found.sort((a, b) => b.mtimeMs - a.mtimeMs);
+  return found.sort((a, b) => {
+    const activityDiff = (parseTimestampMs(b.summary.lastActivityAt) ?? 0) - (parseTimestampMs(a.summary.lastActivityAt) ?? 0);
+    return activityDiff !== 0 ? activityDiff : b.mtimeMs - a.mtimeMs;
+  });
 }
 
 export interface IdleProbe {
@@ -513,7 +595,7 @@ export async function waitForEndOfTurn(
     if (agent !== null && now - lastLogAt >= LOG_SCAN_MS) {
       lastLogAt = now;
       const logs = findSessionLogs({ home: options.ctx.home, agent, cwd: options.cwd, since, cwdPrefix: options.cwdPrefix });
-      const ended = logs.find((log) => log.summary.ended);
+      const ended = logs.find((log) => hasEndedSince(log.summary, since));
       if (ended !== undefined) {
         options.ctx.log(`waitDone: end of turn in ${ended.path}`);
         return { done: true, reason: "end_turn" };

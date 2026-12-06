@@ -3,7 +3,7 @@ const objections = [
   {
     title: "Made-up numbers",
     answer:
-      "Every number here was measured by our harness on the bench Mac and comes straight from its rows. Nothing is estimated. A missing number stays missing, and the Report gives its cause.",
+      "Every number here was measured by our harness on the benchmark Mac and comes straight from its rows. Nothing is estimated. A missing number stays missing, and the Report gives its cause.",
   },
   {
     title: "Cherry-picked runs",
@@ -27,17 +27,22 @@ const objections = [
   {
     title: "Blamed for our bugs",
     answer:
-      "When our harness fails, the app gets “not measured” and never a bad number. Cloudroom's speed tests and Capy's tokens are ours to fix.",
+      "When our harness fails, the app gets “not measured” and never a bad number. Synara's cold start read 6.55 s because our calibration was wrong. We fixed it and measured again: 2.10 s.",
   },
   {
     title: "Rules changed mid-run",
     answer:
-      "Two changes landed during this pass. On 10 November, tests that were short of runs began to get re-runs. On 12 November, tokens moved to a step of their own. Both are dated in the method's changelog.",
+      "Several fixes landed during this pass, on 4 and 5 December. A change to the method applies to every app the same way, has a public issue and is dated in the method's changelog. The rows a fault touched were measured again.",
   },
   {
     title: "Only one Mac",
     answer:
-      "These numbers hold for a Mac mini M4 with 16 GB. A faster Mac moves every app and can change the order, so the harness is public for anyone to run on their own machine.",
+      "These numbers hold for one Apple M5 Pro cloud Mac. Another Mac moves every app and can change the order, so the harness is public for anyone to run on their own machine.",
+  },
+  {
+    title: "Who helped",
+    answer:
+      "Thanks to Theo for the subscriptions and to Revyl for the cloud Mac. Theo builds T3 Code, which is measured here like every other app. No support buys inclusion, position or a change of result.",
   },
   {
     title: "Why measure a \u201chi\u201d",

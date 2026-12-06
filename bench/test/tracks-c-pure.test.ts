@@ -127,18 +127,21 @@ describe("track C pure helpers", () => {
       for (const dir of [workerA, workerB, decoy]) mkdirSync(dir, { recursive: true });
       const claudeDir = join(home, ".claude", "projects", "sessions");
       mkdirSync(claudeDir, { recursive: true });
+      const nowIso = new Date().toISOString();
+      const stampCurrent = (body: string): string => body.replaceAll(/2026-10-19T10:\d{2}:\d{2}(?:\.\d+)?Z/g, nowIso);
       const claudeBody = readFileSync(join(SESSION_FIXTURES, "claude-tool-use-then-end.jsonl"), "utf8");
-      const writeClaude = (name: string, cwd: string): string => {
+      const writeClaude = (name: string, cwd: string, body = stampCurrent(claudeBody)): string => {
         const path = join(claudeDir, name);
-        writeFileSync(path, claudeBody.replaceAll(FIXTURE_CWD, cwd));
+        writeFileSync(path, body.replaceAll(FIXTURE_CWD, cwd));
         return path;
       };
       writeClaude("worker-a.jsonl", workerA);
       writeClaude("decoy.jsonl", decoy);
-      const oldPath = writeClaude("old.jsonl", workerB);
+      const oldPath = writeClaude("old.jsonl", workerB, claudeBody);
+      writeClaude("old-exit-only.jsonl", workerB, `${claudeBody}\n${JSON.stringify({ type: "cost-state", sessionId: "claude-session-1", totalCostUSD: 0.1 })}\n`);
       const codexDir = join(home, ".codex", "sessions", "2026", "11", "21");
       mkdirSync(codexDir, { recursive: true });
-      const codexBody = readFileSync(join(SESSION_FIXTURES, "codex-complete.jsonl"), "utf8").replaceAll(FIXTURE_CWD, workerB);
+      const codexBody = stampCurrent(readFileSync(join(SESSION_FIXTURES, "codex-complete.jsonl"), "utf8")).replaceAll(FIXTURE_CWD, workerB);
       writeFileSync(join(codexDir, "rollout-2026-11-21T00-00-00-codex.jsonl"), codexBody);
       const old = new Date("2026-01-01T00:00:00.000Z");
       utimesSync(oldPath, old, old);

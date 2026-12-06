@@ -93,6 +93,8 @@ function fakeRunner(files: Record<string, string>, existing: readonly string[], 
         );
       }
       if (argv[0] === "pluginkit") return result(0, "-    com.adobe.accmac.ACCFinderSync(7.10.0.1)\n");
+      // A configured home (disabled = true) has every text substitution off; an empty one has capitalization on.
+      if (argv[0] === "defaults" && argv[1] === "read" && argv[2] === "-g") return result(0, disabled ? "0\n" : "1\n");
       if (argv[0] === "security" && argv[1] === "find-certificate") {
         return existing.includes("/tmp/home/.mitmproxy/mitmproxy-ca-cert.pem")
           ? result(0, "SHA-256 hash: 0123456789ABCDEF\n")
@@ -119,7 +121,7 @@ describe("account check", () => {
   test("reports every item ok on a configured home", () => {
     const items = checkAccount(fakeRunner(happyFiles, happyExisting, true));
     expect(items.map((entry) => entry.status)).toEqual(items.map(() => "ok"));
-    expect(items.length).toBe(9);
+    expect(items.length).toBe(10);
   });
 
   test("reports missing items without crashing on an empty home", () => {
@@ -129,6 +131,7 @@ describe("account check", () => {
     expect(items.find((entry) => entry.name === "codex-update-check")?.status).toBe("missing");
     expect(items.find((entry) => entry.name === "arena-trusted")?.status).toBe("missing");
     expect(items.find((entry) => entry.name === "mitmproxy-ca")?.status).toBe("missing");
+    expect(items.find((entry) => entry.name === "text-substitutions")?.status).toBe("missing");
     expect(items.find((entry) => entry.name.startsWith("adobe-agent:"))?.status).toBe("skip");
   });
 

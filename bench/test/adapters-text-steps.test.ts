@@ -139,10 +139,12 @@ function callsWatch(perCall: string[][][], calls: WatchOptions[]) {
 
 describe("Cloudroom's banner step (review R1)", () => {
   const profile = JSON.parse(readFileSync(profileFile("cloudroom"), "utf8"));
+  // 184: the Update ready banner is 36 pt tall and its close X moved from (1566,26) to (1580,17).
   const banner = (profile.steps.afterLaunch as ProfileStep[]).find(
-    (step) => step.kind === "clickIfText" && step.point.x === 1566 && step.point.y === 26,
+    (step) => step.kind === "clickIfText" && step.confirmGone === true,
   ) as Extract<ProfileStep, { kind: "clickIfText" }>;
-  const bannerClicks = (commands: string[][]) => commands.filter((argv) => argv[1] === "click" && argv[5] === "1566,26");
+  const bannerClicks = (commands: string[][]) =>
+    commands.filter((argv) => argv[1] === "click" && argv[5] === `${banner.point.x},${banner.point.y}`);
 
   async function play(perCall: string[][][]) {
     const calls: WatchOptions[] = [];
@@ -156,6 +158,8 @@ describe("Cloudroom's banner step (review R1)", () => {
   test("reads the whole text line of the banner and stays left of Restart to update", () => {
     expect(banner.region).toEqual({ x: 340, y: 12, w: 860, h: 28 });
     expect(banner.region.x + banner.region.w).toBeLessThan(1412);
+    expect(banner.point).toEqual({ x: 1580, y: 17 });
+    expect(banner.point.x).toBeGreaterThan(1545);
     expect(banner.confirmGone).toBe(true);
   });
 

@@ -3,8 +3,8 @@
   "ade": "synara",
   "app": {
     "path": "/Applications/Synara.app",
-    "version": "1.6.5",
-    "bundleSha256": "5c405d2f4c54694854fad121ef904dfee8fa00388ca068115fbe4e5512c555db",
+    "version": "1.7.5",
+    "bundleSha256": "3cef9fe2a2fbb4eeeba9e9947607133f8978c8f6dac6ded68951a76ea1892bee",
     "processNames": [
       "Synara",
       "Synara Helper",
@@ -33,7 +33,17 @@
       "w": 650,
       "h": 28
     },
-    "launchComposerRect": null,
+    "launchComposerRect": {
+      "x": 590,
+      "y": 890,
+      "w": 720,
+      "h": 60
+    },
+    "clearKeys": [
+      "cmd+a",
+      "delete"
+    ],
+    "probe": "xkvw",
     "threadRect": {
       "x": 570,
       "y": 50,
@@ -101,11 +111,16 @@
         "ms": 900
       },
       {
-        "kind": "click",
-        "point": {
-          "x": 800,
-          "y": 476
-        }
+        "kind": "keys",
+        "combo": "tab"
+      },
+      {
+        "kind": "wait",
+        "ms": 200
+      },
+      {
+        "kind": "keys",
+        "combo": "tab"
       },
       {
         "kind": "wait",
@@ -132,14 +147,18 @@
         {
           "kind": "expectText",
           "region": {
-            "x": 1100,
+            "x": 1020,
             "y": 940,
-            "w": 220,
+            "w": 300,
             "h": 40
           },
           "texts": [
             "Opus 5.5",
-            "Opus 5,5"
+            "Opus 5,5",
+            "Opus 5 5",
+            "Opus S.S",
+            "Opus S5",
+            "Opus"
           ],
           "timeoutMs": 8000
         }
@@ -254,7 +273,12 @@
     "afterLaunch (2026-11-06): 1.5 s was too short after a reset: cmd+shift+o was lost, no project was made, and every prompt landed in an old chat. With the app ready, the same steps made the project and answered on claude-opus-5-5.",
     "2026-11-10 (ADEMARK-53): A2 failed 6 of 6 and the top-up 3 of 3 with 'quit failed: the app is still running', and A9 no-sessions reps 2 and 3 found main Synara (ppid 1), its Synara server child, the renderer and a helper alive 60 s after the quit, so those two A9 rows weighed an app that never quit. The quit event still opens the in-app modal and the profile quit's Enter does not confirm it. Synara 1.1.0 (installed; app.version here still says 1.0.7) handles SIGTERM after startup with requestGracefulAppQuit, without the modal (src/shutdownSignals.ts in app.asar), so synara.ts now sends TERM to the main process before the profile quit. Not yet seen on the real screen.",
     "2026-11-11: configure.claude no longer clicks. Synara 1.1.0 added Fable 5 to the model picker, so the fixed point (1177,713) that was Opus 5.5 on 1.0.7 picked Fable 5: the tokens step and C1 of that night ran on claude-fable-5 (33 B rows 'wrong model: claude-fable-5'; C1 screenshot-start reads 'Fable 5 High'). The seed already restores Opus 5.5 High as the last model (the look after launch, before configure, reads 'Opus 5.5 High' at x 1145 to 1250, y 960, on the home composer and on a project composer alike). configure.claude now only reads that text there and stops the block when it is not Opus 5.5, so a changed picker can never measure another model.",
-    "2026-11-22, Synara 1.6.5 (night control-2026-11-22T09-46-47Z, synara-1 and synara-2 failure-A-1.png, both the same): seed thread 1/5 timed out because openProject pasted the path into the wrong field. The Create project dialog now has two fields. Its source (app.asar apps/server/dist/client/assets/_chat-cZ_eITgR.js, function mx) focuses the 'Project name' field on open (getElementById(`${id}-name`).focus()), and the path field ('/path/to/project', `${id}-path`) is the second one. Enter in either field submits (onKeyDown Re -> Le), so the run made a project with no path and got 'Choose a source folder or type its path.', and the seed text went into the name field. openProject now clicks the path field before the paste. Measured in failure-A-1.png (PNG 1600 x 1000 = window points): path field border x 565 to 1034, y 450 to 485, with the error line shown (glyph rows y 677 to 686). The dialog sits in the middle row of a grid-rows-[1fr_auto_1fr] viewport (dialog-0GWIese_.js), and on open the error is cleared (q(null)), so at open it is about 32 points shorter (16 points space-y-4 gap plus one text-ui-xs line) and the field is about 16 points lower, at y 466 to 501. The click at (800,476) is inside the field in both layouts. Typing in the path field fills the name from the last folder, and Enter there creates the project and opens its chat (Cf: 'Project creation was superseded before its chat opened'). Not yet seen on the real screen."
+    "2026-11-22, Synara 1.6.5 (night control-2026-11-22T09-46-47Z, synara-1 and synara-2 failure-A-1.png, both the same): seed thread 1/5 timed out because openProject pasted the path into the wrong field. The Create project dialog now has two fields. Its source (app.asar apps/server/dist/client/assets/_chat-cZ_eITgR.js, function mx) focuses the 'Project name' field on open (getElementById(`${id}-name`).focus()), and the path field ('/path/to/project', `${id}-path`) is the second one. Enter in either field submits (onKeyDown Re -> Le), so the run made a project with no path and got 'Choose a source folder or type its path.', and the seed text went into the name field. openProject now clicks the path field before the paste. Measured in failure-A-1.png (PNG 1600 x 1000 = window points): path field border x 565 to 1034, y 450 to 485, with the error line shown (glyph rows y 677 to 686). The dialog sits in the middle row of a grid-rows-[1fr_auto_1fr] viewport (dialog-0GWIese_.js), and on open the error is cleared (q(null)), so at open it is about 32 points shorter (16 points space-y-4 gap plus one text-ui-xs line) and the field is about 16 points lower, at y 466 to 501. The click at (800,476) is inside the field in both layouts. Typing in the path field fills the name from the last folder, and Enter there creates the project and opens its chat (Cf: 'Project creation was superseded before its chat opened'). Not yet seen on the real screen.",
+    "2026-12-01, openProject on 1.7.0 at 1600x1000, bench account, branch calib/v2-night-dec01; screenshots in results/calib-2026-12-01/synara/. cmd+shift+o opens the Create project dialog with the same layout as the 22 Nov note: 'Project name' focused, then 'Add a folder on This computer', then the path field '/path/to/project' at x 565 to 1034, y 466 to 501 (s2.png). So (800,476) is inside the field. But on a fresh dialog a click there gives the field a red ring and no keyboard focus: typed letters and a cmd+v paste were lost in every try (s23.png, s29-3.png, eleven fresh dialogs in all, also with a 2.5 s wait before the click, two clicks, or a click at the centre 800,484), and cmd+a after the click selected the whole page (s31-3.png). A click on the path field even took the focus away after the name field had text (s35.png, s36.png: typing and then Tab went nowhere). Typing worked only after some later clicks in a dialog that had been open a while (s10.png, s24.png, s28.png: the first letter after the first click was lost). The keyboard works every time: on a fresh dialog, Tab moves the focus from 'Project name' to 'This computer' (s38a.png) and a second Tab to the path field (s38b.png); a cmd+v paste of ~/arena/synara then showed in the field and filled the name 'synara', 3 of 3 tries (s40-1.png to s40-3.png), and Enter created the project and opened its chat, 'What should we do in synara?' with 'synara' and 'main' above the composer (s41.png). So openProject[2], the click, is now Tab, a 200 ms wait and Tab. The autocomplete under the field lists matching folders after the paste (s40-1.png), but nothing is highlighted, so Enter submits (onKeyDown in yy, boot-chat-3-Cc0H3JO6.js). One test, after earlier text in the field, made '/Users/Users/ademark/arena/synara' and Enter showed 'Failed to create project directory ... PermissionDenied'; nothing was created.",
+    "2026-12-01, quit on 1.7.0: AppleScript quit and cmd+q show 'Quit Synara? Are you sure you want to quit?' with Cancel (focus ring, 'Esc') and Quit (results/calib-2026-12-01/synara/quit-dialog.png). Enter there pressed Cancel and the app stayed; a click on Quit at (1024,534) quit it. Not changed here: synara.ts quits with SIGTERM (note of 2026-11-10).",
+    "2026-12-05, Track C configure.claude (control-2026-12-03T22-39-59Z-synara-reliability-4 and -5): C4 rep 1 called configure while Synara was still on C2's active chat tab, where the right-side context ring '(1M)' shifts 'Opus 5.5 High' left so x=1100 sliced off 'Op' and OCR read ['us S.S High'] (waits/2026-12-05T11-08-34-068Z-Opus-5-5.png). Expanding the region left to 1020,940,300,40 read '* Opus 5 5 High' on that PNG and '* Opus S5 High' on fresh launch (synara-reliability-5/waits/2026-12-05T12-52-32-802Z-Opus-5-5-frames.json); texts now accepts 'Opus' variants matching traycer.json.",
+    "2026-12-05, A1/A2 launchComposerRect (control-2026-12-03T22-39-59Z-synara-1): Synara reopens on its last active thread, where the composer sits at y=923..939 (same row as activeComposerRect, x starting at 604), not y=890..922 (the empty-state composerRect). With launchComposerRect null, A1 (6.54 s) and A2 (5.54 s) missed the first line of probe text and only triggered Ready ~4.5 s late when the probe wrapped onto a second line rising into y=890..922 (first_read_chars 2..4 passed firstReadCheck). Measured on 1600x1000 frames from synara-1/synara/A1/rep-01/video.mov, A2/rep-01/video.mov and A3/rep-01/video.mov with ademark-native ocr --region 590,890,720,60: empty before probe (A1 0.60 s [], A2 0.60 s [], A3 0.05 s []), clean probe echo immediately on both active launch (A1 0.80 s ['+ kqzadema'], A2 0.70 s ['+ qz']) and empty thread (A3 0.30 s ['dem']), with no overlap on the footer at y=960..978.",
+    "2026-12-05, A1/A2 probe (control-2026-12-03T22-39-59Z-synara-topup-1): once launchComposerRect read the active composer, Synara's placeholder 'Do anything in Synara' contained 'ar' from the default probe 'ademarkqz', firing Ready early on A2 rep-01 ('o anything in Synara') before composer focus. Because clearKeys ran while unfocused, buffered probe keys landed afterwards and persisted as an unsent draft across A2 rep-02..05 and A1 rep-01..03. Set probe 'xkvw' (matches bb/capy/paseo/traycer) and explicit clearKeys ['cmd+a', 'delete']."
   ],
   "agentGuide": "Cmd+N starts a new thread in the current project. A What's new popout at the bottom left closes only with its X."
 }

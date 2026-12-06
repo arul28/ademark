@@ -358,7 +358,7 @@ describe("validateProfile", () => {
     expect(validateProfile(json, PROFILE_ID, ["claude", "codex"])).toEqual([]);
   });
 
-  test("only Conductor and Orca set the steps before a quit, the same for A1 and A2", async () => {
+  test("only Capy, Conductor and Orca set the steps before a quit, the same for A1 and A2", async () => {
     const { readdirSync, readFileSync } = await import("node:fs");
     const folder = join(import.meta.dir, "..", "adapters", "profiles");
     const users: string[] = [];
@@ -377,9 +377,19 @@ describe("validateProfile", () => {
         expect(json.steps.beforeColdQuit).toEqual([{ kind: "keys", combo: "cmd+2" }, { kind: "wait", ms: 1500 }]);
         expect(json.steps.beforeRelaunchQuit).toEqual(json.steps.beforeColdQuit);
       }
+      // 2026-12-01, Capy 0.10.0: a quit on the New thread page reopens that page with its composer (calib k10.png).
+      if (json.ade === "capy") {
+        expect(json.steps.beforeColdQuit).toEqual([{ kind: "click", point: { x: 218, y: 61 } }, { kind: "wait", ms: 1500 }]);
+        expect(json.steps.beforeRelaunchQuit).toEqual(json.steps.beforeColdQuit);
+      }
+      // 2026-12-05, Paradev 2.0.14: cmd+n returns from a workspace terminal to /new-workspace before quit so A1/A2 land in composerRect.
+      if (json.ade === "superset") {
+        expect(json.steps.beforeColdQuit).toEqual([{ kind: "keys", combo: "cmd+n" }, { kind: "wait", ms: 1500 }]);
+        expect(json.steps.beforeRelaunchQuit).toEqual(json.steps.beforeColdQuit);
+      }
     }
     // The folder is not read in a fixed order.
-    expect([...users].sort()).toEqual(["conductor", "orca"]);
+    expect([...users].sort()).toEqual(["capy", "conductor", "orca", "superset"]);
   });
 
   // 2026-11-10 (ADEMARK-53): every Orca A3 video showed the probe in a fresh shell ("command not found: dclaude").
@@ -395,15 +405,16 @@ describe("validateProfile", () => {
     expect(Object.keys(json.excludeTests ?? {})).toEqual(["A3"]);
   });
 
-  test("only Conductor's profile relaunches a blank window", async () => {
+  test("only Conductor and MonoCode relaunch a blank window", async () => {
     const { readdirSync, readFileSync } = await import("node:fs");
     const folder = join(import.meta.dir, "..", "adapters", "profiles");
     const users = readdirSync(folder)
       .filter((name) => name.endsWith(".json"))
       .map((file) => JSON.parse(readFileSync(join(folder, file), "utf8")) as { ade: string; blankRelaunchMs?: number })
       .filter((json) => json.blankRelaunchMs !== undefined)
-      .map((json) => json.ade);
-    expect(users).toEqual(["conductor"]);
+      .map((json) => json.ade)
+      .sort();
+    expect(users).toEqual(["conductor", "monocode"]);
   });
 
   test("a non-object is rejected once", () => {
@@ -482,11 +493,13 @@ describe("profile files", () => {
 });
 
 describe("Cloudroom's first new thread is Local (ADEMARK-43)", () => {
-  test("a dry launch sets defaults.startingMachine before the first cmd+n, and the Full guard still runs", async () => {
+  test("a dry launch sets defaults.startingMachine before the first cmd+n, and the Local guards still run", async () => {
     const { getAdapter } = await import("../adapters/registry.ts");
     const { captureContext } = await import("./adapters-fake.ts");
     const adapter = getAdapter("cloudroom");
     const { ctx, lines } = captureContext({ worktree: "/tmp/home/arena/cloudroom" });
+    await adapter.reset(ctx);
+    lines.length = 0;
     await adapter.configure(ctx, { model: null, effort: null, server: "replay", agent: "claude" });
     await adapter.launch(ctx);
     const setting = lines.findIndex((line) => line.includes("settings ui set defaults.startingMachine last"));
@@ -494,7 +507,14 @@ describe("Cloudroom's first new thread is Local (ADEMARK-43)", () => {
     expect(setting).toBeGreaterThan(-1);
     expect(firstNew).toBeGreaterThan(setting);
     expect(lines.filter((line) => line.includes("settings ui set defaults.startingMachine last"))).toHaveLength(1);
-    expect(lines.filter((line) => line.includes("text=Full"))).toHaveLength(2);
+    // 184: afterLaunch accepts Local (Full) or no project yet (project/proiect) before openProject, and stops on arena+Cloud;
+    // openProject then proves Local with Full alone.
+    const afterGuard = lines.findIndex((line) => line.includes("texts=Full|project|proiect"));
+    const openGuard = lines.findIndex((line) => line.includes("text=Full"));
+    expect(lines.filter((line) => line.includes("texts=Full|project|proiect"))).toHaveLength(1);
+    expect(lines.filter((line) => line.includes("text=Full"))).toHaveLength(1);
+    expect(afterGuard).toBeGreaterThan(-1);
+    expect(openGuard).toBeGreaterThan(afterGuard);
   });
 });
 
@@ -545,35 +565,54 @@ describe("arena project openProject keeps one arena project on the current workt
 });
 
 describe("Conductor and Cloudroom start from the screenshots of 10 Nov (ADEMARK-52)", () => {
-  test("Cloudroom closes the banner and hides the card first in afterLaunch, and keeps both guards", async () => {
+  test("Cloudroom closes the banner, Loop dialog and card first in afterLaunch, and keeps both guards", async () => {
     const { getAdapter } = await import("../adapters/registry.ts");
     const { captureContext } = await import("./adapters-fake.ts");
-    // A worktree of its own: the adapter is shared, and openProject runs only for a worktree it has not opened yet.
+    // Reset the shared adapter so launch() runs afterLaunch before openProject regardless of test order.
     const { ctx, lines } = captureContext({ worktree: "/tmp/home/arena/cloudroom-52" });
     const adapter = getAdapter("cloudroom");
+    await adapter.reset(ctx);
+    lines.length = 0;
     await adapter.configure(ctx, { model: null, effort: null, server: "replay", agent: "claude" });
     await adapter.launch(ctx);
     const conditional = lines.filter((line) => line.startsWith("plan: clickIfText"));
     expect(conditional).toEqual([
       "plan: clickIfText pid=0 texts=Get started|started region=1268,364,160,26 at=1551,597 timeoutMs=2000",
-      "plan: clickIfText pid=0 texts=version|Restart|update|password|ready|new version of Cloudroom|Cloudroom is ready " +
-        "region=340,12,860,28 at=1566,26 timeoutMs=2000 confirmGone",
+      // 184/185 (4 Dec): the Update ready / Download banner is 36 pt tall and its close X moved from (1566,26) to (1580,17).
+      "plan: clickIfText pid=0 texts=version|Restart|update|password|ready|new version of Cloudroom|Cloudroom is ready|Download " +
+        "region=340,12,860,28 at=1580,17 timeoutMs=2000 confirmGone",
+      // 184 (4 Dec): dismiss the 'Turn on your first Loop.' dialog with 'Maybe later', never 'Enable'.
+      "plan: clickIfText pid=0 texts=Turn on your first|your first|Turn on region=310,225,620,60 at=561,741 timeoutMs=3000",
       // 162 (22 Nov): the card of the new-thread route, measured on the wait screenshots, after the first cmd+n.
       "plan: clickIfText pid=0 texts=Get started|started region=1276,489,160,26 at=1559,722 timeoutMs=2000",
+      // 179 (1 Dec): the card moved to top 260 on the new-thread route (calib c2.png, c18.png).
+      "plan: clickIfText pid=0 texts=Get started|started region=1252,276,160,26 at=1559,529 timeoutMs=2000",
+      // 184 (4 Dec): Loop dialog guard after cmd+n in afterLaunch.
+      "plan: clickIfText pid=0 texts=Turn on your first|your first|Turn on region=310,225,620,60 at=561,741 timeoutMs=2000",
+      // 185 (4 Dec): Refer a friend corner card (top 260 on new-thread route) in afterLaunch.
+      "plan: clickIfText pid=0 texts=REFER A FRIEND|Refer a friend|For life region=1255,275,280,100 at=1563,294 timeoutMs=2000 confirmGone",
+      // 184 (4 Dec): Loop dialog guard before the project goal in openProject.
+      "plan: clickIfText pid=0 texts=Turn on your first|your first|Turn on region=310,225,620,60 at=561,741 timeoutMs=2000",
+      // 185 (4 Dec): Refer a friend corner card after the second cmd+n in openProject (past the 25 s mount timer).
+      "plan: clickIfText pid=0 texts=REFER A FRIEND|Refer a friend|For life region=1255,275,280,100 at=1563,294 timeoutMs=2000 confirmGone",
     ]);
     expect(lines.indexOf(conditional[1]!)).toBeLessThan(lines.findIndex((line) => line.includes("settings ui set")));
-    // Only the new-thread route puts the 162 card there: right after the first cmd+n of afterLaunch and its 2 s wait,
-    // before the project guard and the fixed click on the environment selector.
-    const card162 = lines.indexOf(conditional[2]!);
-    expect(lines.slice(card162 - 2, card162 + 3)).toEqual([
+    // Only the new-thread route puts the 162 and 179 cards there: right after the first cmd+n of afterLaunch and its 2 s
+    // wait, followed by the Loop and Refer a friend dismissals and both selector-row guards (184 dropped the fixed Local clicks).
+    const card162 = lines.indexOf(conditional[3]!);
+    expect(lines.slice(card162 - 2, card162 + 6)).toEqual([
       "plan: press pid=0 combo=cmd+n",
       "plan: pause ms=2000",
-      conditional[2]!,
+      conditional[3]!,
+      conditional[4]!,
+      conditional[5]!,
+      conditional[6]!,
       "plan: waitForText pid=0 texts=project|proiect|arena",
-      "plan: click pid=0 at=765,210 count=1",
+      "plan: waitForText pid=0 texts=Full|project|proiect",
     ]);
     expect(lines.filter((line) => line.includes("texts=project|proiect|arena"))).toHaveLength(2);
-    expect(lines.filter((line) => line.includes("text=Full"))).toHaveLength(2);
+    expect(lines.filter((line) => line.includes("texts=Full|project|proiect"))).toHaveLength(1);
+    expect(lines.filter((line) => line.includes("text=Full"))).toHaveLength(1);
     // Restart to update (x 1412 to 1536, y about 12 to 40) is never a click point of any step.
     const points = lines.flatMap((line) => [...line.matchAll(/at=(\d+),(\d+)/g)].map((m) => [Number(m[1]), Number(m[2])]));
     expect(points.some(([x, y]) => x! >= 1400 && x! <= 1545 && y! <= 45)).toBe(false);
@@ -613,7 +652,15 @@ describe("Cloudroom's text checks read the real new-thread screen of 150", () =>
       step.kind === "expectText" ? [step] : [],
     );
     const guard = "project|proiect|arena";
-    expect(checks.map((step) => step.text ?? step.texts?.join("|"))).toEqual([guard, "Full", guard, "Full", "arena", "High"]);
+    // 184: afterLaunch checks Full|project|proiect (Local or no project yet before openProject); openProject checks Full alone.
+    expect(checks.map((step) => step.text ?? step.texts?.join("|"))).toEqual([
+      guard,
+      "Full|project|proiect",
+      guard,
+      "Full",
+      "arena",
+      "High",
+    ]);
     for (const step of checks) {
       const lines = read(step.region);
       const texts = step.texts ?? [step.text as string];
@@ -678,5 +725,53 @@ describe("Superset's openProject types nothing by itself (2.0.8)", () => {
     expect(goals[1]!.goal).not.toContain("'superset'");
     expect(goals[0]!.goal).toContain("Make it read the name of the folder ${worktree}");
     expect(steps.at(-1)).toBe(goals[1]!);
+  });
+});
+
+describe("Track C openProject fixes (Cloudroom focus and Emdash project page)", () => {
+  test("Cloudroom openProject focuses the composer after the arena selector goal", () => {
+    const profile = loadProfile("cloudroom");
+    const steps = profile.steps.openProject;
+    const click = steps.at(-2);
+    const wait = steps.at(-1);
+    const rect = profile.calibration.composerRect!;
+    expect(click?.kind).toBe("click");
+    if (click?.kind === "click") {
+      expect(click.point.x).toBeGreaterThanOrEqual(rect.x);
+      expect(click.point.x).toBeLessThanOrEqual(rect.x + rect.w);
+      expect(click.point.y).toBeGreaterThanOrEqual(rect.y);
+      expect(click.point.y).toBeLessThanOrEqual(rect.y + rect.h);
+    }
+    expect(wait).toEqual({ kind: "wait", ms: 300 });
+  });
+
+  test("Emdash openProject uses cmd+shift+n from any workspace screen and does not re-toggle auto-approve", async () => {
+    const profile = loadProfile("emdash");
+    const steps = profile.steps.openProject;
+    expect(steps[6]).toEqual({
+      kind: "expectText",
+      region: { x: 0, y: 0, w: 1600, h: 1000 },
+      texts: ["Open project", "Give feedback", "feedback", "Automations"],
+      timeoutMs: 60000,
+    });
+    expect(steps[7]).toEqual({ kind: "keys", combo: "cmd+shift+n" });
+    // Auto-approve toggle (576,533) is global per provider and must not sit inside openProject.
+    expect(steps.some((step) => step.kind === "click" && step.point.x === 576 && step.point.y === 533)).toBe(false);
+
+    const { getAdapter } = await import("../adapters/registry.ts");
+    const { captureContext } = await import("./adapters-fake.ts");
+    const adapter = getAdapter("emdash");
+    const { ctx, lines } = captureContext({ worktree: "/tmp/home/arena/emdash" });
+    await adapter.reset(ctx);
+    lines.length = 0;
+    await adapter.configure(ctx, { model: null, effort: null, server: "live", agent: "claude" });
+    await adapter.launch(ctx);
+    expect(lines.filter((line) => line === "plan: click pid=0 at=576,533 count=1")).toHaveLength(1);
+    // Second openProject (Track C fresh arena) must not toggle auto-approve back off.
+    lines.length = 0;
+    ctx.worktree = "/tmp/home/arena/emdash-C2-1";
+    await adapter.configure(ctx, { model: null, effort: null, server: "live", agent: "claude" });
+    expect(lines.some((line) => line === "plan: press pid=0 combo=cmd+shift+n")).toBe(true);
+    expect(lines.some((line) => line === "plan: click pid=0 at=576,533 count=1")).toBe(false);
   });
 });

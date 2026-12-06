@@ -5,7 +5,7 @@ import type { Agent, CapturedUsage, CaptureRow, ProcessHints, Receipts, ResultRo
 import { priceFile } from "../../core/paths.ts";
 import { splitUsage, totalComponents, priceUsd, pricedUsage, priceRows, splitComponents, classifyMainThread, isCompletion, lacksUsage, threadShape, type PriceFile, type ThreadShape } from "../../capture/tokens.ts";
 import { diffSnapshots, parseNettopCsv, reconcile, type NettopRow } from "../../capture/nettop.ts";
-import { addUsage, findSessionLogs, type SessionSummary } from "../../adapters/session-log.ts";
+import { addUsage, findSessionLogs, hasPromptSince, type SessionSummary } from "../../adapters/session-log.ts";
 import type { CaptureControl } from "../../run/instruments.ts";
 import { receipt } from "../../run/kit.ts";
 import type { TestContext } from "../../run/context.ts";
@@ -253,14 +253,15 @@ export async function runPromptRep(
   let sessionIds: string[] = [];
   let logModels: string[] = [];
   if (sessionAgent !== null) {
-    // A title session can share the folder: only the session that got the prompt is the test's.
+    // A title session or an older rep's log touched on process exit can share the folder: only a session
+    // whose matching user prompt entry has its own timestamp at or after `startMs` belongs to this rep.
     const logs = findSessionLogs({
       home: ctx.adapterCtx.home,
       agent: sessionAgent,
       cwd: ctx.adapterCtx.worktree,
       since: startMs,
       cwdPrefix: ctx.adapter.sessionLogCwdPrefix?.(ctx.adapterCtx),
-    }).filter((log) => sessionAgent !== "claude" || log.summary.userTexts.some((text) => text.trim().endsWith(task.prompt.trim())));
+    }).filter((log) => sessionAgent !== "claude" || hasPromptSince(log.summary, task.prompt, startMs));
     if (logs.length === 0) {
       notes.push("no session log");
     } else {

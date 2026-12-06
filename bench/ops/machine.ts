@@ -3,8 +3,9 @@ import { basename, join } from "node:path";
 import { assertApplyAllowed } from "../fault/kill-agent.ts";
 import { MACHINE_BIN } from "./machine-state.ts";
 import { defaultOpsRunner, type OpsRunner, type OpsRun } from "./runner.ts";
+import { RUN_USER } from "../core/run-user.ts";
 
-export const ADEMARK_USER = "ademark";
+export const ADEMARK_USER = RUN_USER;
 export const DISPLAYPLACER = "/opt/homebrew/bin/displayplacer";
 export const ANALYZERS = ["mediaanalysisd", "photoanalysisd"] as const;
 export const TELEMETRY_ENV = "T3CODE_TELEMETRY_ENABLED";

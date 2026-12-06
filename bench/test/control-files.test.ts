@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { controlFiles, readHeartbeat, readLock, releaseLock, takeLock, writeHeartbeat } from "../control/files.ts";
+import { controlAlive, controlFiles, readHeartbeat, readLock, releaseLock, takeLock, writeHeartbeat } from "../control/files.ts";
 
 let dir: string;
 beforeEach(() => {
@@ -24,6 +24,15 @@ describe("control lock", () => {
     writeFileSync(path, JSON.stringify({ pid: 10, port: 7788, started_at: "t1" }));
     expect(takeLock(path, { pid: 11, port: 7788, started_at: "t2" }, () => false)).toEqual({ ok: true });
     expect(readLock(path)?.pid).toBe(11);
+  });
+
+  test("a lock whose pid now belongs to another process is replaced", () => {
+    // After a reboot the old pid can be any process: this test runner is alive and is no Control.
+    expect(controlAlive(process.pid)).toBe(false);
+    const path = join(dir, "control.lock");
+    writeFileSync(path, JSON.stringify({ pid: process.pid, port: 7788, started_at: "t1" }));
+    expect(takeLock(path, { pid: process.pid + 1, port: 7788, started_at: "t2" })).toEqual({ ok: true });
+    expect(readLock(path)?.pid).toBe(process.pid + 1);
   });
 
   test("a broken lock file is replaced", () => {

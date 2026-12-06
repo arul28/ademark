@@ -217,9 +217,64 @@ export const lunaAsk: Ask = async (prompt, png) => {
   return body.output?.flatMap((item) => item.content ?? []).map((part) => part.text ?? "").join("") ?? "";
 };
 
-/** Codex first (the owner's ChatGPT plan), Luna when Codex cannot answer. ADEMARK_AGENT_BRAIN picks one. */
+// Variables a measuring block may leave in this process: the agent's own Claude must reach Anthropic, not the replay
+// server or the proxy, and must not report telemetry into the block's receipts.
+const CLAUDE_ASK_DROP = ["ANTHROPIC_BASE_URL", "NODE_EXTRA_CA_CERTS", "SSL_CERT_FILE", "CLAUDE_CODE_ENABLE_TELEMETRY",
+  "OTEL_LOGS_EXPORTER", "OTEL_METRICS_EXPORTER", "OTEL_EXPORTER_OTLP_PROTOCOL", "OTEL_EXPORTER_OTLP_ENDPOINT"];
+
+/**
+ * Claude through the owner's Claude plan (2026-12-03: v2 runs on Claude only): `claude -p` reads the screenshot with
+ * its Read tool and answers in text, from a temporary folder, so its session log never lands under an arena worktree.
+ */
+export const claudeAsk: Ask = async (prompt, png) => {
+  const dir = mkdtempSync(join(tmpdir(), "ademark-agent-"));
+  try {
+    const image = join(dir, "look.png");
+    writeFileSync(image, png);
+    const env: Record<string, string | undefined> = { ...process.env };
+    for (const key of CLAUDE_ASK_DROP) delete env[key];
+    const local = join(homedir(), ".local", "bin", "claude");
+    const proc = Bun.spawn(
+      [
+        existsSync(local) ? local : "claude", "-p",
+        `${prompt}\n\nThe screenshot is the file ${image}. Read it first, then answer with the action only.`,
+        "--model", "claude-opus-5-5", "--effort", "low", "--allowedTools", "Read", "--strict-mcp-config",
+        "--output-format", "text",
+      ],
+      { cwd: dir, stdin: "ignore", stdout: "pipe", stderr: "pipe", timeout: CODEX_TIMEOUT_MS, env },
+    );
+    const [code, out] = await Promise.all([proc.exited, new Response(proc.stdout).text()]);
+    if (code !== 0 || out.trim() === "") {
+      const detail = (await new Response(proc.stderr).text()).trim().split("\n").slice(-2).join(" ");
+      throw new BrainError(`claude exit ${code}: ${detail.slice(0, 200)}`);
+    }
+    return out;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+
+/**
+ * Claude by default (v2 runs on Claude only), Luna when Claude cannot answer. ADEMARK_AGENT_BRAIN picks one: claude,
+ * luna, codex (Codex first, then Luna) or codex-only.
+ */
 export const defaultAsk: Ask = async (prompt, png) => {
-  const brain = process.env.ADEMARK_AGENT_BRAIN ?? "codex";
+  const brain = process.env.ADEMARK_AGENT_BRAIN ?? "claude";
+  if (brain === "claude") {
+    try {
+      const answer = await claudeAsk(prompt, png);
+      brainUsed = "claude";
+      return answer;
+    } catch (error) {
+      try {
+        const answer = await lunaAsk(prompt, png);
+        brainUsed = "luna (claude failed)";
+        return answer;
+      } catch (fallback) {
+        throw new BrainError(`${String(error)}; ${String(fallback)}`);
+      }
+    }
+  }
   if (brain === "luna") {
     brainUsed = "luna";
     return await lunaAsk(prompt, png);
@@ -250,6 +305,7 @@ export function decideWith(ask: Ask): Decide {
   };
 }
 
+export const claudeDecide = decideWith(claudeAsk);
 export const codexDecide = decideWith(codexAsk);
 export const lunaDecide = decideWith(lunaAsk);
 export const defaultDecide = decideWith(defaultAsk);

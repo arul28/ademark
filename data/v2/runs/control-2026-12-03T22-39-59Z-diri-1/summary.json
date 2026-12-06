@@ -1,0 +1,311 @@
+{
+  "run_id": "control-2026-12-03T22-39-59Z-diri-1",
+  "rows": 81,
+  "invalid_rows": 24,
+  "generated_from": "rows.jsonl",
+  "smoke": false,
+  "ades": {
+    "diri": {
+      "family": "NATIVE",
+      "tests": {
+        "A5/app": {
+          "n": 2,
+          "median": 97.57867431640625,
+          "p25": 97.57476806640625,
+          "p75": 97.58258056640625,
+          "min": 97.57086181640625,
+          "max": 97.58648681640625,
+          "against_bare_cli": null
+        },
+        "A5/main": {
+          "n": 2,
+          "median": 61.61956787109375,
+          "p25": 61.61566162109375,
+          "p75": 61.62347412109375,
+          "min": 61.61175537109375,
+          "max": 61.62738037109375,
+          "against_bare_cli": null
+        },
+        "A5/dedup": {
+          "n": 2,
+          "median": 97.69586181640625,
+          "p25": 97.69586181640625,
+          "p75": 97.69586181640625,
+          "min": 97.69586181640625,
+          "max": 97.69586181640625,
+          "against_bare_cli": null
+        },
+        "A5/windowserver-delta": {
+          "n": 2,
+          "median": 0.5390625,
+          "p25": 0.19921875,
+          "p75": 0.87890625,
+          "min": -0.140625,
+          "max": 1.21875,
+          "against_bare_cli": null
+        },
+        "A5/agents": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "A5/agent-count": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "A5/total": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "A6/front": {
+          "n": 1,
+          "median": 0.7778287719658649,
+          "p25": 0.7778287719658649,
+          "p75": 0.7778287719658649,
+          "min": 0.7778287719658649,
+          "max": 0.7778287719658649,
+          "against_bare_cli": null
+        },
+        "A6/covered": {
+          "n": 1,
+          "median": 0.23524416070714055,
+          "p25": 0.23524416070714055,
+          "p75": 0.23524416070714055,
+          "min": 0.23524416070714055,
+          "max": 0.23524416070714055,
+          "against_bare_cli": null
+        },
+        "A6/front-wakeups": {
+          "n": 1,
+          "median": 147.5676665252599,
+          "p25": 147.5676665252599,
+          "p75": 147.5676665252599,
+          "min": 147.5676665252599,
+          "max": 147.5676665252599,
+          "against_bare_cli": null
+        },
+        "A6/covered-wakeups": {
+          "n": 1,
+          "median": 36.361606733379325,
+          "p25": 36.361606733379325,
+          "p75": 36.361606733379325,
+          "min": 36.361606733379325,
+          "max": 36.361606733379325,
+          "against_bare_cli": null
+        },
+        "A6/front-energy": {
+          "n": 1,
+          "median": 0,
+          "p25": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0,
+          "against_bare_cli": null
+        },
+        "A6/covered-energy": {
+          "n": 1,
+          "median": 0,
+          "p25": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0,
+          "against_bare_cli": null
+        },
+        "A7/excluded": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "A8/p50": {
+          "n": 1,
+          "median": 36.656,
+          "p25": 36.656,
+          "p75": 36.656,
+          "min": 36.656,
+          "max": 36.656,
+          "against_bare_cli": null
+        },
+        "A8/p95": {
+          "n": 1,
+          "median": 57.402,
+          "p25": 57.402,
+          "p75": 57.402,
+          "min": 57.402,
+          "max": 57.402,
+          "against_bare_cli": null
+        },
+        "A8/max": {
+          "n": 1,
+          "median": 105.415,
+          "p25": 105.415,
+          "p75": 105.415,
+          "min": 105.415,
+          "max": 105.415,
+          "against_bare_cli": null
+        },
+        "A8/missed": {
+          "n": 1,
+          "median": 1,
+          "p25": 1,
+          "p75": 1,
+          "min": 1,
+          "max": 1,
+          "against_bare_cli": null
+        },
+        "A10/rest-20": {
+          "n": 1,
+          "median": 136.666748046875,
+          "p25": 136.666748046875,
+          "p75": 136.666748046875,
+          "min": 136.666748046875,
+          "max": 136.666748046875,
+          "against_bare_cli": null
+        },
+        "A10/mb-per-thread": {
+          "n": 1,
+          "median": 2.6053507486979166,
+          "p25": 2.6053507486979166,
+          "p75": 2.6053507486979166,
+          "min": 2.6053507486979166,
+          "max": 2.6053507486979166,
+          "against_bare_cli": null
+        },
+        "A10/lag-p95-20": {
+          "n": 1,
+          "median": 59.867,
+          "p25": 59.867,
+          "p75": 59.867,
+          "min": 59.867,
+          "max": 59.867,
+          "against_bare_cli": null
+        },
+        "A11/open": {
+          "n": 5,
+          "median": 140.526,
+          "p25": 140.451,
+          "p75": 141.126,
+          "min": 135.933,
+          "max": 148.328,
+          "against_bare_cli": null
+        },
+        "A11/scroll-gaps": {
+          "n": 5,
+          "median": 3,
+          "p25": 3,
+          "p75": 3,
+          "min": 3,
+          "max": 4,
+          "against_bare_cli": null
+        },
+        "A11/scroll-max-gap": {
+          "n": 5,
+          "median": 116.667,
+          "p25": 116.667,
+          "p75": 116.667,
+          "min": 116.667,
+          "max": 116.667,
+          "against_bare_cli": null
+        },
+        "A11/switch": {
+          "n": 5,
+          "median": 170.361,
+          "p25": 169.395,
+          "p75": 170.589,
+          "min": 169.036,
+          "max": 176.452,
+          "against_bare_cli": null
+        },
+        "A3/default-mode": {
+          "n": 6,
+          "median": 504.53200000000004,
+          "p25": 487.2365,
+          "p75": 516.3232499999999,
+          "min": 477.102,
+          "max": 526.188,
+          "against_bare_cli": null
+        },
+        "A4/total": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "A4/before-request": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "A4/on-screen": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "A9/no-sessions": {
+          "n": 3,
+          "median": 55.6907958984375,
+          "p25": 55.628265380859375,
+          "p75": 56.136077880859375,
+          "min": 55.56573486328125,
+          "max": 56.58135986328125,
+          "against_bare_cli": null
+        },
+        "A9/sessions-kept": {
+          "n": 1,
+          "median": 57.61260986328125,
+          "p25": 57.61260986328125,
+          "p75": 57.61260986328125,
+          "min": 57.61260986328125,
+          "max": 57.61260986328125,
+          "against_bare_cli": null
+        },
+        "A2/relaunch": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "A1/cold": {
+          "n": 6,
+          "median": 3.0062594999999996,
+          "p25": 2.9853597499999998,
+          "p75": 3.019723,
+          "min": 2.872718,
+          "max": 3.024244,
+          "against_bare_cli": null
+        }
+      }
+    }
+  }
+}

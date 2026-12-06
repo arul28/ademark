@@ -3,8 +3,8 @@
   "ade": "capy",
   "app": {
     "path": "/Applications/Capy.app",
-    "version": "0.9.2",
-    "bundleSha256": "14d91ee711659c9cadfced0e1e7215004c77bea04f890092da75854a2a0cc5d1",
+    "version": "0.10.0",
+    "bundleSha256": "d0ab3ec128c966c99ac922d7339dcf40c5b8cde7cac412a1723a1681cf8e07e9",
     "processNames": [
       "Capy",
       "Capy Helper",
@@ -22,10 +22,10 @@
     "bundleId": "ai.capy.desktop",
     "probe": "xkvw",
     "composerRect": {
-      "x": 568,
-      "y": 432,
-      "w": 690,
-      "h": 32
+      "x": 566,
+      "y": 407,
+      "w": 660,
+      "h": 37
     },
     "activeComposerRect": {
       "x": 476,
@@ -46,7 +46,7 @@
     },
     "focusClick": {
       "x": 900,
-      "y": 470
+      "y": 460
     },
     "masks": [
       {
@@ -66,7 +66,13 @@
     "dataDirs": [
       "~/.capy/worktrees"
     ],
-    "launchAgents": []
+    "launchAgents": [],
+    "newThreadComposerRect": {
+      "x": 447,
+      "y": 201,
+      "w": 690,
+      "h": 37
+    }
   },
   "login": {
     "kind": "app",
@@ -119,9 +125,9 @@
           "kind": "expectText",
           "region": {
             "x": 620,
-            "y": 503,
+            "y": 480,
             "w": 210,
-            "h": 30
+            "h": 56
           },
           "texts": [
             "Opus 5.5",
@@ -131,7 +137,33 @@
         }
       ]
     },
-    "quit": []
+    "quit": [],
+    "beforeColdQuit": [
+      {
+        "kind": "click",
+        "point": {
+          "x": 218,
+          "y": 61
+        }
+      },
+      {
+        "kind": "wait",
+        "ms": 1500
+      }
+    ],
+    "beforeRelaunchQuit": [
+      {
+        "kind": "click",
+        "point": {
+          "x": 218,
+          "y": 61
+        }
+      },
+      {
+        "kind": "wait",
+        "ms": 1500
+      }
+    ]
   },
   "timed": {
     "launch": [
@@ -181,6 +213,10 @@
     "notCalibrated": "Capy keeps its project 'capy' between blocks (reset has no seeds and no data folders) and openProject only binds a folder when the box 'Set up capy on this Mac' shows, and the last look checks the name and the machine, not the folder. After Track A the project points at ~/arena/capy, so a C1 run in ~/arena/capy-C1-1 would edit the Track A copy and grade an empty diff, the v1 fault of bb and Cloudroom (bench/adapters/arena-project.mjs). The trigger line was also never verified in the app. Calibrate a folder rebind with a check of the bound path, then write the trigger."
   },
   "excludeTests": {
+    "B1": "Capy 0.10.0 runs its agent loop on Capy's servers over api.capy.ai and realtime-production.cloud.capy.ai (device-tunnel-connected), with no local Claude process, no local session log, and no requests from the Mac to api.anthropic.com, api.openai.com or chatgpt.com (bench/capture/addon.py API_HOSTS). Local mitmproxy capture sees zero Capy model requests (control-2026-12-03T22-39-59Z-capy-tokens-1).",
+    "B2": "Needs a captured B1 main-thread request body, which local capture cannot see because Capy's agent calls the model from Capy's servers, not from the Mac.",
+    "B3": "Same server-side agent limit as B1: zero Capy requests cross API_HOSTS on the Mac and no local session log exists for tokens or tool-call counts.",
+    "B4": "Needs captured B1/B3 request bodies (in-request) and a local session log (obeyed), neither of which exists because Capy runs its agent loop on Capy's servers.",
     "C2": "Same folder fault as C1: Capy's project 'capy' stays bound to ~/arena/capy, so the follow-ups would land outside ~/arena/capy-C2-1 and C2 would write valid 'dropped' rows that measure the harness, not Capy. Calibrate the folder rebind first.",
     "C5": "Capy's own agent talks to api.capy.ai and realtime-production.cloud.capy.ai, and the network cut blocks only api.anthropic.com, api.openai.com and chatgpt.com (bench/fault/cut-network.ts API_HOSTS), so the cut would not reach Capy and C5 would record a pass with no fault."
   },
@@ -205,6 +241,12 @@
     "2026-11-22: calibration.probe xkvw, the probe of bb and Traycer (fixed 2026-11-11 for the same fault). v1 A2 on Capy 0.8.0 was invalid 5 times with 'Ready came from text that is not the probe' (control-2026-11-10T08-31-19Z-capy-5 and capy-topup-1). Its A2 frames.json show the composer placeholder 'Ask anything, / for commands, @ for context': 'ma' in 'commands' is a pair of the default probe ademarkqz, and the native rule takes any new probe pair in the region as Ready. No pair of xkvw (xk, kv, vw) is in that text. The rehearsal checks it on 0.9.2.",
     "2026-11-22, v2 night on 0.9.2 (control-2026-11-22T09-46-47Z-capy-1 and -2): every block stopped at configure.own[1]. The wait screenshots (capy-1/waits/2026-11-22T13-52-59-590Z-Opus-5-5.png, capy-2/waits/2026-11-22T16-15-39-783Z-Opus-5-5.png) show the old seed thread 'replay:seed' (12 Nov) reopened in its tab, with the composer docked at the bottom. The helper's OCR on those PNGs reads nothing in the check region 620,503 210x30 and '* Claude Opus 5.5 Hlgh' at 500,918 200x26 (text x 538 to 662, y 928 to 939); the goal answered done at its first look. composerRect 568,432 690x32 reads transcript words there. The same stop happened on 0.8.0 in v1: control-2026-11-10T08-31-19Z-capy-tokens-2 (13:10 UTC, 12 Nov) and capy-orchestration-1 show the same tab (CAPY-11, made about 13:02 by the top-up), while capy-5 at 11:29 opened 'New thread' and passed (agent/2026-11-12T11-29-20-818Z-002-goal/look-05.png: OCR '* Claude Opus 5.5' in the region, text x 658 to 750, y 512 to 523; the project and run selectors at y 405, which openProject clicked). So Capy reopens its last tab at launch, and once a seed thread was open, configure and openProject no longer found the new-thread page they were written for. A thread's composer has no project or run selector (only '<machine> · Current checkout' and the branch below it), so a region for the docked composer would not help openProject.",
     "2026-11-22, the change: configure.own starts with a click on the sidebar's 'New thread' icon at 218,61 and a 1.5 s wait, so the old region and openProject see the page they were measured on. The icon is at x 213 to 223, y 56 to 66 in both night PNGs, right of the search icon (x 185 to 194). In the 0.9.2 renderer (Resources/renderer/assets/route-DU-OhPi8.js) the sidebar header holds a Search button and then a Link to '/new' with the label 'New thread' (data-track-action thread.new). A Link changes the open tab, so no tab is added per block; File > New Tab (cmd+t) and the URL capy://app/new open '/new' in a new tab each time (index-BD5rximi.js, tab code for the messages 'new' and 'open'; out/main/main.js zI). The goal also says what to do when the thread still shows. Not yet checked on 0.9.2: that the region 620,503 210x30 still holds the model name on the new-thread page (0.9.2 joined the model and effort buttons into one), and that the selectors are still above the composer. The next failure there keeps a wait screenshot of that page.",
-    "2026-11-22, later steps, from the 0.9.2 bundle: cmd+shift+o is still File > New Thread (out/main/main.js, 'thread.new': CmdOrCtrl+Shift+O), but it now opens a compose dialog in the command menu (shared/command-menu-compose.tsx: a 'New thread' title field, the project select, the composer, footer 'Start' and 'Close'), not the '/new' page. That dialog and the '/new' page read the same new-thread settings hook (project, projectChosen, modelChoice; renderer assets/palette-C5QYB9Le.js). composerRect is from the '/new' page of 0.5.0, and launchComposerRect is null although a launch reopens the last tab. Calibration tasks, not done: measure composerRect on the '/new' page of 0.9.2 and the dialog's prompt box (newThreadComposerRect), and check whether the same 'New thread' click as steps.beforeColdQuit and beforeRelaunchQuit makes A1 and A2 reopen on '/new'."
+    "2026-11-22, later steps, from the 0.9.2 bundle: cmd+shift+o is still File > New Thread (out/main/main.js, 'thread.new': CmdOrCtrl+Shift+O), but it now opens a compose dialog in the command menu (shared/command-menu-compose.tsx: a 'New thread' title field, the project select, the composer, footer 'Start' and 'Close'), not the '/new' page. That dialog and the '/new' page read the same new-thread settings hook (project, projectChosen, modelChoice; renderer assets/palette-C5QYB9Le.js). composerRect is from the '/new' page of 0.5.0, and launchComposerRect is null although a launch reopens the last tab. Calibration tasks, not done: measure composerRect on the '/new' page of 0.9.2 and the dialog's prompt box (newThreadComposerRect), and check whether the same 'New thread' click as steps.beforeColdQuit and beforeRelaunchQuit makes A1 and A2 reopen on '/new'.",
+    "2026-12-01, calibration on 0.10.0 at 1600x1000, bench account, branch calib/v2-night-dec01; screenshots and frames in results/calib-2026-12-01/capy/. Launch reopened the old 'replay:seed' tab (k1.png). A click at (218,61) opened the New thread page (k2.png; that first click added a second tab 'New thread', a later click from the replay:seed tab replaced that tab instead, k8.png). The helper's OCR reads '* Claude Opus 5.5 High' in the expectText region 620,503 210x30 of configure.own (k2.png, and again after the relaunch, k10.png), so that region is unchanged. On that page the project and run selectors still sit above the composer (faded: 'fovea', 'Cloud', 'Ask Capy to set up', 'main').",
+    "2026-12-01, composerRect on 0.10.0: the composer box is x 560 to 1272, y 424 to 540, and probe-region --search 565,428,660,62 returned 576,439 285x17 (the placeholder going away; ocr_found false). The old 568,432 690x32 left 7 points above the line; the new rect keeps 10 round it and ends before the microphone button at x 1236: 566,429 660x37 (OCR 'ad&markqz' on k3.png, the placeholder on k2.png). An echo there with probe xkvw was Ready at 374 ms (k-echo-new.json). Masks not changed: the page has an animated background over the whole main pane (dirty 241,41 1350x124, 241,167 1350x824 in 258 to 274 of 289 frames) and three dots of the running Captain row in the sidebar (212 to 222, y 165) changed in 286 frames, so settled_ms was null; a mask for the background would cover the composer page itself.",
+    "2026-12-01, newThreadComposerRect on 0.10.0: cmd+shift+o opens the compose dialog over the current page (k4.png on the New thread page, k7.png over the replay:seed thread): 'fovea > New thread', the prompt box, Cloud, main and the model button, footer Start and Close. The old thread's transcript and its docked composer stay visible, dimmed, outside the dialog (k7.png: transcript right of x 1160 and below y 408, composer at y 878 to 955). probe-region --search 445,198,700,60 returned 457,211 285x17; the rect is 447,201 690x37 (OCR 'ad&markqz' on k5.png). An echo from the replay:seed thread with cmd+shift+o as the trigger, this region and probe xkvw was Ready at 357 ms (k-echo-dialog.json): the first frame read 'Workedfor 19s' (the old transcript under the region, no xkvw pair), then 'xkvwx'.",
+    "2026-12-01, quit and relaunch on 0.10.0: AppleScript quit now shows 'Quit Capy? This Mac goes offline' with 'Don't ask when nothing is running' (unchecked), Cancel and Quit (default) (k9.png); Enter quit the app, which is what quitAndWait does. Quit while on the New thread page and relaunch reopened that page with the composer focused and the model reading Opus 5.5 High (k10.png), so beforeColdQuit and beforeRelaunchQuit are the same click (218,61) and 1.5 s wait as configure.own, and launchComposerRect stays null.",
+    "2026-12-04, repair after control-2026-12-03T22-39-59Z-capy-3 (A block exit 1) on 0.10.0, same bundle hash, in the bench account 'computer' of this Mac (Capy machine revyl-<machine id>, workspace with no project at first). Both blocks stopped at configure.own[3]: the goal answered done on the New thread page, but the region 620,503 210x30 held no text. On this page the composer box is x 561 to 1271, y 403 to 517 (22 points higher than on 2026-12-01; the page now shows 'Add project', 'Start without a project' and 'Create a Captain' under the composer, with or without a project chosen), and the model button text 'Claude Opus 5.5 High' is at y 490 to 501. The helper's OCR reads 'Al Claude Opus 5.5 High' in 620,480 210x56, a region that also holds the 2026-12-01 line (y 512 to 523), so the check now uses it. probe-region --search 565,406,660,60 returned 576,417 285x17, so composerRect is 566,407 660x37 (OCR reads 'ademarkqz' there) and focusClick 900,460 (typing landed after that click). The cmd+shift+o dialog is unchanged: probe-region returned 457,211 285x17 again. The account had no project: a project 'capy' was made by hand (New project > Folder on a machine > /Users/computer/arena/capy > cmd+enter > Create capy, Share box closed with escape); the run selector then reads the machine name 'revyl-<machine id>'. activeComposerRect not measured again (no thread with messages in this account).",
+    "2026-12-04, Track B investigation after control-2026-12-03T22-39-59Z-capy-tokens-1 (0 of 82 rows valid; B1 and B3 'no main-thread request captured', B2 'no B1 capture', B4 no evidence/no session log). Evidence: (1) Prompts reached Capy and got full answers in /Users/computer/arena/capy (capy/agent/B1-rep-01-002-recover/look-01.png and B3-rep-01-002-recover/look-01.png; B3 even ended with 'ledger-ok'). Every rep ran twice because promptLeft saw zero captured requests. (2) All 42 rows in capy/capture-B-1/capture.jsonl (claude-cli/2.1.303) were ADEMark's own screen agent between reps, outside every rep window; capture.jsonl.mitmdump.log and capture.jsonl.telemetry.jsonl were 0 bytes, and ~/.claude/projects had no capy directory. (3) Capy 0.10.0 connects via device-tunnel-connected (Library/Application Support/Capy/logs/desktop.log) to api.capy.ai and cloud.capy.ai, app.asar has zero /v1/messages calls, and the agent loop runs on Capy's servers, so local mitmproxy on API_HOSTS can never see Capy's model requests. B1, B2, B3 and B4 are now in excludeTests. (4) Account note on the cloud Mac: configure.own saw 'Claude Opus 5.5 High' before sending (B1-rep-01-001-before/look-01.png), but on send Capy printed 'Switched to Particle-1 · Capy credits unavailable' and ran every thread on Particle-1 High. Top up Capy credits or connect an Anthropic API key on the bench account before relying on live Track C results."
   ]
 }

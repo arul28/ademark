@@ -1,8 +1,10 @@
 // EL-SDK: Claude Agent SDK and `codex app-server` (ADES.md 3.1).
+import { existsSync } from "node:fs";
 import { basename, join } from "node:path";
 import type { Adapter, AdapterContext, RunOptions, Trigger } from "../core/contracts.ts";
 import { restore } from "../core/snapshot.ts";
 import {
+  click,
   isRealRun,
   killPids,
   moveAside,
@@ -34,8 +36,18 @@ const APP_LAUNCH_TIMEOUT_MS = 30_000;
 const QUIT_TIMEOUT_MS = 10_000;
 const WINDOW = { w: 1600, h: 1000 };
 const NEW_THREAD_WORDING = 'ADES.md 3.1: "New thread (A3) | unknown, find in pilot"';
+// A launcher the app writes at every start (T3 Code 0.1.13, `install` in main.cjs); Settings > About > t3 command writes
+// it too. reset() leaves ~/.t3/bin alone, but a home where the app never started has none, and configure runs it before
+// the first launch: the night of 2026-12-03 failed every A block with ENOENT on it.
 const T3_CLI = "~/.t3/bin/t3";
+const T3_CLI_MISSING =
+  "~/.t3/bin/t3 is missing: open T3 Code once in this account, or install it in Settings > About > t3 command";
 const PROJECT_SETTLE_MS = 3_000;
+// Inside calibrated composerRect (x 548..1268, y 448..496, text line y 472). Verified on 1600x1000 C1
+// screenshot-start.png (control-2026-12-03T22-39-59Z-t3code-orchestration-3): when already on New thread,
+// Cmd+N leaves focus on the project selector, so paste is ignored and Enter opens the Projects picker.
+const COMPOSER_FOCUS = { x: 700, y: 472 };
+const NEW_THREAD_FOCUS_MS = 500;
 // `t3 app` right after launch reports success and selects nothing: the app stays on "Choose a project", Cmd+N opens no thread
 // and every key is lost. Checked 2026-11-07 from a clean seed: lost at 0 s, working at 8 s.
 const APP_BOOT_MS = 8_000;
@@ -43,6 +55,11 @@ const APP_BOOT_MS = 8_000;
 // a new thread showed Claude Opus 5.5, High, Full access and New worktree, and the reply came from a fresh worktree.
 const SETTINGS_PATH = "~/.t3/userdata/settings.json";
 const SEED_PATHS = [".t3/userdata"];
+// The renderer's Electron profile (T3 Code 0.1.13) keeps its own copy of projects and drafts. Left in place, it outlives
+// reset(): on 2026-12-04 the next launch did not see the arena project the fresh server had, so `t3 app` tried to add it
+// again and failed (ProjectConflictError, "project-create-failed"), and a draft typed before the reset was still listed.
+// With the profile moved aside the app opened on the arena's new thread, with no onboarding.
+const DATA_DIRS = ["~/.t3/userdata", "~/Library/Application Support/t3code-v2"];
 const CLIENT_SETTINGS = "~/.t3/userdata/client-settings.json";
 // Pilot 2026-10-20: the factory `sidebarThreadSortOrder: updated_at` moves a thread when it is opened or answered, so
 // `thread.jump.N` (cmd+1 ... cmd+9) would open a different thread each A11 rep. `created_at` keeps the order fixed.
@@ -56,6 +73,9 @@ export interface T3CodeCalibration {
   newThreadShortcut: string | null;
 }
 
+// Repair 2026-12-04 on T3 Code 0.1.13: a scratch gate passed (gate-t3code-2026-12-04T10-13-49Z-1, 1 run, 42 valid rows,
+// A1 to A11, Opus 5.5 high). Cmd+N, the composer focus and composerRect were checked on the screen: unchanged since 0.1.8.
+// One launch showed an "Enjoying T3 Code?" GitHub star popup at the top right; the screen agent dismissed it.
 // ADES.md 3.1 marks the new-thread shortcut as unknown. Pilot 2026-10-20: `mod+n` is bound to `chat.new` in
 // ~/.t3/userdata/keybindings.json, and Cmd+N from ademark-native opened a new thread with the composer focused.
 export const calibration: T3CodeCalibration = { newThreadShortcut: "cmd+n" };
@@ -136,8 +156,8 @@ export const t3code: Adapter = {
     masks: [{ x: 1300, y: 60, w: 300, h: 240 }],
     // ADES.md 3.1: drive is the `t3` CLI, WebSocket server and CDP; TESTS.md 0.1 shows `cdp` for this ADE.
     drive: "cdp",
-    // ADES.md 3.1: "Data to move aside | ~/.t3/userdata (`state.sqlite`)".
-    dataDirs: ["~/.t3/userdata"],
+    // ADES.md 3.1: "Data to move aside | ~/.t3/userdata (`state.sqlite`)", and the renderer's profile (DATA_DIRS).
+    dataDirs: DATA_DIRS,
     // ADES.md 3.1: the `t3` server is a child of the app unless `t3 service install` is used.
     launchAgents: [],
   },
@@ -173,7 +193,7 @@ export const t3code: Adapter = {
     if (!ctx.dryRun && servers.length > 0) {
       throw new Error(`t3 server survived reset: ${servers.join(", ")}`);
     }
-    moveAside(ctx, "t3code", ["~/.t3/userdata"]);
+    moveAside(ctx, "t3code", DATA_DIRS);
     restoreSeed(ctx, "t3code", SEED_PATHS);
     setJsonKeys(ctx, CLIENT_SETTINGS, CLIENT_SETTINGS_FIXED);
     const dir = cleanSnapshotDir();
@@ -190,9 +210,13 @@ export const t3code: Adapter = {
     writeTextFile(ctx, SETTINGS_PATH, serverSettings(options.agent, options.model, options.effort));
     // RUNBOOK.md 7.1 step 8: the arena copy is a project in the ADE before the block starts. Pilot 2026-10-20:
     // `t3 project add` works with the app closed (0.4 s).
+    if (!ctx.dryRun && !existsSync(join(ctx.home, ".t3", "bin", "t3"))) throw new Error(T3_CLI_MISSING);
     runTool(ctx, [T3_CLI, "project", "add", "--title", "arena", ctx.worktree]);
     // Track C configures a fresh arena while the app is open; Cmd+N opens a thread in the selected project, so select it.
-    if ((await pidsFor(ctx, APP_HINTS)).length > 0) runTool(ctx, [T3_CLI, "app", ctx.worktree]);
+    if ((await pidsFor(ctx, APP_HINTS)).length > 0) {
+      runTool(ctx, [T3_CLI, "app", ctx.worktree]);
+      await pause(ctx, PROJECT_SETTLE_MS);
+    }
   },
   async launch(ctx: AdapterContext): Promise<{ pid: number }> {
     isRealRun(ctx);
@@ -217,6 +241,8 @@ export const t3code: Adapter = {
       calibration.newThreadShortcut ??
       missingValue(ctx, "newThreadShortcut", NEW_THREAD_WORDING, "<newThreadShortcut>");
     await press(ctx, pidOrZero(), shortcut);
+    await pause(ctx, NEW_THREAD_FOCUS_MS);
+    await click(ctx, pidOrZero(), COMPOSER_FOCUS);
     state.since = Date.now();
   },
   async send(ctx: AdapterContext, text: string): Promise<void> {

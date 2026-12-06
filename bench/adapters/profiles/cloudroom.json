@@ -3,8 +3,8 @@
   "ade": "cloudroom",
   "app": {
     "path": "/Applications/Cloudroom.app",
-    "version": "162.0.0",
-    "bundleSha256": "d80373bb1ce96ab6a818a59fe37f488c83019509c2c3c9909285ab44ccdd6d79",
+    "version": "185.0.0",
+    "bundleSha256": "0fe481817ce2340623a1a2bec5421ad20181fec3e8ffd2aacc0aa34fc33073d8",
     "processNames": [
       "Cloudroom",
       "Cloudroom Helper",
@@ -27,10 +27,10 @@
       "h": 103
     },
     "activeComposerRect": {
-      "x": 612,
-      "y": 864,
+      "x": 599,
+      "y": 863,
       "w": 680,
-      "h": 44
+      "h": 36
     },
     "launchComposerRect": {
       "x": 609,
@@ -62,7 +62,9 @@
       "~/.gui-cloudroom"
     ],
     "launchAgents": [
-      "dev.cloudroom.preview.86e6d7d7b43e198e"
+      "dev.cloudroom.preview.f8aefe896ce44968",
+      "dev.cloudroom.preview.86e6d7d7b43e198e",
+      "dev.cloudroom.gui.ShipIt"
     ]
   },
   "login": {
@@ -115,14 +117,34 @@
           "password",
           "ready",
           "new version of Cloudroom",
-          "Cloudroom is ready"
+          "Cloudroom is ready",
+          "Download"
         ],
         "point": {
-          "x": 1566,
-          "y": 26
+          "x": 1580,
+          "y": 17
         },
         "timeoutMs": 2000,
         "confirmGone": true
+      },
+      {
+        "kind": "clickIfText",
+        "region": {
+          "x": 310,
+          "y": 225,
+          "w": 620,
+          "h": 60
+        },
+        "texts": [
+          "Turn on your first",
+          "your first",
+          "Turn on"
+        ],
+        "point": {
+          "x": 561,
+          "y": 741
+        },
+        "timeoutMs": 3000
       },
       {
         "kind": "wait",
@@ -132,7 +154,7 @@
         "kind": "run",
         "argv": [
           "/opt/homebrew/bin/node",
-          "/Applications/Cloudroom.app/Contents/Resources/app.asar.unpacked/node_modules/bb-app/host-daemon/dist/room-cli",
+          "/Applications/Cloudroom.app/Contents/Resources/app.asar.unpacked/node_modules/room-runtime/host-daemon/dist/room-cli",
           "settings",
           "ui",
           "set",
@@ -145,7 +167,7 @@
         "kind": "run",
         "argv": [
           "/opt/homebrew/bin/node",
-          "/Applications/Cloudroom.app/Contents/Resources/app.asar.unpacked/node_modules/bb-app/host-daemon/dist/room-cli",
+          "/Applications/Cloudroom.app/Contents/Resources/app.asar.unpacked/node_modules/room-runtime/host-daemon/dist/room-cli",
           "settings",
           "ui",
           "set",
@@ -185,6 +207,63 @@
         "timeoutMs": 2000
       },
       {
+        "kind": "clickIfText",
+        "region": {
+          "x": 1252,
+          "y": 276,
+          "w": 160,
+          "h": 26
+        },
+        "texts": [
+          "Get started",
+          "started"
+        ],
+        "point": {
+          "x": 1559,
+          "y": 529
+        },
+        "timeoutMs": 2000
+      },
+      {
+        "kind": "clickIfText",
+        "region": {
+          "x": 310,
+          "y": 225,
+          "w": 620,
+          "h": 60
+        },
+        "texts": [
+          "Turn on your first",
+          "your first",
+          "Turn on"
+        ],
+        "point": {
+          "x": 561,
+          "y": 741
+        },
+        "timeoutMs": 2000
+      },
+      {
+        "kind": "clickIfText",
+        "region": {
+          "x": 1255,
+          "y": 275,
+          "w": 280,
+          "h": 100
+        },
+        "texts": [
+          "REFER A FRIEND",
+          "Refer a friend",
+          "For life"
+        ],
+        "point": {
+          "x": 1563,
+          "y": 294
+        },
+        "timeoutMs": 2000,
+        "confirmGone": true
+      },
+      {
         "kind": "expectText",
         "region": {
           "x": 604,
@@ -200,44 +279,18 @@
         "timeoutMs": 5000
       },
       {
-        "kind": "click",
-        "point": {
-          "x": 765,
-          "y": 210
-        }
-      },
-      {
-        "kind": "wait",
-        "ms": 800
-      },
-      {
-        "kind": "click",
-        "point": {
-          "x": 830,
-          "y": 248
-        }
-      },
-      {
-        "kind": "wait",
-        "ms": 1000
-      },
-      {
-        "kind": "keys",
-        "combo": "cmd+n"
-      },
-      {
-        "kind": "wait",
-        "ms": 1500
-      },
-      {
         "kind": "expectText",
         "region": {
-          "x": 1210,
+          "x": 604,
           "y": 196,
-          "w": 120,
+          "w": 720,
           "h": 28
         },
-        "text": "Full",
+        "texts": [
+          "Full",
+          "project",
+          "proiect"
+        ],
         "timeoutMs": 5000
       }
     ],
@@ -248,7 +301,7 @@
           "/opt/homebrew/bin/node",
           "${repo}/bench/adapters/arena-project.mjs",
           "free",
-          "/Applications/Cloudroom.app/Contents/Resources/app.asar.unpacked/node_modules/bb-app/host-daemon/dist/room-cli",
+          "/Applications/Cloudroom.app/Contents/Resources/app.asar.unpacked/node_modules/room-runtime/host-daemon/dist/room-cli",
           "hide"
         ],
         "timeoutMs": 120000
@@ -257,7 +310,7 @@
         "kind": "run",
         "argv": [
           "/opt/homebrew/bin/node",
-          "/Applications/Cloudroom.app/Contents/Resources/app.asar.unpacked/node_modules/bb-app/host-daemon/dist/room-cli",
+          "/Applications/Cloudroom.app/Contents/Resources/app.asar.unpacked/node_modules/room-runtime/host-daemon/dist/room-cli",
           "project",
           "create",
           "--name",
@@ -273,7 +326,7 @@
           "/opt/homebrew/bin/node",
           "${repo}/bench/adapters/arena-project.mjs",
           "verify",
-          "/Applications/Cloudroom.app/Contents/Resources/app.asar.unpacked/node_modules/bb-app/host-daemon/dist/room-cli",
+          "/Applications/Cloudroom.app/Contents/Resources/app.asar.unpacked/node_modules/room-runtime/host-daemon/dist/room-cli",
           "${worktree}"
         ],
         "timeoutMs": 120000
@@ -306,35 +359,37 @@
         "timeoutMs": 5000
       },
       {
+        "kind": "clickIfText",
+        "region": {
+          "x": 310,
+          "y": 225,
+          "w": 620,
+          "h": 60
+        },
+        "texts": [
+          "Turn on your first",
+          "your first",
+          "Turn on"
+        ],
+        "point": {
+          "x": 561,
+          "y": 741
+        },
+        "timeoutMs": 2000
+      },
+      {
+        "kind": "goal",
+        "maxActions": 12,
+        "goal": "Below the composer are two selectors: the project (it reads a project name such as ADEMark or arena, or 'Work in a project') and the environment next to it (it may read Local, Local Worktree or Cloud). Make the project selector read 'arena', and the environment the option named exactly 'Local'. Click the project selector and choose the project named exactly 'arena' (not ADEMark or any other). Then, if the environment selector does not read exactly Local, click it to open its menu and choose 'Local' (not Local Worktree, not Cloud). In this app a click on a row of the environment menu does nothing: when the menu is open, move to 'Local' with the up and down keys and press enter. A click on a selector sometimes does not open its menu: if nothing opened, click the same selector once more. If a dialog 'Turn on your first Loop' covers the window, click 'Maybe later', never 'Enable'. Never click the two dark scan cards below the selectors (Scan my workflow, Cyber scan) or a row of the Get started card: a scan card starts a Cloud agent, and a row fills in a prompt. Change nothing else, and never send a message. Done when the project reads arena and the environment reads Local."
+      },
+      {
         "kind": "goal",
         "maxActions": 8,
-        "goal": "Below the composer are two selectors: the project (it reads a project name such as ADEMark or arena, or 'Work in a project') and the environment next to it (it may read Local, Local Worktree or Cloud). Make the project selector read 'arena', and the environment the option named exactly 'Local'. Click the project selector and choose the project named exactly 'arena' (not ADEMark or any other). If the environment selector does not read exactly Local, click it and choose 'Local' (not Local Worktree, not Cloud). Never click the two dark scan cards below the selectors (Scan my workflow, Cyber scan) or a row of the Get started card: a scan card starts a Cloud agent, and a row fills in a prompt. Change nothing else, and never send a message. Done when the project reads arena and the environment reads Local."
+        "goal": "Inside the composer, the model selector left of the effort must read exactly 'Opus 5.5' (not Sonnet 5.5, not 'Opus 5.5 1M', not 'Opus 5.5 alias'). If it already does, answer done. Otherwise press cmd+shift+m to open the model menu, type opus 5.5 into its 'Search models' field, press down to highlight the first row 'Opus 5.5', and press enter. A click on a row of this menu does nothing, so use the keys. Do not touch the project, the environment or the effort, and never send a message. Done when the model selector reads Opus 5.5."
       },
       {
         "kind": "wait",
         "ms": 1500
-      },
-      {
-        "kind": "click",
-        "point": {
-          "x": 766,
-          "y": 166
-        }
-      },
-      {
-        "kind": "wait",
-        "ms": 800
-      },
-      {
-        "kind": "click",
-        "point": {
-          "x": 754,
-          "y": 281
-        }
-      },
-      {
-        "kind": "wait",
-        "ms": 800
       },
       {
         "kind": "keys",
@@ -343,6 +398,26 @@
       {
         "kind": "wait",
         "ms": 1500
+      },
+      {
+        "kind": "clickIfText",
+        "region": {
+          "x": 1255,
+          "y": 275,
+          "w": 280,
+          "h": 100
+        },
+        "texts": [
+          "REFER A FRIEND",
+          "Refer a friend",
+          "For life"
+        ],
+        "point": {
+          "x": 1563,
+          "y": 294
+        },
+        "timeoutMs": 2000,
+        "confirmGone": true
       },
       {
         "kind": "expectText",
@@ -380,7 +455,18 @@
       {
         "kind": "goal",
         "maxActions": 1,
-        "goal": "Only look, click nothing. Below the composer, the project selector must read 'arena' and the selector to its right must read exactly 'Local' (not Cloud, Local Worktree, Cloud Worktree or VPS). If both are true answer done. If the project is anything else, or the environment is not Local, answer fail and say what they read."
+        "goal": "Only look, click nothing. Below the composer, the project selector must read 'arena' and the selector to its right must read exactly 'Local' (not Cloud, Local Worktree, Cloud Worktree or VPS). Inside the composer the model must read exactly 'Opus 5.5' (not Sonnet 5.5, not Opus 5.5 1M) and the effort next to it exactly 'High' (not Extra High). If all of this is true answer done. Otherwise answer fail and say what they read."
+      },
+      {
+        "kind": "click",
+        "point": {
+          "x": 700,
+          "y": 95
+        }
+      },
+      {
+        "kind": "wait",
+        "ms": 300
       }
     ],
     "configure": {
@@ -429,7 +515,9 @@
       "~/.gui-cloudroom"
     ],
     "launchAgentLabels": [
-      "dev.cloudroom.preview.86e6d7d7b43e198e"
+      "dev.cloudroom.preview.f8aefe896ce44968",
+      "dev.cloudroom.preview.86e6d7d7b43e198e",
+      "dev.cloudroom.gui.ShipIt"
     ],
     "teamId": "4AJ9HF33Z5",
     "agentExecutables": [
@@ -486,7 +574,24 @@
     "2026-11-22, composer on 162: the caret of the empty composer is at (609,79,1,16) in every frame of the four 162 frames.json, against (612,79,1,16) on 150 (control-2026-11-10T08-31-19Z-cloudroom-4 and -5 waits/*-frames.json). The sidebar is now a floating panel that ends at x 314, so the main pane centers on x 957, not 960, and the composer box runs from x 593 to 1321. composerRect and launchComposerRect move 3 points left, to x 609; y and size are unchanged. activeComposerRect is not changed: no capture of a thread with messages on 162 exists.",
     "2026-11-22, Cloud hazards new in 162: a click on a scan card starts a Cloud scan at once (scans_start in index-C6lveHMt.js), and a Get started row opens a new thread with a prompt filled in, which the next Enter would send. The openProject click (754,281) lies inside the Workflow scan card whenever the effort menu is not open. The menu opens from (766,166): the effort button stacks every effort label in one grid cell, so it is as wide as 'Extra High' and reaches past x 766 ('High' itself ends at x 759). The Claude Code provider of 162 lists Low, Medium, High, Extra High, Ultracode and Max, and the menu hides Ultracode unless defaults.showUltraEfforts is true (default false), so High stays the third row. The goals and agentGuide now say never to click the scan cards or a Get started row, and to pick the environment named exactly Local: Local Worktree is git-worktree and runs in a new worktree, not in ${worktree}.",
     "2026-11-22: the sidebar on 162 lists four Cloud threads of the account (green cloud icons, flat 'Threads' list): three 'replay:seed' and 'Find leaked API keys and passwor...'. They are not from this night, since both blocks stopped before any thread was sent. The owner should check them on the cloudroom.dev account. In cloudroom-1's first attempt the Get started card read 2 of 5 with 'Start a Cloud agent' done; later attempts read 0 of 5.",
-    "2026-11-22, NEEDS SCREEN on 162 (values not changed): the open environment menu ('Local' at 830,248?), the open effort menu ('High' at 754,281?), 'arena' in (610,196,80,28) after the project pick, activeComposerRect (docked composer of a thread with messages), threadRect and masks during a reply, the update banner layout, and whether Cmd+1 and Cmd+2 (A11) open the run's long and short threads with the four Cloud threads in the sidebar."
+    "2026-11-22, NEEDS SCREEN on 162 (values not changed): the open environment menu ('Local' at 830,248?), the open effort menu ('High' at 754,281?), 'arena' in (610,196,80,28) after the project pick, activeComposerRect (docked composer of a thread with messages), threadRect and masks during a reply, the update banner layout, and whether Cmd+1 and Cmd+2 (A11) open the run's long and short threads with the four Cloud threads in the sidebar.",
+    "2026-12-01, calibration on 179.0.0 at 1600x1000, bench account, branch calib/v2-night-dec01; screenshots in results/calib-2026-12-01/cloudroom/. The two room-cli settings of afterLaunch printed 'sidebar.chronologicalSort updated' and 'defaults.startingMachine updated' (exit 0). After cmd+n, a click at (765,210) opened the environment menu with 'Local' first, a row from x 761 to 1070, y 235 to 261, then Cloud and Add machine (c3.png): (830,248) is inside, so the old afterLaunch[13] point (now afterLaunch[14], see below) is unchanged. A click at (766,166) opened the effort menu: Effort, Low, Medium, High, Extra High, Max, Cycle, with 'High' at y 289 and 28 points between rows (c4.png). To test (754,281), Medium was picked first (OCR '* Opus 5.5 Medium', c5a.png), then (766,166) and (754,281) gave '* Opus 5.5 High' (c5c.png), so openProject[11] is unchanged. After the openProject CLI steps (free, project create, verify: 'arena proj_... sources /Users/ademark/arena/cloudroom') and a pick of 'arena' in the project menu (c7.png), the helper's OCR reads 'arena v' in (610,196,80,28), so openProject[16] passes (c8.png). With Local picked and cmd+n, 'Full AccesS V' reads in (1210,196,120,28) and '* Opus 5.5 High' in (640,150,180,32) (c10.png). Note: once 'arena' is picked the environment selector moves left to x 696 to 766 (c8.png, c9.png); the goal in openProject[7] handles it.",
+    "2026-12-01, activeComposerRect on 179 in an arena thread with messages (Local): the bottom composer box runs from x 593 to 1321, y 857 to 955, with 'Ask Cloudroom @ to tag an Agent' at y 873 to 889 (c11.png). probe-region --search 600,860,680,50 returned 609,873 213x16 (ocr_found false; the text starts at x 609, so the old x 612 cut the first letter: 'demarkqz' in 612,864 680x44 on c12.png). The rect is that line with 10 points round it, ending before the chevron at x 1290: 599,863 680x36, which reads 'ademarkqz' on c12.png. Masks: an echo that typed and sent 'Count from 1 to 60, one number per line' with this region (c-echo-reply.json, Ready 1709 ms, 201 frames) showed, during the reply, a status ring that kept changing at x 279 to 305, y 282 to 308 (the sidebar row of the running thread) and the moving 'working' line of the transcript (x 599 to 684, y 387 then 435 then 459, moving down with the text). The ring is inside the existing sidebar mask 0,0 320x1000, and the transcript line is content that moves, so no mask is added. The reply ended in about 4 s.",
+    "2026-12-01, A11 on 179: with two Local threads in the arena project ('OK' first, then 'single word second reply task'), the sidebar shows the project group 'arena' above the four Cloud 'Threads'. cmd+1 opened the newest arena thread and cmd+2 the older one (c16.png, c17.png), not the Cloud threads. After the reply in the first thread its composer showed a ghost suggestion 'THIRD  Tab to accept' in the composer line (c16.png); it was not tested whether typed probe text replaces it at once.",
+    "2026-12-01, Get started card on 179: on the new-thread route it sits at top 260 (no scan cards showed in this session), title 'Get started' at x 1261 to 1349, y 289, and Hide at x 1547 to 1571, y 529 (c2.png, c18.png); on a thread route it moves to top 52 and covers x 1245 to 1588, y 52 to 338 of the transcript (c11.png). The helper's OCR reads 'Get started' in (1252,276,160,26) on c2.png and c18.png and nothing in the 162 region (1276,489,160,26). A click at (1559,529) hid the card (c19.png; nothing read in 1240,250 360x300, and no other corner card after 5 s). So a clickIfText with that region and that point is inserted as afterLaunch[10], after the first cmd+n and the 162 card step; every later afterLaunch index moves up by one (the Local click is now afterLaunch[14]). This session hid the card, which keeps it away about 8 hours. Quit left the preview launch agent dev.cloudroom.preview.86e6d7d7b43e198e running (already in launchAgents).",
+    "2026-12-04, repair on 184.0.0 (control-2026-12-03T22-39-59Z-cloudroom-3, account computer, 1600x1000). That run stopped at openProject[0]: the room-cli path under node_modules/bb-app no longer exists. Since 184 the bundle ships room-runtime, so every room-cli step now uses node_modules/room-runtime/host-daemon/dist/room-cli (checked: settings ui set, project list, create, hide and arena-project.mjs verify all exit 0). The app had also updated itself to 185.0.0 at the quit of that run (ShipIt log 10:48:48), and the install check stopped the block. The pinned 184 was put back from the gui-v184 release (Cloudroom-v184-arm64.dmg, sha256 08fe26a5..., notarized, Team 4AJ9HF33Z5, binary sha256 matches app.bundleSha256).",
+    "2026-12-04, updates on 184: main.js enables electron-updater whenever the app is packaged, with no setting or env switch. On every launch it finds 185 (cached in ~/Library/Caches/@cloudroomdesktop-updater), Squirrel stages it and submits the launchd job dev.cloudroom.gui.ShipIt, which waits for the app to end and then replaces the bundle. Checked: with that job booted out before the quit, the app stays 184.0.0. So dev.cloudroom.gui.ShipIt is in launchAgents (reset boots it out, as bb does with dev.bb.desktop.ShipIt) and cloudroom.ts boots it out before every quit. Not fixed by the profile: startIdleInstall in main.js restarts the app to install after 10 minutes with no running thread and no input (footer 'v185 installs in ~10 min'), which is likely the restart seen during A9 on 2026-11-05. A night that leaves the app idle that long can still update it; the install check then stops the next block.",
+    "2026-12-04, launch agent label: client.py names the preview agent dev.cloudroom.preview.<first 16 hex of sha256 of the ~/.gui-cloudroom/cloudroom-preview path>. That is f8aefe896ce44968 for /Users/computer and 86e6d7d7b43e198e for /Users/ademark, so both are listed.",
+    "2026-12-04, screens on 184. (1) The 'Update ready' banner is 36 points high and moves the main pane down by 36; its close X is a 24x25 button at x 1568 to 1592, y 5 to 30, so the old point (1566,26) missed it; it is now (1580,17). Once closed it stays closed for that version across launches. A plain click there with no banner opens the right panel, so it stays a clickIfText. (2) A 'Turn on your first Loop.' dialog (Free plan, 3+ days active) can cover the window after launch, with Loop 01 (Security sweep every 2 h, Opus 5.5 Max) already ticked. OCR reads its title as 'Turn on your first LK)op.', so the clickIfText reads 'Turn on' or 'your first' in (310,225,620,60) and clicks 'Maybe later' at (561,741), checked to close it. Never 'Enable 1 loop'. (3) Clicks from ademark-native on the rows of the environment and effort menus do nothing (4 of 4 tries), and the first click on the environment or effort chip often does not open its menu while a second one does. The project popover takes clicks. Enter picks the highlighted row: the environment menu opens with Local, its first row, highlighted, and Enter made the thread Local ('Full AccesS V' in (1210,196,120,28)). (4) With no project picked ('Work in a project') the environment chip does not open at all: a thread without a project is Cloud only.",
+    "2026-12-04, what changed in the steps. afterLaunch no longer clicks the environment and Local: after a reset no project is picked yet, so the chip cannot open, and the old 'Full' check could never pass. Its last check now reads the selector row (604,196,720,28) for 'Full' (Local, Full Access shown) or 'project' (no project yet, openProject follows); it stops the block on 'arena' with Cloud. defaults.startingMachine 'last' keeps a project Local only after a thread was started there on Local (V6e and H2 in the 184 renderer, localStorage cloudroom.lastStartedMachine:<project id>, 24 h); a pick alone is lost at relaunch (checked). Track A sends in arena (seed thread, A5 to A8, A10, A11) before its first relaunch (A9), so relaunches come back on Local. openProject lost the two effort clicks (they left the effort menu open, and Cmd+N does nothing while a menu is open); the effort is High by default on 184, the 'High' check stays, and the last look also rejects Extra High. The goal is told to pick menu rows with the arrow keys and Enter.",
+    "2026-12-04, first-run screens and the seed. A fresh profile showed the setup guide at step 4 'Import your work' (sign-in, agents and GitHub done). 'Skip setup' closes it, but the renderer then runs the first-agent flow once per app profile (localStorage cloudroom.setup.firstAgentV2, in ~/Library/Application Support/Cloudroom, which reset does not move): in 80% of cases it fills in the 'This is my first day in Cloudroom!' prompt and starts it by itself, on Cloud when the cloud is ready. That happened here at 10:54 (thread thr_7fenns2zit 'cloudroom first day orientation', Cloud), nobody pressed send, and it failed at once with 'Claude Code can't use your Claude subscription, usually because a payment is past due'. Cloud threads sync from the account, so it came back on a fresh data folder; it was archived with room-cli thread archive. The key now reads auto, so the flow does not run again on this Mac. The seed was saved again after one launch on 184 (bb.db migrated to cloudroom.db, telemetryEnabled false with room-cli settings general, no open threads); the 2026-11-05 seed is in ~/ademark-private/seeds/.old-cloudroom-20261204T110020Z.",
+    "2026-12-04, tests to update (not in this repair's files): three tests in bench/test/adapters-profiles.test.ts pin the 179 steps and fail with this profile: 'Cloudroom's first new thread is Local (ADEMARK-43)' and 'Conductor and Cloudroom start from the screenshots of 10 Nov (ADEMARK-52)' expect the banner point (1566,26), exactly four clickIfText steps, the fixed click at (765,210) after the project guard and two single-text 'Full' checks; 'Cloudroom's text checks read the real new-thread screen of 150' expects the check list [guard, Full, guard, Full, arena, High]. On 184 the afterLaunch check is texts Full|project|proiect in (604,196,720,28), and there are three clickIfText steps for the Loop dialog. The other four failures of adapters-profiles and adapters-dry-run also fail on the clean tree in this account.",
+    "2026-12-04, model: gate run 1 (gate-cloudroom-2026-12-04T11-09-47Z-1) put arena on Local, and the last look failed both blocks because the composer read 'Sonnet 5.5 High'. Each run makes a new arena project, which has no execution defaults, and the model then falls back to Sonnet 5.5 (the old 'High' check passed on Sonnet). Checked by hand: cmd+shift+m opens the model menu with its 'Search models' field focused; typing opus 5.5 lists 'Opus 5.5', 'Opus 5.5 1M' and 'Opus 5.5 alias'; enter alone picks nothing, down then enter picks 'Opus 5.5', the effort stays High, and cmd+n keeps both. openProject now has a goal for that right after the project goal, and the last look checks Opus 5.5 too. A goal, not fixed keys: if the menu did not open, the typed text and the enter would go to the composer and send a message.",
+    "2026-12-04, A9 quit dialog (gate-cloudroom-2026-12-04T11-14-17Z-1, after c9789f7): A5, A6, A7, A8, A10, A11 (2 reps), A3 and A4 all passed (38 valid rows), then A9 rep 1 failed at afterLaunch[14] ('Full' or 'project' or 'proiect' did not show). 14 replay:stream threads from A7 and A10 were still running when A9 called quit(), so before-quit opened the native sheet '14 agents are still working.' (src/desktop-quit-prompt.ts: buttons ['Quit', 'Cancel'], defaultId 1 = Cancel). Profile quit's AppleScript event and Enter never confirmed it, leaving Cloudroom (pid 29461) and its agents alive through A9's sample and relaunch with the sheet dimming the window (OCR read ['arena v', 'Loeal v', 'main v'] only; screenshot 260x218 was the sheet window). bench/adapters/cloudroom.ts now sends SIGTERM to the main Cloudroom process before profile quit, invoking Cloudroom's own registerDesktopShutdownSignalHandlers (src/desktop-shutdown.ts), which stops the owned runtime, sets quitting = true to skip the dialog, sets exitCode 143 (also preventing autoInstallOnAppQuit) and calls app.quit(), while leaving the preview LaunchAgent untouched for A9.",
+    "2026-12-04, repair on 185.0.0 (control-2026-12-03T22-39-59Z-cloudroom-4, account computer, 1600x1000). The app had updated itself from 184 to 185 at 11:34 (ShipIt log), at the end of the earlier repair, and the night's B rows (control-2026-12-03T22-39-59Z-cloudroom-tokens-1, 49 valid) are on 185, so the profile now pins 185.0.0 and its binary sha256; ~/ademark-private/pins/versions.json still says 184.0.0 and needs the owner. 185 shows a new banner 'Cloudroom v186 is available . You have v185. Download' (a 186 zip is staged in ~/Library/Caches/@cloudroomdesktop-updater/pending). It moves the main pane down 36 points like the 184 banner, so afterLaunch[13] read the selector row at y 246, not 210, and stopped both blocks (waits/*-project.png). The banner strip (340,12,860,28) reads 'Download' on both failure screenshots and on the orchestration-1 one, and none of the old banner texts. 'Download' is now one of the banner texts; the close X is still at (1580,17), and a click there closed the banner on the live screen: the composer is back at y 87 and the selector row reads '* Work in a project v & Cloud v' in (604,196,720,28). Without the banner the strip reads only 'cloudroom.' (the logo). The Download button is never clicked.",
+    "2026-12-04, gate gate-cloudroom-2026-12-04T17-15-11Z-1 on 185 after the Download banner fix (1be223b), cut at A2 by the 10-minute limit of the repair session's shell, so no gate file was written. Launch and openProject passed every time (arena, Local, Opus 5.5, High). 41 rows, 39 valid: A5 7, A6 6, A7 6, A8 4, A10 3, A11 8, A4 3, A9 2. Two invalid. (1) A3 rep 1 'new thread did not appear in 30 s': a 'Refer a friend' popup new in 185 ('Earn 40% ... For life.', NEW, REFER) covered the right of the thread area; the screen agent closed it at the next launch by its X at about (1563,294), and the launch after that showed nothing, so its dismissal seems to persist. The 'before' look of A3 did not run: the harness took pid 79043, the preview LaunchAgent (the app binary run with -e under launchd), as the app and found no window, the pickMainProc defect of the 2026-11-05 note. No screenshot of the popup exists, so no clickIfText was added. (2) A2 rep 1 'read the probe late: 86 characters at the first read': frames.json shows two full-window repaints 0.45 s after t0, then no frame at all for 30 s, then the whole probe at once in launchComposerRect. The region is right; the app painted nothing for 30 s after the relaunch. Cause not found. A1 did not run before the cut.",
+    "2026-12-04, Refer a friend corner card and A2 check on 185 (gate-cloudroom-2026-12-04T17-15-11Z-1). (1) agent/2026-12-04T17-33-15-481Z-005-clear-cloudroom/look-01.png (new-thread route, top 260) shows the dark partner card at x 1249 to 1586, y 261 to 434 with close X at (1563,294) (closed in look-02.png). In app.asar (F9e), the card waits 25 s after mount before claiming the corner slot, and clicking X posts {card: 'partner', event: 'closed'} to /api/v1/cloudroom/corner so it stays dismissed on later launches (006-clear-cloudroom/look-01.png). ademark-native ocr reads ['REFER A FRIEND', 'Eam 40/•.', 'For life.'] in (1255,275,280,100) on 005-look-01.png and nothing on 005-look-02.png, 006-look-01.png, cloudroom-150-new-thread.png or cloudroom-162-new-thread.png. A clickIfText step for that region and point (confirmGone: true) now runs in afterLaunch (after cmd+n and the Loop check) and in openProject (after the second cmd+n, well past the 25 s mount timer). (2) A2 rep 1 video.mov and server-stdio.log show route '/' restored with no banner or dialog, server up in < 1 s (17:34:29), and frame 4 at +30.65 s holding 594 typed characters (about 29.7 s at 50 ms/char) inside launchComposerRect after a 30.17 s frame gap from frame 3 ('Opening Cloudroom' at +0.49 s); A3 rep 1 similarly received only 1 frame (+27 ms) in 30 s. Not a profile cause, so A2 steps are unchanged.",
+    "2026-12-05, C1 focus (control-2026-12-03T22-39-59Z-cloudroom-orchestration-2 and -3, 0/8 valid each, 'no model request captured'): on Track C's second openProject, the project goal clicks the arena selector and picks arena, while Local and Opus 5.5 are already set so no other selector is touched. Focus stays on the 'arena' selector button; subsequent cmd+n calls on the empty /new route do not refocus the composer, so paste is ignored and Enter reopens the 'Find or add a project' dropdown (seen open in screenshot-end.png). openProject now ends by clicking (700, 95) inside the calibrated composerRect (609, 79, 704, 103; verified on screenshot-start.png over 'Build anything...') and waiting 300 ms."
   ],
   "agentGuide": "Threads are listed in the sidebar. Cmd+N starts a new thread; its message box sits at the bottom of the thread. An update banner may show across the top: never press its Restart to update button (it asks for the Mac password and changes the measured version); its X at the far right closes it. On the empty new thread (162), never click the two dark scan cards below the composer (Scan my workflow, Cyber scan) or a row of the Get started card at the right: a scan card starts a Cloud agent at once, and a Get started row fills in a prompt that the next Enter would send. Hide, at the bottom right of that card, only hides it."
 }

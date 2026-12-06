@@ -1,9 +1,10 @@
 // `pins record` and `pins profiles` with a fake runner and temp app bundles: no real /Applications, no ademark user.
 import { describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { InstallInfo } from "../adapters/support.ts";
+import { agentCliPath, versionOf, type InstallInfo } from "../adapters/support.ts";
+import { hashFile } from "../core/hash.ts";
 import {
   appPinAt,
   cliPin,
@@ -102,6 +103,26 @@ describe("cliPin", () => {
       expect(pin?.version).toBe("2.1.303");
       expect(pin?.binary_sha256).toMatch(/^[0-9a-f]{64}$/);
       expect(cliPin("codex", runner, () => ({ version: null, path: null }))).toBeNull();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("prefers the agent-shell resolved claude version and sha over harness PATH", () => {
+    const dir = tmp();
+    try {
+      const brewBin = join(dir, "brew-claude");
+      writeFileSync(brewBin, "#!/bin/sh\necho '2.1.308 (Claude Code)'\n");
+      chmodSync(brewBin, 0o755);
+      // Harness PATH resolves 2.1.303, while the login shell agents use resolves brewBin (2.1.308).
+      const { runner } = fakeRunner({ versions: { claude: "2.1.303" } });
+      const resolved = versionOf("claude", (cmd) => agentCliPath(cmd, () => brewBin));
+      expect(resolved.version).toBe("2.1.308");
+      expect(resolved.raw).toBe("2.1.308 (Claude Code)");
+      expect(resolved.path).toBe(brewBin);
+      const pin = cliPin("claude", runner, () => resolved);
+      expect(pin?.version).toBe("2.1.308");
+      expect(pin?.binary_sha256).toBe(hashFile(brewBin));
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

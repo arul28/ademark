@@ -4,6 +4,7 @@ import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, re
 import { createHash } from "node:crypto";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { homedir, tmpdir, userInfo } from "node:os";
+import { RUN_USER } from "./run-user.ts";
 
 export const INCLUDED_PATHS = [
   ".claude/settings.json",
@@ -47,7 +48,7 @@ export interface DiffEntry {
   path: string;
 }
 
-const APPLY_USER = "ademark";
+const APPLY_USER = RUN_USER;
 
 function isInside(path: string, base: string): boolean {
   const prefix = base.endsWith(sep) ? base : `${base}${sep}`;

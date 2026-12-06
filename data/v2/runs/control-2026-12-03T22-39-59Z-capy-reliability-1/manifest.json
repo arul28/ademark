@@ -1,0 +1,30 @@
+{
+ "run_id": "control-2026-12-03T22-39-59Z-capy-reliability-1",
+ "apps": {
+  "capy": {
+   "version": "0.10.0"
+  }
+ },
+ "agent_versions": {
+  "claude": "2.1.303 (Claude Code)",
+  "codex": "codex-cli 0.172.0"
+ },
+ "model": [],
+ "effort": [],
+ "started_at": "2026-12-04T20:23:05.655Z",
+ "ended_at": "2026-12-04T20:29:28.537Z",
+ "test_ids": [
+  "C2",
+  "C3",
+  "C4",
+  "C5",
+  "C6",
+  "A12"
+ ],
+ "machine": {
+  "model": "VirtualMac2,1",
+  "chip": "Apple M5 Pro (Virtual)",
+  "ram_gb": 38
+ },
+ "macos_build": "25G83"
+}

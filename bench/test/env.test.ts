@@ -41,4 +41,14 @@ describe("agentSessionKeys", () => {
   test("a clean environment has none", () => {
     expect(agentSessionKeys("/Applications/Ghostty.app/Contents/MacOS/ghostty HOME=/Users/a PATH=/usr/bin")).toEqual([]);
   });
+
+  test("the Claude sign-in token is not an agent session marker", () => {
+    expect(agentSessionKeys("ghostty CLAUDE_CODE_OAUTH_TOKEN=x CLAUDE_CODE_ENTRYPOINT=cli HOME=/Users/computer")).toEqual([
+      "CLAUDE_CODE_ENTRYPOINT",
+    ]);
+    expect(withoutAgentSession({ CLAUDE_CODE_OAUTH_TOKEN: "x", CLAUDECODE: "1", HOME: "/h" })).toEqual({
+      CLAUDE_CODE_OAUTH_TOKEN: "x",
+      HOME: "/h",
+    });
+  });
 });

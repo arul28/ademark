@@ -9,4 +9,12 @@ describe("Diri's composer is Claude Code's TUI prompt", () => {
     expect(loadProfile("diri")?.calibration.clearKeys).toEqual(["ctrl+u"]);
     expect(loadProfile("orca")?.calibration.clearKeys).toEqual(["ctrl+u"]);
   });
+
+  // Night of 2026-12-03: Diri's default dirijor-dark theme made Vision fast OCR read LEDGERMARK as LEDGEPJIARK
+  // (3 edits > fuzzy 2) across all 12 A4 reps in diri-1 and diri-topup-1 to -3.
+  test("reset.jsonKeys selects the light terminal theme to match the Light macOS display", () => {
+    const prefs = loadProfile("diri")?.reset.jsonKeys.find((entry) => entry.file.endsWith("/diri/prefs.json"));
+    expect(prefs?.keys.followSystemTheme).toBe(true);
+    expect(prefs?.keys.terminalTheme).toBe("dirijor-light");
+  });
 });

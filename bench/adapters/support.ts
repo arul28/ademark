@@ -51,12 +51,34 @@ export function parseVersionOutput(output: string): string | null {
   return match ? match[0] : null;
 }
 
-export function versionOf(command: string): { version: string | null; path: string | null } {
-  const binary = Bun.which(command);
-  if (binary === null) return { version: null, path: null };
+// Resolves an agent CLI through a login zsh (/etc/zshenv + /etc/zprofile path_helper), matching what Ghostty tabs and
+// launched ADEs run rather than the harness launcher's prepended PATH (~/.local/bin before /opt/homebrew/bin).
+export function shellWhich(command: string): string | null {
+  const result = Bun.spawnSync(["/bin/zsh", "-lc", 'whence -p -- "$1"', "_", command], {
+    stdout: "pipe",
+    stderr: "pipe",
+  });
+  if (result.exitCode !== 0) return null;
+  const line = result.stdout.toString().trim().split("\n")[0]?.trim() ?? "";
+  return line.length > 0 ? line : null;
+}
+
+export function agentCliPath(command: string, shell: (cmd: string) => string | null = shellWhich): string | null {
+  const resolved = shell(command);
+  if (resolved !== null && resolved.startsWith("/") && existsSync(resolved)) return resolved;
+  return Bun.which(command);
+}
+
+export function versionOf(
+  command: string,
+  resolvePath: (cmd: string) => string | null = agentCliPath,
+): { version: string | null; raw: string | null; path: string | null } {
+  const binary = resolvePath(command);
+  if (binary === null) return { version: null, raw: null, path: null };
   const result = Bun.spawnSync([binary, "--version"], { stdout: "pipe", stderr: "pipe" });
-  if (result.exitCode !== 0) return { version: null, path: binary };
-  return { version: parseVersionOutput(result.stdout.toString()), path: binary };
+  if (result.exitCode !== 0) return { version: null, raw: null, path: binary };
+  const raw = result.stdout.toString().trim();
+  return { version: parseVersionOutput(raw), raw: raw.length > 0 ? raw : null, path: binary };
 }
 
 // The Bare CLI control: Claude Code, Codex and Ghostty (ADES.md 3.0).

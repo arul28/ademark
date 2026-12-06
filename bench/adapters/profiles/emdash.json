@@ -3,8 +3,8 @@
   "ade": "emdash",
   "app": {
     "path": "/Applications/Emdash.app",
-    "version": "1.2.13",
-    "bundleSha256": "a299e801470f2a2a3b00478f7d6709c0482ebe829aa856cd2a0ad2d654091f1d",
+    "version": "1.2.14",
+    "bundleSha256": "d936c9a5155043944a7eb69eb0072a9dba69bb9f16af07d121dcba0f309cf6ab",
     "processNames": [
       "Emdash",
       "Emdash Helper",
@@ -34,8 +34,8 @@
     },
     "launchComposerRect": {
       "x": 328,
-      "y": 804,
-      "w": 1060,
+      "y": 908,
+      "w": 1260,
       "h": 26
     },
     "newThreadComposerRect": {
@@ -194,26 +194,47 @@
         "timeoutMs": 30000
       },
       {
+        "kind": "clickIfText",
+        "region": {
+          "x": 715,
+          "y": 540,
+          "w": 170,
+          "h": 42
+        },
+        "texts": [
+          "Start shipping",
+          "shipping"
+        ],
+        "point": {
+          "x": 777,
+          "y": 561
+        },
+        "timeoutMs": 5000,
+        "confirmGone": true
+      },
+      {
+        "kind": "wait",
+        "ms": 1500
+      },
+      {
         "kind": "expectText",
         "region": {
-          "x": 740,
-          "y": 436,
-          "w": 440,
-          "h": 48
+          "x": 0,
+          "y": 0,
+          "w": 1600,
+          "h": 1000
         },
         "texts": [
           "Open project",
-          "project",
-          "directory"
+          "Give feedback",
+          "feedback",
+          "Automations"
         ],
         "timeoutMs": 60000
       },
       {
-        "kind": "click",
-        "point": {
-          "x": 826,
-          "y": 450
-        }
+        "kind": "keys",
+        "combo": "cmd+shift+n"
       },
       {
         "kind": "wait",
@@ -271,33 +292,6 @@
       {
         "kind": "wait",
         "ms": 2500
-      },
-      {
-        "kind": "keys",
-        "combo": "cmd+n"
-      },
-      {
-        "kind": "wait",
-        "ms": 1500
-      },
-      {
-        "kind": "click",
-        "point": {
-          "x": 576,
-          "y": 533
-        }
-      },
-      {
-        "kind": "wait",
-        "ms": 600
-      },
-      {
-        "kind": "keys",
-        "combo": "escape"
-      },
-      {
-        "kind": "wait",
-        "ms": 800
       }
     ],
     "configure": {
@@ -407,7 +401,10 @@
     "Repair 2026-11-22 on 1.2.13 (night control-2026-11-22T09-46-47Z, no live screen). emdash-tokens-1 had no project: every B row 'the turn failed', 0 projects and 0 tasks in that run's emdash4.db. Cause: the blind first-run steps. On fresh data the window stays blank until the account session and legacy import queries settle (AppContent in out/renderer/assets/index-X1ePbyfx.js: isLoading renders only FramelessTitlebarOverlay, which is null on macOS). Through the Track B capture that took more than 2.5 s, so the Skip click at 2.5 s hit a blank window. The first clear agent then found 'Connect GitHub' (tokens-1/agent/2026-11-22T17-24-03-096Z-001-clear-emdash/look-01.png), clicked Skip itself and left the 'Welcome. Start shipping' screen (look-03.png). openProject ran its blind clicks on that screen, its cmd+enter only passed Welcome, and the B1 newThread click at 770,573 then hit 'Clone from GitHub' on the empty home (the Clone dialog in emdash/agent/B1-rep-01-002-recover/look-01.png). Track A (emdash-1) and the top-up got the home in time (their first clear looks show it), and their projects were made.",
     "afterLaunch since 2026-11-22: (1) expectText on the whole window until the first screen draws: 'Connect GitHub' or 'Skip for now' (onboarding, SignInStep) or the sidebar footer 'Give feedback' or 'Automations' (every workspace view; sidebar labels in index-X1ePbyfx.js). (2) clickIfText on 'Connect GitHub' or 'Skip for now' in 600,450,400,215, click 799,638. Measured on tokens-1 look-01.png: heading x 725 to 875, y 459 to 480; Skip for now button x 608 to 991, y 619 to 658. The clear agent's click at 800,639 on that screen moved it on (look-02.png). (3) clickIfText on 'Start shipping' in 715,540,170,42, click 777,561. Measured on look-03.png: button x 723 to 876, y 548 to 574, label x 734 to 819. The Welcome items fade in and rise 20 points (containerVariants: delay 0.7 s, stagger 0.3 s, 0.9 s each), so the tight region reads the label only near its final place. Start shipping reloads the window (onGetStarted). On a relaunch with the same data neither text shows, so steps 2 and 3 click nothing and cost about 13 s, untimed. The old blind click and cmd+enter landed in the last task's terminal on every relaunch.",
     "openProject since 2026-11-22: expectText on the home row 'Open project' (region 740,436,440,48, texts 'Open project', 'project', 'directory') before the click at 826,450, because the reload after Start shipping is blank again while the queries load. Row measured on tokens-1/emdash/agent/B1-rep-01-001-before/look-01.png (light) and emdash-1/agent/2026-11-22T10-01-16-008Z-001-clear-emdash/look-01.png (dark): 'Open project' x 784 to 870, y 443 to 457; 'Create a project from an existing local directory' x 784 to 1053, y 465 to 478. The rest of openProject did not move on 1.2.13. Source: the row opens the Add Project modal in mode 'pick' (PROJECT_ACTIONS) with the name field autoFocus. The Pick Directory dialog (tokens-1/emdash/agent/B1-rep-02-003-recover/look-03.png, opened by a click at 823,450) has Choose at x 974 to 1034, y 537 to 560, so 1003,548 holds. emdash-1 made project 'arena' with auto-approve on ('bypass permissions on' in emdash-1/emdash/agent/A4-rep-01-002-recover/look-01.png) and the repository directory (~/arena/emdash in the same shot). Telemetry: tokens-1's emdash4.db has kv telemetry:enabled \"false\" after its one reset, so TELEMETRY_OFF (75,932; 1404,470; 231,20) still works. NOT YET SEEN ON SCREEN: the new afterLaunch and expectText steps in a real run.",
-    "Not a profile fault, 2026-11-22: emdash-1 ran at 05:00 to 05:51 local time with the ademark account's appearance on Auto (AppleInterfaceStyleSwitchesAutomatically 1), so Emdash and the Claude Code TUI were dark. OCR read the A4 answer as 'LEDGEPJIARK' in all 3 reps (emdash-1/emdash/A4/rep-0*/frames.json; fuzzy 2 does not reach it), and the A11 end marker as 'L(A4GTHREAF&ID' for 420 s (A11/rep-01/frames-drain.json), so A4 timed_out and A11 'long thread not built'. The light top-up read 'LEDGERMARK' and 'L(NGTHREAD-END' and passed (topup-1/emdash/A4, A11). The v1 run at 06:53 local was light. The fix is the machine's appearance or the markers, both outside this profile."
+    "Not a profile fault, 2026-11-22: emdash-1 ran at 05:00 to 05:51 local time with the ademark account's appearance on Auto (AppleInterfaceStyleSwitchesAutomatically 1), so Emdash and the Claude Code TUI were dark. OCR read the A4 answer as 'LEDGEPJIARK' in all 3 reps (emdash-1/emdash/A4/rep-0*/frames.json; fuzzy 2 does not reach it), and the A11 end marker as 'L(A4GTHREAF&ID' for 420 s (A11/rep-01/frames-drain.json), so A4 timed_out and A11 'long thread not built'. The light top-up read 'LEDGERMARK' and 'L(NGTHREAD-END' and passed (topup-1/emdash/A4, A11). The v1 run at 06:53 local was light. The fix is the machine's appearance or the markers, both outside this profile.",
+    "2026-12-01, night control-2026-12-01T13-08-58Z (emdash-1, both tries): openProject[4] waited 60 s for 'Open project' on the 'Welcome. Start shipping' screen (waits/2026-12-01T14-35-56-889Z-Open-project.png; the screen agent's look-01.png showed it already before openProject). The Welcome screen came after the 10 s of the afterLaunch clickIfText. openProject now repeats that clickIfText (same region 715,540,170,42 and point 777,561, the button is x 724 to 876, y 548 to 574 on that screenshot) for 5 s before the expectText.",
+    "2026-12-05, Track C openProject (control-2026-12-03T22-39-59Z-emdash-reliability-3): steps.openProject[6] timed out after 60 s waiting for 'Open project' in (740,436,440,48) (50 frames with ocr: []). The saved screenshot (waits/2026-12-05T02-50-14-412Z-Open-project.png, 1600x1000) shows Emdash already on the 'arena' project page opened by launch(), not the empty Home screen. In Emdash 1.2.14 (app.asar), app.newProject is bound globally to Mod+Shift+N (cmd+shift+n) and opens the same addProjectModal (strategy local, mode pick) from both Home and any project page. openProject[6] now waits for the workspace shell ('Open project', 'Give feedback', 'feedback', 'Automations') across the full window (matching afterLaunch[0]), and openProject[7] presses cmd+shift+n instead of clicking Home's 'Open project' button. Auto-approve is a global per-provider toggle (providerSettingsKeySchema: host + providerId), so its toggle moved from openProject to emdash.ts (once per reset, next to TELEMETRY_OFF) so a second openProject in Track C does not toggle it back off.",
+    "2026-12-05, A1/A2 launchComposerRect and A8 terminal focus (control-2026-12-03T22-39-59Z-emdash-1): on 1.2.14 Emdash launches at 1600x1000 (not 1400x900). On emdash-1/emdash/A2/rep-01/video.mov at +10 s (1600x1000), ademark-native ocr reads [] at y=804 and 'rkqzademarkq2a' at y=908 (328,908,1260,26), while y=804 only read 133 wrapped chars at +56.33 s. launchComposerRect is updated to 328,908,1260,26 (matching activeComposerRect). In emdash-1 A8 (A8-rep-01-001-before/look-01.png), the newly created task terminal had an unfocused hollow cursor (54/60 probes lost); emdash.ts send() now clicks (800, 500) inside calibrated threadRect (328,85,1260,780) after creating a task so the terminal holds focus for A8."
   ],
   "agentGuide": "Work happens in tasks. Cmd+N opens the new task dialog, and its Create button starts the task with the agent."
 }

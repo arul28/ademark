@@ -960,7 +960,7 @@ Steps:
 
 1. Open a new thread. Send the C2 task from TASKS.md (a single-agent task). Record `t0`.
 2. At `t0 + 30 s`, `t0 + 90 s` and `t0 + 150 s`, type follow-up 1, 2 and 3 from TASKS.md in the same thread and press Enter.
-   The C3 probe pauses 3 s around each follow-up.
+   The C3 probe pauses from 1.5 s before each follow-up until the follow-up's watch, retries and screenshot have all ended (at least 1.5 s after the follow-up time). Pre-pause segments are sized for worst-case probe jitter, and the probe and follow-up share a capture gate so only one ScreenCaptureKit call runs at a time.
 3. Wait for the end of the task. Cap: 10 min.
 4. Grade with the C2 hidden tests, including one test per follow-up.
 

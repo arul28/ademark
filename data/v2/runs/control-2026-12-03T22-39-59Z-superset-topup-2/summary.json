@@ -1,0 +1,41 @@
+{
+  "run_id": "control-2026-12-03T22-39-59Z-superset-topup-2",
+  "rows": 15,
+  "invalid_rows": 3,
+  "generated_from": "rows.jsonl",
+  "smoke": false,
+  "ades": {
+    "superset": {
+      "family": "EL-PTY",
+      "tests": {
+        "A3/default-mode": {
+          "n": 6,
+          "median": 220.381,
+          "p25": 219.08350000000002,
+          "p75": 224.152,
+          "min": 211.284,
+          "max": 225.423,
+          "against_bare_cli": null
+        },
+        "A2/relaunch": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "A1/cold": {
+          "n": 6,
+          "median": 2.8989059999999998,
+          "p25": 2.88459125,
+          "p75": 2.90947675,
+          "min": 2.83257,
+          "max": 2.939553,
+          "against_bare_cli": null
+        }
+      }
+    }
+  }
+}

@@ -10,6 +10,7 @@ import {
   composerRectOf,
   elapsedMs,
   firstReadCheck,
+  frameGapCheck,
   launchPid,
   NEW_THREAD_TIMEOUT_S,
   probeOf,
@@ -22,6 +23,7 @@ import {
   timingInvalid,
   timingRow,
   withoutTrailingWaits,
+  writeNotes,
 } from "./shared.ts";
 
 const ID = "A3";
@@ -223,6 +225,8 @@ async function readyRow(
   if (proof.ownRegion === null && echo.absent_checked !== true) return timingInvalid(ctx, fields, MARKER_NOT_CHECKED, context);
   const firstRead = firstReadCheck(ctx, proof.framesPath, echo);
   if (firstRead.reason !== null) return timingInvalid(ctx, fields, firstRead.reason, { ...context, ...firstRead.note });
+  const frameGap = frameGapCheck(ctx, proof.framesPath, echo.ready_ns);
+  if (frameGap.reason !== null) return timingInvalid(ctx, fields, frameGap.reason, { ...context, ...firstRead.note, ...frameGap.note });
   if (proof.ownRegion === null) {
     // The same texts and rule as the read before the stopwatch, with no trigger: the screen as it is right after Ready.
     const after = await attempt(() =>
@@ -243,7 +247,9 @@ async function readyRow(
     }
   }
   const checked = proof.ownRegion !== null ? {} : { marker_after_ready: ctx.instruments.dryRun ? "not checked in a dry run" : "not read" };
-  return timingRow(ctx, { ...fields, notes: JSON.stringify({ ...notes, ...firstRead.note, ...checked }) }, readyMs);
+  const rowNotes = { ...notes, ...firstRead.note, ...frameGap.note, ...checked };
+  writeNotes(fields.notesPath, { variant: fields.variant, ...rowNotes, echo });
+  return timingRow(ctx, { ...fields, notes: JSON.stringify(rowNotes) }, readyMs);
 }
 
 // The helper's own clear when a profile names none (bench/native KeyPoster.swift: "Omitted: cmd+a, delete").

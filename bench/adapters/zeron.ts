@@ -14,11 +14,13 @@ import {
   quitApp,
   resizeWindow,
   restoreSeed,
+  runTool,
   setJsonKeys,
   setenv,
   typeText,
   waitForPid,
   waitGone,
+  writeTextFile,
   type PidHints,
 } from "./macos.ts";
 import { waitForEndOfTurn, type SessionAgent } from "./session-log.ts";
@@ -42,6 +44,24 @@ const UI_SETTINGS = "~/.zeron/ui-settings.json";
 // Pilot 2026-10-20: with the factory `sidebarSort: lastUpdated`, viewing a session bumps it up a moment later, so
 // `jumpSession` (cmd+1, cmd+2) opened a different session in each A11 rep. `created` keeps the order fixed.
 const UI_SETTINGS_FIXED = { sidebarSort: "created" };
+// 2026-12-01, Zeron 0.3.21: a new chat runs in a worktree of its own by default (bundle ui: `checkout = ui.state(
+// "checkout", "worktree")`, choices "worktree" and "local", 'Local checkout: Work in the project's own folder.'). The
+// night control-2026-12-01T13-08-58Z showed the seed answer in chat 'zeron/quiet-quartz' while Claude's session log was
+// under ~/.zeron/worktrees, so waitDone, which reads the log under the arena folder, timed out on seed thread 1/5
+// (zeron-1/zeron/failure-A-1.png). The new-chat defaults live outside DATA_DIRS, so reset sets them to "local".
+const NEW_CHAT_DEFAULTS = "~/Library/Application Support/zeron/script-state/app.luau/screens%2Fchat%2Fcomposer.luau%3A%3Achat_new_defaults.json";
+const NEW_CHAT_FIXED = { checkout: "local" };
+// 2026-12-04, Zeron 0.3.24: the app reads each new-chat default from this file and none (not its factory value) for a
+// missing key, so a file that held only `checkout` left the Access chip on 'Choose…' instead of 'Full access'. The app
+// itself saves no `access` key when it was none, so reset writes it too.
+const NEW_CHAT_ACCESS = { access: "full" };
+// 2026-12-04, Zeron 0.3.24 (night control-2026-12-03T22-39-59Z, zeron-1 to zeron-3): a launch without these opens the
+// first-run setup ('Your agents, anywhere.', 'Get started') instead of the main window, so the project walk and the seed
+// prompt went into it and seed thread 1/5 timed out. Setup's way without an account (Skip for now, the look, the
+// agents, Open Zeron) wrote the two empty markers and the device pages it passed. They live outside DATA_DIRS.
+const SETUP_MARKERS = ["~/Library/Application Support/zeron/onboarded", "~/Library/Application Support/zeron/welcomed"];
+const SETUP_PAGES = "~/Library/Application Support/zeron/script-state/app.luau/screens%2Fonboarding%2Fstate.luau%3A%3Aonboarding_done.json";
+const SETUP_PAGES_DONE = { appearance: true, providers: true };
 
 const APP_HINTS: PidHints = { bundlePaths: [APP_PATH], names: ["zeron"] };
 
@@ -57,6 +77,10 @@ export const calibration = {
   // folder" (id `add-here`, `run = M.add`) as the first row of every folder page, and ds/command_palette.luau `push`
   // clears the search and the highlight lands on the first row. `activate` runs Enter on that row; Cmd+Enter runs only
   // a row's `alt`, and `add-here` has none. So Enter on the opened folder's page adds it as the project.
+  // Checked on 0.3.21, 2026-12-01 (results/calib-2026-12-01/zeron/z2c.png, z2f.png, z3.png): cmd+shift+n, Enter on
+  // the device, Enter on Home, then 'arena' Enter and 'zeron' Enter (typing highlights the folder row first), then
+  // Enter on 'Add this folder /Users/ademark/arena/zeron' added the project; the new chat reads 'zeron > main'.
+  // Quit leaves the 'Zeron Engine' process running; it ended only on SIGTERM.
   newProjectShortcut: "cmd+shift+n",
   addProjectKeys: "enter",
 };
@@ -114,16 +138,28 @@ export const zeron: Adapter = {
     appName: APP_NAME,
     bundleId: BUNDLE_ID,
     // A new session centres the composer; its first line is here.
-    composerRect: { x: 575, y: 440, w: 700, h: 36 },
-    // With messages the composer is one line at the bottom, left of the model label.
-    activeComposerRect: { x: 595, y: 920, w: 520, h: 30 },
-    // It reopens the last session, so at launch the composer is the bottom one.
-    launchComposerRect: { x: 595, y: 920, w: 520, h: 30 },
+    // 2026-12-01, Zeron 0.3.21 (results/calib-2026-12-01/zeron/z4.png, z8.png): the box is x 600 to 1258, y 413 to
+    // 532, and probe-region --search 560,400,720,85 returned 617,430 183x22 (the placeholder going away; ocr_found
+    // false, the 8 point pad cuts the first letter). The 0.2.114 rect began at y 440 and read nothing on z4.png. This
+    // one keeps about 10 points round that line and ends before the microphone at x 1190; an echo there was Ready at
+    // 174 ms after cmd+n and at 206 ms in a later new chat (z-echo-new.json, z-echo-new2.json).
+    composerRect: { x: 607, y: 421, w: 620, h: 40 },
+    // With messages the composer is one line at the bottom, right of the + button and left of the microphone.
+    // 2026-12-01, 0.3.21 (z5.png, z6.png): probe-region --search 600,900,580,60 returned 647,918 183x22; an echo
+    // there was Ready at 210 ms (z-echo-active.json).
+    activeComposerRect: { x: 637, y: 909, w: 540, h: 40 },
+    // It reopens the last session, so at launch the composer is the bottom one. 2026-12-01, 0.3.21: after quit and
+    // relaunch it reopened the thread with messages (z7.png) and probe-region returned the same 647,918 183x22.
+    launchComposerRect: { x: 637, y: 909, w: 540, h: 40 },
     // Messages column, left of the chat panel at the top right.
     threadRect: { x: 270, y: 50, w: 1030, h: 840 },
     // The composer has focus in a new session.
     focusClick: null,
     // The chat panel (device, project, actions) and the usage rings under the composer update on their own.
+    // 2026-12-01, 0.3.21: not changed. No chat panel shows at the top right any more (z5.png), and in every echo
+    // frame the only dirty rect was the whole window, 0,0 1600x1000 (z-echo-*.json), so no mask can help and
+    // settled_ms was null in all three echoes. The rings now sit at x 1205 to 1245 under the bottom composer and
+    // at x 1232 to 1245, y 547 to 559 next to 'Opus 5.5 High' in a new chat.
     masks: [
       { x: 1310, y: 45, w: 290, h: 270 },
       { x: 1170, y: 960, w: 130, h: 36 },
@@ -159,6 +195,10 @@ export const zeron: Adapter = {
     const alive = await waitGone(ctx, appPids, QUIT_TIMEOUT_MS);
     killPids(ctx, alive);
     setJsonKeys(ctx, UI_SETTINGS, UI_SETTINGS_FIXED);
+    setJsonKeys(ctx, NEW_CHAT_DEFAULTS, NEW_CHAT_FIXED);
+    setJsonKeys(ctx, NEW_CHAT_DEFAULTS, NEW_CHAT_ACCESS);
+    for (const marker of SETUP_MARKERS) writeTextFile(ctx, marker, "");
+    setJsonKeys(ctx, SETUP_PAGES, SETUP_PAGES_DONE);
     moveAside(ctx, "zeron", DATA_DIRS);
     restoreSeed(ctx, "zeron", SEED_PATHS);
     state.project = null;
@@ -228,11 +268,25 @@ export const zeron: Adapter = {
     isRealRun(ctx);
     const appPids = await pidsFor(ctx, APP_HINTS);
     quitApp(ctx, APP_NAME);
-    const alive = await waitGone(ctx, appPids, QUIT_TIMEOUT_MS);
+    let alive = await waitGone(ctx, appPids, QUIT_TIMEOUT_MS);
     if (!ctx.dryRun) {
       const list = alive.length === 0 ? "none" : alive.join(",");
       ctx.log(`quit: attributed processes still alive after ${QUIT_TIMEOUT_MS / 1000} s: ${list}`);
     }
+    // The window quits, the 'Zeron Engine' stays with the claude runs it keeps (calibration note, 0.3.21). The gate of
+    // 2026-12-04 (0.3.24) ended A2 on it: '1 processes of the app were still running after the quit'. By hand a TERM
+    // ended the engine and its claude child within 3 s, so the quit ends it the same way.
+    if (alive.length === 0) return;
+    for (const pid of alive) {
+      try {
+        runTool(ctx, ["kill", "-TERM", String(pid)]);
+      } catch (error) {
+        // Gone between the listing and the signal: that is what the quit wanted.
+        if (!/no such process/i.test(error instanceof Error ? error.message : String(error))) throw error;
+      }
+    }
+    alive = await waitGone(ctx, alive, QUIT_TIMEOUT_MS);
+    if (!ctx.dryRun) ctx.log(`quit: after TERM, still alive: ${alive.length === 0 ? "none" : alive.join(",")}`);
   },
   // ADES.md 3.10: the app (engine in-process) plus claude and codex children. Pilot: a second `claude --model
   // claude-haiku-...` titles each chat.

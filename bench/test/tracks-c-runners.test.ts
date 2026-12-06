@@ -121,6 +121,8 @@ interface Call {
   host?: string;
   path?: string;
   model?: string;
+  /** Sent in `output_config.effort` when provided. */
+  effort?: string;
   /** The request ends this long after the first end of turn of the run. */
   afterEndMs?: number;
   /** The last user message answers a tool: an agent in the middle of its work. */
@@ -141,7 +143,13 @@ function callsCapture(clock: { ms: number; endMs?: number }, calls: readonly Cal
     const tools = call.tools === 0 ? [] : [{ name: "Bash" }, { name: "Edit" }, { name: "Agent" }];
     const answer = { role: "user", content: [{ type: "tool_result", tool_use_id: "toolu_1", content: "ok" }] };
     const messages = call.toolAnswer === true ? [{ role: "user", content: call.text }, { role: "assistant", content: "..." }, answer] : [{ role: "user", content: call.text }];
-    const body = { system: "cc_turn_origin=human", metadata: { user_id: JSON.stringify({ session_id: call.session ?? "lead" }) }, tools, messages };
+    const body = {
+      system: "cc_turn_origin=human",
+      metadata: { user_id: JSON.stringify({ session_id: call.session ?? "lead" }) },
+      ...(call.effort === undefined ? {} : { output_config: { effort: call.effort } }),
+      tools,
+      messages,
+    };
     writeFileSync(join(folder, "bodies", `${String(index + 1).padStart(4, "0")}.json`), JSON.stringify(body), "utf8");
   });
   const control: CaptureControl = {
@@ -332,6 +340,114 @@ describe("track C runners", () => {
     expectValid(rows);
   });
 
+  test("C2 never overlaps lag with watch, retries or screenshot", async () => {
+    // Discrete-event clock so concurrent sleeps and native calls interleave by virtual time.
+    const runScenario = async (lagExtraMs: number) => {
+      let nowMs = 1_000_000;
+      const pending: Array<{ atMs: number; resolve: () => void }> = [];
+      let scheduled = false;
+      const schedulePump = (): void => {
+        if (scheduled) return;
+        scheduled = true;
+        setTimeout(() => {
+          scheduled = false;
+          if (pending.length === 0) return;
+          pending.sort((left, right) => left.atMs - right.atMs);
+          const nextAt = pending[0]!.atMs;
+          nowMs = Math.max(nowMs, nextAt);
+          const ready: Array<() => void> = [];
+          while (pending.length > 0 && pending[0]!.atMs <= nowMs) {
+            ready.push(pending.shift()!.resolve);
+          }
+          for (const resolve of ready) resolve();
+          if (pending.length > 0) schedulePump();
+        }, 0);
+      };
+      const waitMs = (ms: number): Promise<void> =>
+        new Promise((resolve) => {
+          pending.push({ atMs: nowMs + Math.max(0, ms), resolve });
+          schedulePump();
+        });
+
+      const base = dryInstruments(join(dir, `plan-c2-overlap-${lagExtraMs}.jsonl`));
+      type CallSpan = { kind: "lag" | "watch" | "screenshot"; startMs: number; endMs: number };
+      const spans: CallSpan[] = [];
+      let watchCalls = 0;
+      let lagCalls = 0;
+
+      const instruments: Instruments = {
+        ...base,
+        dryRun: false,
+        now: () => BigInt(Math.round(nowMs * 1_000_000)),
+        sleep: (ms) => waitMs(ms),
+        lag: async (options) => {
+          lagCalls += 1;
+          const startMs = nowMs;
+          // Worst-case +20% jitter (Clock.swift:8-11) on every probe including the trailing sleep
+          // (CommandsWatchLag.swift:164-165), plus per-call overhead.
+          const durationMs = options.count * options.intervalMs * 1.2 + 500 + (lagCalls === 1 ? lagExtraMs : 0);
+          await waitMs(durationMs);
+          spans.push({ kind: "lag", startMs, endMs: nowMs });
+          return { samples_ms: [10], p50: 10, p95: 10, lost: 0, probes_ms: Array(options.count).fill(10) };
+        },
+        watch: async (options) => {
+          watchCalls += 1;
+          const startMs = nowMs;
+          // Exercise both retry paths: C2-F1 times out until give-up; C2-F2 times out once then succeeds.
+          const timedOut = watchCalls === 1 || watchCalls === 2 || watchCalls === 3;
+          await waitMs(timedOut ? options.timeoutS * 1_000 : 1_200);
+          spans.push({ kind: "watch", startMs, endMs: nowMs });
+          return { t0_ns: startMs * 1_000_000, seen_ns: timedOut ? null : nowMs * 1_000_000, ms: timedOut ? null : 1_200, timed_out: timedOut };
+        },
+        screenshot: async (options) => {
+          const startMs = nowMs;
+          await waitMs(500);
+          spans.push({ kind: "screenshot", startMs, endMs: nowMs });
+          return await base.screenshot(options);
+        },
+      };
+
+      const adapter = calibratedAdapter();
+      adapter.waitDone = async () => {
+        await waitMs(10_000);
+        return { done: true, reason: "idle" };
+      };
+      const ctx = makeContext({ adapter, instruments });
+      const rows = await c2.runRep(ctx, 1);
+      expect(rows.every((row) => row.valid)).toBe(true);
+      expect(watchCalls).toBe(5);
+
+      const lags = spans.filter((span) => span.kind === "lag");
+      const followups = spans.filter((span) => span.kind === "watch" || span.kind === "screenshot");
+      expect(lags.length).toBeGreaterThanOrEqual(3);
+      expect(followups.length).toBeGreaterThanOrEqual(8);
+
+      const overlaps: Array<[CallSpan, CallSpan]> = [];
+      for (const lagSpan of lags) {
+        for (const other of followups) {
+          if (lagSpan.startMs < other.endMs && other.startMs < lagSpan.endMs) {
+            overlaps.push([lagSpan, other]);
+          }
+        }
+      }
+      expect(overlaps).toEqual([]);
+      if (lagExtraMs === 0) {
+        // Pre-pause sizing ends before each follow-up time under worst-case jitter + 500 ms call overhead.
+        const firstWatches = [
+          spans.filter((span) => span.kind === "watch")[0]!,
+          spans.filter((span) => span.kind === "watch")[2]!,
+          spans.filter((span) => span.kind === "watch")[4]!,
+        ];
+        // t0 = 1_000_500 (after screenshot-start took 500 ms).
+        const t0 = spans.find((span) => span.kind === "screenshot")!.endMs;
+        expect(firstWatches.map((span) => span.startMs - t0)).toEqual([30_000, 90_000, 150_000]);
+      }
+    };
+
+    await runScenario(0);
+    await runScenario(5_000);
+  });
+
   test("C2 without the thread rect is not calibrated", async () => {
     const adapter = calibratedAdapter();
     adapter.calibration.threadRect = null;
@@ -501,9 +617,10 @@ describe("track C runners", () => {
     const pause = { start_ns: ns(t0 + 70_000), end_ns: ns(t0 + 73_000) };
     const probes = await runProbe(ctx, ns(t0 + 240_000), [pause]);
 
-    // 30 + 5, then the 3 s pause, then 30 + 30 + 24 = five segments of the fake's two probes.
-    expect(segments).toEqual([30, 5, 30, 30, 24]);
-    expect(probes.length).toBe(10);
+    // Pre-pause segments size for worst-case +20% jitter (2,400 ms/probe + 20 ms clear): 29 + 4 + 1 (leaves 2 s
+    // before the 70 s pause), then the pause, then 30 + 30 + 24 = six segments of the fake's two probes.
+    expect(segments).toEqual([29, 4, 1, 30, 30, 24]);
+    expect(probes.length).toBe(12);
     for (const [index, probe] of probes.entries()) {
       expect(probe.ms).toBe(index % 2 === 0 ? 10 : null);
       expect(probe.t_ns).toBeGreaterThanOrEqual(t0 * 1_000_000);
@@ -579,6 +696,30 @@ describe("track C guards before the first real C block", () => {
     // A worker on another model is the app's own choice: only the main thread must run the pinned model.
     const mixed = await c1With([...lead(), ...worker(1, { model: "claude-haiku-4-5" })]);
     expect(reasons(mixed)).toEqual(["valid"]);
+  });
+
+  // 2026-12-05: bb-orchestration-1 sent effort xhigh against the pinned high; runCheck now rejects it like Track B.
+  test("C1 on another effort is invalid and records the observed effort", async () => {
+    const wrong = await c1With([...lead(c1Prompt(), { effort: "xhigh" }), ...worker(1, { effort: "xhigh" })]);
+    expect(reasons(wrong)).toEqual(["wrong effort: xhigh"]);
+    expect(wrong.every((row) => !row.valid && row.value === null)).toBe(true);
+    expect(wrong.find((row) => row.variant === "tokens-total")!.notes).toContain("effort: xhigh");
+    expect(c1.needsExtraRun(wrong)).toBe(false);
+    expectValid(wrong);
+
+    // Matching effort passes and records the observed effort; worker effort is the app's own choice.
+    const ok = await c1With([...lead(c1Prompt(), { effort: "high" }), ...worker(1, { effort: "low" })]);
+    expect(reasons(ok)).toEqual(["valid"]);
+    expect(ok.find((row) => row.variant === "tokens-total")!.notes).toContain("effort: high");
+
+    // C1-solo checks effort the same way.
+    const soloWrong = await c1With(
+      [...lead(c1Prompt(), { effort: "high" }), ...worker(), ...lead(soloPrompt(), { session: "solo", effort: "xhigh" })],
+      "bare-cli",
+    );
+    expect(reasons(soloWrong.slice(0, 8))).toEqual(["valid"]);
+    expect(reasons(soloWrong.slice(8))).toEqual(["wrong effort: xhigh"]);
+    expect(soloWrong.find((row) => row.variant === "solo-tokens-total")!.notes).toContain("effort: xhigh");
   });
 
   test("C1 that ends on a refused request is invalid: a plan at its limit is not a partial build", async () => {
