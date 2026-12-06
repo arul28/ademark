@@ -5,9 +5,10 @@ import Mark from "./Mark.astro";
 import runs from "../data/orchestration.json";
 import { app, stat } from "../data/results";
 
-const SPAN = 10;
-const TICKS = [0, 2, 4, 6, 8, 10];
-const order = ["synara", "super-engineering", "bare-cli", "cloudroom", "bb"];
+const SPAN = 7;
+const TICKS = [0, 1, 2, 3, 4, 5, 6, 7];
+// Fastest green first, the Bare CLI's solo run at the end as the reference.
+const order = [...runs.filter((r) => r.app !== "bare-cli").map((r) => r.app).sort((x, y) => (stat(x, "C1/time-to-green")?.m ?? 99) - (stat(y, "C1/time-to-green")?.m ?? 99)), "bare-cli"];
 
 const list = order.map((id) => {
   const run = runs.find((r) => r.app === id)!;
@@ -16,7 +17,9 @@ const list = order.map((id) => {
   const workers = run.lanes.length - 1;
   const result =
     shipped === 5
-      ? `5 of 5 in ${green!.toFixed(1)} min`
+      ? id === "bare-cli"
+        ? `Alone, 5 of 5, done in ${green!.toFixed(1)} min`
+        : `5 of 5 in ${green!.toFixed(1)} min`
       : run.end.startsWith("cap")
         ? "0 of 5. Cut at 45 min"
         : "0 of 5. Main unchanged";

@@ -1,0 +1,1 @@
+import{t as e}from"./poster.YXIb4ipn.js";var t=document.querySelector(`[data-top-title]`);t&&document.fonts.load(`700 160px "Host Grotesk Variable"`).then(()=>{e(t),t.classList.add(`in`)});
