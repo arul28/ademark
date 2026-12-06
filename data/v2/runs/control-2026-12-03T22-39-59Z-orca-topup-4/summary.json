@@ -1,0 +1,23 @@
+{
+  "run_id": "control-2026-12-03T22-39-59Z-orca-topup-4",
+  "rows": 7,
+  "invalid_rows": 1,
+  "generated_from": "rows.jsonl",
+  "smoke": false,
+  "ades": {
+    "orca": {
+      "family": "EL-PTY",
+      "tests": {
+        "A1/cold": {
+          "n": 6,
+          "median": 3.5860275,
+          "p25": 3.57701825,
+          "p75": 3.61543075,
+          "min": 3.549408,
+          "max": 3.624888,
+          "against_bare_cli": null
+        }
+      }
+    }
+  }
+}

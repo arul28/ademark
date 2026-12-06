@@ -1,0 +1,203 @@
+{
+  "run_id": "control-2026-12-03T22-39-59Z-synara-tokens-1",
+  "rows": 55,
+  "invalid_rows": 20,
+  "generated_from": "rows.jsonl",
+  "smoke": false,
+  "ades": {
+    "synara": {
+      "family": "EL-SDK",
+      "tests": {
+        "B1/fresh-input": {
+          "n": 2,
+          "median": 2,
+          "p25": 2,
+          "p75": 2,
+          "min": 2,
+          "max": 2,
+          "against_bare_cli": null
+        },
+        "B1/cache-write": {
+          "n": 2,
+          "median": 11913.5,
+          "p25": 5956.75,
+          "p75": 17870.25,
+          "min": 0,
+          "max": 23827,
+          "against_bare_cli": null
+        },
+        "B1/cache-read": {
+          "n": 2,
+          "median": 11913.5,
+          "p25": 5956.75,
+          "p75": 17870.25,
+          "min": 0,
+          "max": 23827,
+          "against_bare_cli": null
+        },
+        "B1/output": {
+          "n": 2,
+          "median": 81,
+          "p25": 79.5,
+          "p75": 82.5,
+          "min": 78,
+          "max": 84,
+          "against_bare_cli": null
+        },
+        "B1/side-tokens": {
+          "n": 2,
+          "median": 14937,
+          "p25": 14891.5,
+          "p75": 14982.5,
+          "min": 14846,
+          "max": 15028,
+          "against_bare_cli": null
+        },
+        "B1/usd": {
+          "n": 2,
+          "median": 0.12288355000000001,
+          "p25": 0.072821375,
+          "p75": 0.17294572500000002,
+          "min": 0.0227592,
+          "max": 0.2230079,
+          "against_bare_cli": null
+        },
+        "B3/fresh-input": {
+          "n": 2,
+          "median": 6,
+          "p25": 6,
+          "p75": 6,
+          "min": 6,
+          "max": 6,
+          "against_bare_cli": null
+        },
+        "B3/cache-write": {
+          "n": 2,
+          "median": 6579,
+          "p25": 4615.5,
+          "p75": 8542.5,
+          "min": 2652,
+          "max": 10506,
+          "against_bare_cli": null
+        },
+        "B3/cache-read": {
+          "n": 2,
+          "median": 69367,
+          "p25": 67450,
+          "p75": 71284,
+          "min": 65533,
+          "max": 73201,
+          "against_bare_cli": null
+        },
+        "B3/output": {
+          "n": 2,
+          "median": 2587.5,
+          "p25": 2535.25,
+          "p75": 2639.75,
+          "min": 2483,
+          "max": 2692,
+          "against_bare_cli": null
+        },
+        "B3/side-tokens": {
+          "n": 2,
+          "median": 20626.5,
+          "p25": 20300.75,
+          "p75": 20952.25,
+          "min": 19975,
+          "max": 21278,
+          "against_bare_cli": null
+        },
+        "B3/usd": {
+          "n": 2,
+          "median": 0.1440615,
+          "p25": 0.12608575,
+          "p75": 0.16203725000000002,
+          "min": 0.10811,
+          "max": 0.180013,
+          "against_bare_cli": null
+        },
+        "B3/requests": {
+          "n": 2,
+          "median": 3,
+          "p25": 3,
+          "p75": 3,
+          "min": 3,
+          "max": 3,
+          "against_bare_cli": null
+        },
+        "B3/tool-calls": {
+          "n": 2,
+          "median": 4,
+          "p25": 4,
+          "p75": 4,
+          "min": 4,
+          "max": 4,
+          "against_bare_cli": null
+        },
+        "B2/system": {
+          "n": 1,
+          "median": 2924,
+          "p25": 2924,
+          "p75": 2924,
+          "min": 2924,
+          "max": 2924,
+          "against_bare_cli": null
+        },
+        "B2/tools": {
+          "n": 1,
+          "median": 8264,
+          "p25": 8264,
+          "p75": 8264,
+          "min": 8264,
+          "max": 8264,
+          "against_bare_cli": null
+        },
+        "B2/mcp-tools": {
+          "n": 1,
+          "median": 430,
+          "p25": 430,
+          "p75": 430,
+          "min": 430,
+          "max": 430,
+          "against_bare_cli": null
+        },
+        "B2/injected": {
+          "n": 1,
+          "median": 1105,
+          "p25": 1105,
+          "p75": 1105,
+          "min": 1105,
+          "max": 1105,
+          "against_bare_cli": null
+        },
+        "B2/params": {
+          "n": 1,
+          "median": 131,
+          "p25": 131,
+          "p75": 131,
+          "min": 131,
+          "max": 131,
+          "against_bare_cli": null
+        },
+        "B4/in-request": {
+          "n": 1,
+          "median": 1,
+          "p25": 1,
+          "p75": 1,
+          "min": 1,
+          "max": 1,
+          "against_bare_cli": null
+        },
+        "B4/obeyed": {
+          "n": 1,
+          "median": 1,
+          "p25": 1,
+          "p75": 1,
+          "min": 1,
+          "max": 1,
+          "against_bare_cli": null
+        }
+      }
+    }
+  }
+}

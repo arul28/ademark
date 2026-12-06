@@ -1,0 +1,86 @@
+{
+  "run_id": "control-2026-12-03T22-39-59Z-paseo-orchestration-1",
+  "rows": 8,
+  "invalid_rows": 0,
+  "generated_from": "rows.jsonl",
+  "smoke": false,
+  "ades": {
+    "paseo": {
+      "family": "EL-SDK",
+      "tests": {
+        "C1/shipped": {
+          "n": 1,
+          "median": 5,
+          "p25": 5,
+          "p75": 5,
+          "min": 5,
+          "max": 5,
+          "against_bare_cli": null
+        },
+        "C1/time-to-green": {
+          "n": 1,
+          "median": 4.178606515283334,
+          "p25": 4.178606515283334,
+          "p75": 4.178606515283334,
+          "min": 4.178606515283334,
+          "max": 4.178606515283334,
+          "against_bare_cli": null
+        },
+        "C1/fan-out-max": {
+          "n": 1,
+          "median": 5,
+          "p25": 5,
+          "p75": 5,
+          "min": 5,
+          "max": 5,
+          "against_bare_cli": null
+        },
+        "C1/fan-out-total": {
+          "n": 1,
+          "median": 5,
+          "p25": 5,
+          "p75": 5,
+          "min": 5,
+          "max": 5,
+          "against_bare_cli": null
+        },
+        "C1/handoff": {
+          "n": 1,
+          "median": 4,
+          "p25": 4,
+          "p75": 4,
+          "min": 4,
+          "max": 4,
+          "against_bare_cli": null
+        },
+        "C1/codes-placed": {
+          "n": 1,
+          "median": 4,
+          "p25": 4,
+          "p75": 4,
+          "min": 4,
+          "max": 4,
+          "against_bare_cli": null
+        },
+        "C1/tokens-total": {
+          "n": 1,
+          "median": 2558873,
+          "p25": 2558873,
+          "p75": 2558873,
+          "min": 2558873,
+          "max": 2558873,
+          "against_bare_cli": null
+        },
+        "C1/usd-total": {
+          "n": 1,
+          "median": 2.8387617299999994,
+          "p25": 2.8387617299999994,
+          "p75": 2.8387617299999994,
+          "min": 2.8387617299999994,
+          "max": 2.8387617299999994,
+          "against_bare_cli": null
+        }
+      }
+    }
+  }
+}

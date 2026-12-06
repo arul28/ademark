@@ -1,0 +1,41 @@
+{
+  "run_id": "control-2026-12-03T22-39-59Z-monocode-topup-1",
+  "rows": 18,
+  "invalid_rows": 0,
+  "generated_from": "rows.jsonl",
+  "smoke": false,
+  "ades": {
+    "monocode": {
+      "family": "NATIVE",
+      "tests": {
+        "A4/total": {
+          "n": 6,
+          "median": 1168.739,
+          "p25": 1145.63075,
+          "p75": 1186.81775,
+          "min": 1119.938,
+          "max": 1229.845,
+          "against_bare_cli": null
+        },
+        "A4/before-request": {
+          "n": 6,
+          "median": 1029.9762495,
+          "p25": 1021.70117725,
+          "p75": 1036.3493225,
+          "min": 1018.094084,
+          "max": 1060.322667,
+          "against_bare_cli": null
+        },
+        "A4/on-screen": {
+          "n": 6,
+          "median": 137.85697949999997,
+          "p25": 123.92957275000003,
+          "p75": 151.37419849999998,
+          "min": 101.84391600000015,
+          "max": 169.52233300000012,
+          "against_bare_cli": null
+        }
+      }
+    }
+  }
+}

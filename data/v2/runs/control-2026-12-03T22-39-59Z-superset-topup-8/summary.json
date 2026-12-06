@@ -1,0 +1,23 @@
+{
+  "run_id": "control-2026-12-03T22-39-59Z-superset-topup-8",
+  "rows": 3,
+  "invalid_rows": 3,
+  "generated_from": "rows.jsonl",
+  "smoke": false,
+  "ades": {
+    "superset": {
+      "family": "EL-PTY",
+      "tests": {
+        "A2/relaunch": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        }
+      }
+    }
+  }
+}

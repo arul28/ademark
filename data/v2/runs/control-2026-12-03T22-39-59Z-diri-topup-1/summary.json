@@ -1,0 +1,50 @@
+{
+  "run_id": "control-2026-12-03T22-39-59Z-diri-topup-1",
+  "rows": 15,
+  "invalid_rows": 9,
+  "generated_from": "rows.jsonl",
+  "smoke": false,
+  "ades": {
+    "diri": {
+      "family": "NATIVE",
+      "tests": {
+        "A4/total": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "A4/before-request": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "A4/on-screen": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "A2/relaunch": {
+          "n": 6,
+          "median": 0.6258735,
+          "p25": 0.6144807499999999,
+          "p75": 0.6398155,
+          "min": 0.604031,
+          "max": 0.643336,
+          "against_bare_cli": null
+        }
+      }
+    }
+  }
+}

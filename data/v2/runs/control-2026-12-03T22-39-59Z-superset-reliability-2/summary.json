@@ -1,0 +1,140 @@
+{
+  "run_id": "control-2026-12-03T22-39-59Z-superset-reliability-2",
+  "rows": 14,
+  "invalid_rows": 3,
+  "generated_from": "rows.jsonl",
+  "smoke": false,
+  "ades": {
+    "superset": {
+      "family": "EL-PTY",
+      "tests": {
+        "C2/dropped": {
+          "n": 1,
+          "median": 0,
+          "p25": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0,
+          "against_bare_cli": null
+        },
+        "C2/applied": {
+          "n": 1,
+          "median": 0,
+          "p25": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0,
+          "against_bare_cli": null
+        },
+        "C3/locks": {
+          "n": 1,
+          "median": 7,
+          "p25": 7,
+          "p75": 7,
+          "min": 7,
+          "max": 7,
+          "against_bare_cli": null
+        },
+        "C3/longest-lock": {
+          "n": 1,
+          "median": 16.963981291,
+          "p25": 16.963981291,
+          "p75": 16.963981291,
+          "min": 16.963981291,
+          "max": 16.963981291,
+          "against_bare_cli": null
+        },
+        "C4/survival": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "C4/resumed": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "C4/manual-continue": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "C5/survival": {
+          "n": 1,
+          "median": 1,
+          "p25": 1,
+          "p75": 1,
+          "min": 1,
+          "max": 1,
+          "against_bare_cli": null
+        },
+        "C5/resumed": {
+          "n": 1,
+          "median": 0,
+          "p25": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0,
+          "against_bare_cli": null
+        },
+        "C5/manual-continue": {
+          "n": 1,
+          "median": 1,
+          "p25": 1,
+          "p75": 1,
+          "min": 1,
+          "max": 1,
+          "against_bare_cli": null
+        },
+        "C6/survival": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "C6/resumed": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "C6/manual-continue": {
+          "n": 0,
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "min": null,
+          "max": null,
+          "against_bare_cli": null
+        },
+        "A12/slope": {
+          "n": 1,
+          "median": 762.4643541882921,
+          "p25": 762.4643541882921,
+          "p75": 762.4643541882921,
+          "min": 762.4643541882921,
+          "max": 762.4643541882921,
+          "against_bare_cli": null
+        }
+      }
+    }
+  }
+}

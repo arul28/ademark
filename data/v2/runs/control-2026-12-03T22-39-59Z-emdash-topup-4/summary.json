@@ -1,0 +1,68 @@
+{
+  "run_id": "control-2026-12-03T22-39-59Z-emdash-topup-4",
+  "rows": 24,
+  "invalid_rows": 0,
+  "generated_from": "rows.jsonl",
+  "smoke": false,
+  "ades": {
+    "emdash": {
+      "family": "EL-PTY",
+      "tests": {
+        "A8/p50": {
+          "n": 1,
+          "median": 41.036,
+          "p25": 41.036,
+          "p75": 41.036,
+          "min": 41.036,
+          "max": 41.036,
+          "against_bare_cli": null
+        },
+        "A8/p95": {
+          "n": 1,
+          "median": 777.274,
+          "p25": 777.274,
+          "p75": 777.274,
+          "min": 777.274,
+          "max": 777.274,
+          "against_bare_cli": null
+        },
+        "A8/max": {
+          "n": 1,
+          "median": 1818.772,
+          "p25": 1818.772,
+          "p75": 1818.772,
+          "min": 1818.772,
+          "max": 1818.772,
+          "against_bare_cli": null
+        },
+        "A8/missed": {
+          "n": 1,
+          "median": 0,
+          "p25": 0,
+          "p75": 0,
+          "min": 0,
+          "max": 0,
+          "against_bare_cli": null
+        },
+        "A2/relaunch": {
+          "n": 10,
+          "median": 2.7798445000000003,
+          "p25": 2.7296205000000002,
+          "p75": 2.9799047499999998,
+          "min": 2.651311,
+          "max": 3.298951,
+          "against_bare_cli": null
+        },
+        "A1/cold": {
+          "n": 10,
+          "median": 4.2720115,
+          "p25": 4.16979725,
+          "p75": 4.3717767499999995,
+          "min": 3.9049720000000003,
+          "max": 4.670033999999999,
+          "against_bare_cli": null
+        }
+      }
+    }
+  }
+}
