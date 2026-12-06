@@ -1,7 +1,10 @@
 # ADEMark methodology
 
-Version: v2.0-draft, 2026-11-21. First results: run `control-2026-11-10T08-31-19Z`, published 2026-11-12 (v1.0).
-Reference machine: Mac mini M4, 16 GB, macOS 27.0.1.
+Version: v2.0, 2026-12-06. Results: run `control-2026-12-03T22-39-59Z`, measured 2026-12-03 to 2026-12-05, published
+2026-12-06 (v2.0). First results: run `control-2026-11-10T08-31-19Z`, published 2026-11-12 (v1.0).
+Reference machine: from v2, an Apple M5 Pro cloud Mac provided by Revyl, a macOS virtual machine (`VirtualMac2,1`) on
+macOS 26 (build 25G83). v1 ran on a Mac mini M4, 16 GB, macOS 27.0.1. Results from two machines are not compared
+value by value, only by position.
 
 This file says **what** ADEMark measures and **why**. The other files say how:
 
@@ -30,7 +33,7 @@ Each one has its own track:
 
 ## 2. The field
 
-16 ADEs and one control. Versions are frozen when a run starts and published with every result. The v1 results cover 15 of them. Conductor left the field on 12 November 2026: since 4 November new users can no longer download it, so it fails the inclusion rule; its v1 rows stay published. As in v1, only Claude Opus 5.5 at effort high is measured: the Codex app runs only OpenAI models, so a Claude-only bench cannot measure it.
+16 ADEs and one control. Versions are frozen when a run starts and published with every result. The v1 and v2 results cover 15 of them. Conductor left the field on 12 November 2026: since 4 November new users can no longer download it, so it fails the inclusion rule; its v1 rows stay published. As in v1, only Claude Opus 5.5 at effort high is measured: the Codex app runs only OpenAI models, so a Claude-only bench cannot measure it.
 
 | ADE | Family | Claude runs via | Codex runs via |
 |---|---|---|---|
@@ -188,7 +191,8 @@ Repairs:
 - Each ADE gets five grades: Speed, Weight, Tokens, Orchestration, Reliability. The grade thresholds are fixed
   after the pilot and before the main run, and published in the pre-registration.
 - There is no single overall winner unless its weights were pre-registered.
-- v1 publishes no grades and no overall winner. The site ranks each test on its own, and tie intervals are not in v1.
+- ADEMark publishes no grades and no overall winner. The site ranks each test on its own. Tie intervals are not
+  published yet (v1 and v2), so two ADEs with close medians may swap places on a re-run.
 
 ### Top-up inside a run (since 2026-11-10)
 
@@ -259,16 +263,22 @@ and the reliability tests run in steps of their own, after every measure and top
 
 1. **Pre-registration.** v1 was not pre-registered. The repository stayed private until the first results, so the
    method, field, versions, prompts and hidden-test hashes are published together with the results. From the next
-   release, they are committed and tagged in git before the first run, and the SHA-256 of the tag goes on X.
+   release, they are committed and tagged in git before the first run, and the SHA-256 of the tag goes on X. v2 was
+   not tagged before its first run either. Instead, every method change made during the pass is dated in the
+   changelog below, with the rows it touched, and the rows it set aside are listed in `bench/night/set-aside.ts`.
 2. **Lineage and author ties.** Synara is a fork of T3 Code, and Cloudroom's GUI derives from bb. The author called
    T3 Code "best tool" in tier list v2, contributed to several ADEs, and uses a fork of Zeron (upstream Zeron is tested).
+   For v2, Theo, who builds T3 Code, provided the Claude subscriptions the agents run on, and Revyl provided the cloud
+   Mac. Neither is a sponsor, and neither has a say in the field, the method or the results. T3 Code runs the same
+   steps as every other ADE.
 3. **Receipts.** Every run of every test is a row in `data/`, with the app version, and every number on the site
    can be rebuilt from it. Screen recordings, screenshots and network captures stay private, because they show
    the reference machine and its account.
 4. **Right of reply.** Every vendor can reply after publication. Their reply is shown next to their row, unedited.
    Method errors are fixed in a public corrections log with the old and new value.
 5. **Re-runs.** Any vendor can ask for a re-run on a new stable release. Results older than 60 days are marked stale.
-6. **Money.** ADEMark sells nothing to vendors and lives on donations. No donation buys inclusion, exclusion, position or a change of result ([BUSINESS.md](BUSINESS.md)).
+6. **Money.** ADEMark sells nothing to vendors and lives on donations. No donation, and no help in kind such as a
+   machine or a subscription, buys inclusion, exclusion, position or a change of result ([BUSINESS.md](BUSINESS.md)).
 
 ## 8. Open harness
 
@@ -285,13 +295,21 @@ ADEMark is built like Terminal-Bench: an open harness that anyone can run, with 
 - **Submissions.** Anyone can submit results from their own machine. Each submission shows its hardware and OS.
   Only runs on the reference machine, or audited re-runs, get the "verified" label.
 
-## 9. What v1 cannot say
+## 9. What ADEMark cannot say yet
 
 - Which ADE writes better code. Track C uses one real task; it shows whether an ADE finishes it, not who codes best.
 - Claude against GPT. Each model runs through a different agent.
 - Anything about other machines. Results are for the reference machine; the harness is open so anyone can run it.
+- How an ADE behaves under faults over many runs. Each reliability test runs once per ADE, and A12 windows are 3 to 30
+  minutes, so v2 reliability results are a first look, not a ranking.
 
 ## Changelog
+
+- 2026-12-06: v2.0 published with run `control-2026-12-03T22-39-59Z` on the Apple M5 Pro cloud Mac from Revyl: 15 ADEs
+  and the Bare CLI, Track A, Track B, C1 on 9 ADEs, and the reliability step (C2 to C5 and A12) on every ADE. C6 did not
+  run: the step that reopens the thread after the restart is not calibrated. A9 is published but not ranked while its
+  process count is checked. Rows touched by a harness fault are set aside in `bench/night/set-aside.ts`, each with
+  its reason and evidence, and the test was measured again.
 
 - 2026-12-05: Track C `runCheck` now invalidates a run (`wrong effort: <observed>`) when the main thread's captured request sends an `output_config.effort` different from the pinned effort, matching Track B (`wrongEffortOf`), and records the observed effort on C1 token rows. In the 2026-12-03 night this flips only `bb-orchestration-1` (8 rows, observed `xhigh` vs pinned `high`).
 - 2026-12-05: A8 typing lag `p95` now requires at least `ceil(1 / (1 - 0.95)) = 20` echoed probes in a full 60-probe run (`too few echoed probes for p95`). Below 20 samples, nearest-rank `ceil(0.95 * n)` equals `n` so `p95` collapses identically to `max`. In the 2026-12-03 night this flips only `emdash-1` A8 `p95` (6/60 probes, 1 row; next lowest is `zeron-3` at 51/60).
