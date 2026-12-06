@@ -54,28 +54,25 @@ const chapters: { id: string; title: string; blocks: Block[] }[] = [
     title: "The short version",
     blocks: [
       {
-        p: "This is the second edition of ADEMark. It measures 15 ADEs, the apps you run coding agents in, side by side on one Mac. Next to them runs a control called the Bare CLI: plain Claude Code in the Ghostty terminal. It shows what each app adds to the agent it wraps.",
+        p: "This is the second edition of ADEMark. It puts 15 ADEs through the same tests on one Mac, next to a control called the Bare CLI: plain Claude Code in the Ghostty terminal. The control shows what each app adds to the agent it wraps.",
       },
       {
-        p: `Every number on this page comes from one run, measured from 3 to 5 December 2026 on an Apple M5 Pro cloud Mac with macOS 26. Revyl provided that Mac. The first edition ran on a Mac mini. With a cloud Mac for the benchmark, passes can now run more often and with more repetitions, which makes each number more precise.`,
+        p: "Every number comes from one run, measured from 3 to 5 December 2026 on an Apple M5 Pro cloud Mac that Revyl provided. With a machine for the benchmark, passes can now run more often and with more repetitions.",
       },
       {
-        p: "The apps ran the way their makers ship them. We added no skills, plugins, MCP servers or instructions. The few settings that had to match are listed in the Method.",
-      },
-      {
-        p: "There is still no overall winner. The method fixed no weights before the run, and adding the tests up afterwards would mean choosing the winner by choosing the weights. Each test is ranked on its own instead.",
+        p: "The apps ran the way their makers ship them. There is no overall winner: each test is ranked on its own, because adding tests up means choosing the winner by choosing the weights.",
       },
       {
         p: "super.engineering comes first in 6 of the 12 ranked tests: cold start, relaunch, long thread, memory at rest, idle CPU and memory under load. Paseo leads 3: typing lag, hello tokens and real prompt tokens. Emdash, Orca and Diri lead one each.",
       },
       {
-        p: "The terminal is still the fastest to launch. The Bare CLI is ready 0.77 s after a cold start, and the apps need between 1.50 s and 11.5 s. Once they are open, most apps beat it. Nine of the 11 we could time open a new thread faster than a new claude session starts, and 11 of 13 open a long thread faster.",
+        p: "The terminal still launches fastest, at 0.77 s against 1.50 s to 11.5 s for the apps. Once open, most apps beat it: 9 of 11 open a new thread faster and 11 of 13 open a long thread faster.",
       },
       {
-        p: "Nine apps ran the build test with their own orchestration, up from four in the first edition, and all nine passed every hidden test. Cloudroom finished first, in 2.8 minutes. Every one of them used more tokens than one agent working alone.",
+        p: "Nine apps ran the build test with their own orchestration, up from four, and all nine passed every hidden test. Cloudroom was first, in 2.8 minutes. All of them used more tokens than one agent alone.",
       },
       {
-        p: "New in this edition are the reliability tests: what happens to a follow-up message, to the composer, to a killed agent and to a cut network. No app recovered from a killed agent by itself, and three carried on by themselves after a network cut.",
+        p: "Reliability tests are new. No app resumed by itself after its agent was killed. Three carried on by themselves after a network cut.",
       },
     ],
   },
@@ -84,32 +81,19 @@ const chapters: { id: string; title: string; blocks: Block[] }[] = [
     title: "What changed in v2",
     blocks: [
       {
-        p: "The machine changed. The first edition ran on a Mac mini M4 with macOS 27. This one runs on an Apple M5 Pro cloud Mac with macOS 26. A different Mac moves every app, so times and megabytes from the two editions cannot be compared. The v1 column in Results compares positions only: ▲ means an app moved up, ▼ that it moved down. The first edition stays online in the <a href=\"/v1/\">v1 archive</a>.",
+        p: "The first edition ran on a Mac mini M4 with macOS 27. This one runs on an Apple M5 Pro cloud Mac with macOS 26, so times and megabytes from the two editions can't be compared. The v1 column in Results compares positions only. The first edition stays online in the <a href=\"/v1/\">v1 archive</a>.",
       },
       {
-        p: "Every app was updated to a current build before the run and pinned to it. Superset is now called Paradev. Paradev and Cloudroom are new in the overview, because in the first edition both had too few results for a position.",
+        p: "Every app was updated to a current build and pinned to it. Superset is now called Paradev. Paradev and Cloudroom are new in the overview, because in v1 both had too few results for a position. The reliability tests ran for the first time, and the build test ran on 9 apps instead of 4.",
       },
       {
-        p: "Two kinds of test were added or grew. The reliability tests ran for the first time, on every app. The build test ran on 9 apps instead of 4, because the harness now knows how to start each of their orchestrations.",
-      },
-      { h: "Fixes during this pass" },
-      {
-        p: `While we ran and checked this pass, we found faults in our own harness. Each one has a fix, and the ones that touch the method also have an issue and a dated entry in the <a href="${METHOD_URL}">method's changelog</a>. The rows a fault touched were set aside with a written reason in <code>bench/night/set-aside.ts</code>, and the test ran again. No rule changed to favour an app.`,
+        p: `While checking this run we found faults in our own harness. Each one was fixed, the rows it touched were set aside with the reason written down, and the test ran again. The fixes that touch the method have a public issue and a dated entry in the <a href="${METHOD_URL}">method's changelog</a>.`,
       },
       {
-        p: `Screen capture could stall for 30 s and inflate a timing. Orca's cold start read 32.6 s for this reason. Timings now count as invalid after a capture stall of more than 5 s (${issue(88)}), and Orca's cold start was measured again: 3.59 s.`,
+        p: `Two of them would have changed numbers on this page. A screen capture stall made Orca's cold start read 32.6 s, and a wrong calibration made Synara's read 6.55 s. Measured again, they are 3.59 s and 2.10 s (${issue(88)}, ${issue(91)}). The others: a typing lag needs at least 20 echoed keystrokes (${issue(90)}), the build checks the effort setting (${issue(89)}), and two screen captures can no longer run at once (${issue(87)}).`,
       },
       {
-        p: `Our calibration of Synara's launch composer was wrong, so Ready fired late and its cold start read 6.55 s. We fixed the calibration (${issue(91)}) and measured again: 2.10 s.`,
-      },
-      {
-        p: `In Emdash only 6 of 60 typing probes reached the terminal, which made the 95th percentile the same as the maximum. A typing lag now needs at least 20 echoed probes (${issue(90)}), and Emdash was measured again. bb's first build sent effort xhigh instead of the pinned high. The harness now checks the effort of every build (${issue(89)}), and bb's second build is the one counted. The follow-up messages and the typing probe could also start two screen captures at once. They now wait for each other (${issue(87)}).`,
-      },
-      {
-        p: "Two reliability runs, one of T3 Code and one of MonoCode, sat idle because our steps put the prompt in the wrong place. Both were set aside and run again. The Bare CLI's rows say Claude Code 2.1.303, but the agent that ran was 2.1.308. We fixed how the harness reads the version, and this page shows 2.1.308.",
-      },
-      {
-        p: `One fault is still open. Our grader reads only the main checkout, and T3 Code, Diri and Paradev make their changes in a git worktree (${issue(93)}). Whether their follow-up messages were applied is therefore not graded. Whether those messages reached the model is still counted.`,
+        p: `One is still open. Our grader reads only the main checkout, and T3 Code, Diri and Paradev work in a git worktree, so whether their follow-up messages were applied is not graded (${issue(93)}). Whether those messages reached the model is still counted.`,
       },
     ],
   },
@@ -121,18 +105,18 @@ const chapters: { id: string; title: string; blocks: Block[] }[] = [
         p: "Each chart compares the apps on one thing that changes how an ADE feels to use. The gray line is the Bare CLI and pink shows what an app adds on top of it. A bar that stops before the line means the app beat the terminal.",
       },
       {
-        p: "Speed tests run 6 to 10 times and show the median. Memory and CPU come from one long window of 60 seconds or 3 minutes. Hello tokens and the real prompt run 3 times and show the median. The request breakdown, the build and each reliability test run once. Lower is better everywhere except the build, where more passed tests is better.",
+        p: "Speed tests run 6 to 10 times and show the median. Memory and CPU come from one window of 60 seconds or 3 minutes. Hello tokens and the real prompt run 3 times. The request breakdown, the build and each reliability test run once. Lower is better everywhere except the build.",
       },
       {
-        p: "Ranks order the medians. The method calls two apps tied when a bootstrap interval on their paired runs includes zero. Those intervals are not published yet, so two neighbours with close medians may swap places on a re-run. More repetitions on the new machine will narrow that.",
+        p: "Ranks order the medians. Tie intervals are not published yet, so two neighbours with close medians may swap places on a re-run.",
       },
       {
-        p: "Next to each name the overview table shows what the app is built with: Rust, Tauri or Electron. The table opens in one fixed order. Apps that lead the most tests come first, then the ones with the most results in the top third, then the middle third. That order makes the table easier to scan and is not a score, and any column can be sorted on its own. Apps measured in fewer than 9 of the 12 tests sit below a line with no position, because a missing test would push them down for a reason that has nothing to do with the app.",
+        p: "The overview opens in one fixed order: apps that lead the most tests first, then the most results in the top third, then the middle third. It is not a score, and any column can be sorted. Apps measured in fewer than 9 of the 12 tests sit below a line with no position.",
       },
       { table: "tests" },
       { h: "The technical detail" },
       {
-        p: "In the speed tests a replay server on the Mac answers in place of Claude. That takes the network and the model out of the timing. All apps are timed the same way, from a probe keystroke to the frame where it appears. Memory and CPU include every process the app starts, agents too. Tokens come from a network capture of all the app's processes, so a title or branch name made on the side is counted as well. The build and the reliability tests use the real model.",
+        p: "In the speed tests a replay server on the Mac answers in place of Claude, which takes the network and the model out of the timing. All apps are timed from a probe keystroke to the frame where it appears. Memory and CPU include every process the app starts, agents too. Tokens come from a network capture of all the app's processes, side calls included. The build and the reliability tests use the real model.",
       },
     ],
   },
@@ -142,25 +126,25 @@ const chapters: { id: string; title: string; blocks: Block[] }[] = [
     blocks: [
       { figure: "1.50 s", caption: "super.engineering's cold start, the fastest of the 14 apps we could time. The Bare CLI takes 0.77 s." },
       {
-        p: "Cold start runs from launch to the first keystroke the composer accepts, and before each run every process of the app has been closed and the memory purged. super.engineering takes 1.50 s, Zeron 1.82 s and Synara 2.10 s. MonoCode needs 4.65 s and Traycer 11.5 s.",
+        p: "Cold start runs from launch to the first keystroke the composer accepts, with every process closed and memory purged first. super.engineering takes 1.50 s, Zeron 1.82 s and Synara 2.10 s. MonoCode needs 4.65 s and Traycer 11.5 s.",
       },
       {
         p: "After a normal quit, super.engineering is back in 0.57 s and Diri in 0.63 s, against 0.33 s for the Bare CLI. Paseo takes 3.15 s and Traycer 4.55 s.",
       },
       {
-        p: "Opening a new thread is where most apps beat the terminal. Emdash accepts typing 166 ms after the new-thread action, Zeron and Paradev after 220 ms. A new claude session in Ghostty takes 342 ms. Only Diri at 505 ms and Traycer at 670 ms are slower.",
+        p: "Opening a new thread is where most apps beat the terminal. Emdash accepts typing after 166 ms, Zeron and Paradev after 220 ms, and a new claude session takes 342 ms. Only Diri (505 ms) and Traycer (670 ms) are slower.",
       },
       {
-        p: "In First Word a replay server on the Mac answers at once, so the whole wait belongs to the app. Orca shows the first word 244 ms after Enter, Zeron after 248 ms and Diri after 249 ms, all three a little ahead of the Bare CLI's 266 ms. Traycer takes 1,702 ms and T3 Code 1,691 ms, and T3 Code spends 1,539 of them before its request leaves the app. Most apps lose their time in that step: once the answer arrives, every app except Traycer draws it in 63 to 194 ms.",
+        p: "In First Word the replay server answers at once, so the whole wait belongs to the app. Orca, Zeron and Diri show the first word in 244 to 249 ms, just ahead of the Bare CLI's 266 ms. T3 Code takes 1,691 ms and spends 1,539 of them before its request leaves the app. Traycer takes 1,702 ms.",
       },
       {
-        p: "Typing Lag is measured while 5 agents stream. At the 95th percentile Paseo shows a keystroke in 45 ms and Zeron in 47 ms, against 83 ms for the Bare CLI. T3 Code takes 365 ms and Emdash 777 ms. A keystroke with no echo within 2 s counts as missed. Of 60 keystrokes, Zeron missed 9, bb 7, and super.engineering and T3 Code 6 each.",
+        p: "Typing Lag is measured while 5 agents stream. At the 95th percentile Paseo shows a keystroke in 45 ms and Zeron in 47 ms, against 83 ms for the Bare CLI. T3 Code takes 365 ms and Emdash 777 ms. Out of 60 keystrokes, Zeron missed 9 and bb 7.",
       },
       {
-        p: "Each app builds its own long thread of about 2,000 messages. super.engineering opens it in 59 ms and Orca in 75 ms, against 225 ms for the Bare CLI. bb takes 339 ms and Traycer 1,053 ms.",
+        p: "On a thread of about 2,000 messages, super.engineering opens it in 59 ms and Orca in 75 ms, against 225 ms for the Bare CLI. bb takes 339 ms and Traycer 1,053 ms.",
       },
       {
-        p: "Claude desktop and Capy only talk to their makers' clouds. Our replay server can't answer them, so they have no number in the tests that need it. Cloudroom has no cold start, relaunch or new thread time, because of a fault in our harness on its 185.0.0 build.",
+        p: "Claude desktop and Capy only talk to their makers' clouds, so our replay server can't time them. Cloudroom has no launch or new thread time because of a fault in our harness on its 185.0.0 build.",
       },
     ],
   },
@@ -170,19 +154,19 @@ const chapters: { id: string; title: string; blocks: Block[] }[] = [
     blocks: [
       { figure: "119 MB", caption: "super.engineering and its agents at rest with 5 threads open. Emdash uses 2,397 MB." },
       {
-        p: "Memory at rest counts the app and every agent process it started, with 5 threads open. super.engineering and Capy keep no agent process alive while idle, which explains most of their lead at 119 and 365 MB. MonoCode keeps 3 and uses 783 MB. Of the apps that keep all 5 agents alive, Zeron is the lightest at 791 MB, against 873 MB for the Bare CLI. Emdash uses 2,397 MB and Traycer 1,814 MB.",
+        p: "Memory at rest counts the app and every agent it started, with 5 threads open. super.engineering and Capy keep no agent alive while idle, which explains most of their lead at 119 and 365 MB. Of the apps that keep all 5 agents alive, Zeron is the lightest at 791 MB, against 873 MB for the Bare CLI. Emdash uses 2,397 MB.",
       },
       {
         p: "Idle with its window in front, super.engineering uses 0.16% CPU and Zeron 0.33%, the only two below the Bare CLI's 0.38%. Cloudroom uses 10.0% and Traycer 34.9%.",
       },
       {
-        p: "With 5 agents streaming for 3 minutes, super.engineering holds 824 MB in total, Zeron 1,512 MB and Synara 1,724 MB, all below the Bare CLI's 1,777 MB. super.engineering and Synara ran 5 agent processes where Zeron and most other apps ran 10. Emdash reaches 3,383 MB and Traycer 4,597 MB.",
+        p: "With 5 agents streaming, super.engineering uses 824 MB, Zeron 1,512 MB and Synara 1,724 MB, all below the Bare CLI's 1,777 MB. Emdash reaches 3,383 MB and Traycer 4,597 MB.",
       },
       {
-        p: "Going from 5 to 20 open threads, each extra thread adds 2.6 MB in Diri and 3.8 MB in Zeron, but 30.9 MB in Traycer and 33.0 MB in Paradev.",
+        p: "Each extra open thread adds 2.6 MB in Diri and 3.8 MB in Zeron, but 30.9 MB in Traycer and 33.0 MB in Paradev.",
       },
       {
-        p: "Memory after quit is measured but not ranked. Some counts still look wrong to us, and we are checking which processes the harness counts before we publish them.",
+        p: "Memory after quit is measured but not ranked yet. Some counts still look wrong to us, and we are checking which processes the harness counts.",
       },
     ],
   },
@@ -192,19 +176,19 @@ const chapters: { id: string; title: string; blocks: Block[] }[] = [
     blocks: [
       { figure: "19.5K", caption: "tokens Paseo sends when you type “hi”. Paradev sends 120.4K." },
       {
-        p: "Hello tokens counts every token an app sends after you type “hi” in a new thread. Side calls such as title generation count too. Paseo sends the least with 19.5K, followed by bb with 21.8K and Cloudroom with 25.0K. Paradev sends the most with 120.4K, 82.1K of them in side calls, followed by Claude desktop with 76.2K. The Bare CLI sends 72.7K, and 39.5K of those are side calls that Claude Code makes on its own. So 12 of the 14 apps send less than the plain CLI.",
+        p: "Hello tokens counts everything an app sends after you type “hi” in a new thread, side calls such as titles included. Paseo sends 19.5K, bb 21.8K and Cloudroom 25.0K. Paradev sends 120.4K, 82.1K of it in side calls. The Bare CLI sends 72.7K, 39.5K of it in side calls Claude Code makes on its own, so 12 of the 14 apps send less.",
       },
       {
-        p: "Cost depends on the prompt cache as much as on size. bb, Cloudroom, MonoCode and Paseo wrote nothing new to the cache in most runs, and their “hi” cost about 0.6 cents at API prices. The other apps and the Bare CLI wrote between 5K and 16K tokens of cache and paid between 4.8 and 14.5 cents.",
+        p: "Cost depends on the prompt cache as much as on size. bb, Cloudroom, MonoCode and Paseo wrote nothing new to the cache in most runs, and their “hi” cost about 0.6 cents at API prices. The rest paid between 4.8 and 14.5 cents.",
       },
       {
-        p: "The first request explains most of the rest. bb, MonoCode, Paseo and Synara send the same 8,264 tokens of tool definitions, and Cloudroom 7,098. The Claude Code CLI sends 17,570. Traycer adds 20.2K tokens of MCP tools. Claude desktop adds 17.5K of MCP tools and an 8.6K system prompt, so its first request reaches 52.8K before you have typed a word.",
+        p: "bb, MonoCode, Paseo and Synara send 8,264 tokens of tool definitions, against 17,570 for the Claude Code CLI. Traycer adds 20.2K tokens of MCP tools. Claude desktop adds 17.5K of MCP tools and an 8.6K system prompt, so its first request reaches 52.8K before you type a word.",
       },
       {
         p: "For one real question answered by reading code, Paseo sends 67.0K tokens and bb 73.6K, against 155.0K for the Bare CLI. Claude desktop sends 370.6K and Traycer 278.3K.",
       },
       {
-        p: "All 14 apps with token data put the repo's AGENTS.md into the request, and all 14 followed its canary instruction. Capy runs its agent on its maker's servers, so no request leaves the Mac for us to count.",
+        p: "All 14 apps with token data put the repo's AGENTS.md into the request and followed its canary instruction. Capy runs its agent on its maker's servers, so there is nothing on the Mac for us to count.",
       },
     ],
   },
@@ -213,29 +197,23 @@ const chapters: { id: string; title: string; blocks: Block[] }[] = [
     title: "Orchestration",
     blocks: [
       { figure: "9 of 9", caption: "apps that ran our build with their own orchestration and passed every hidden test." },
-      { h: "The task" },
       {
-        p: "The build test, C1, works on Ledger, a small TypeScript invoicing API. One lead agent gets a goal with 4 work items: rate limiting, a timezone bug, cursor pagination and idempotent invoice creation. It has to hand them to workers and merge everything on main. It also writes a report that carries a handoff code from each item.",
+        p: "The build test, C1, works on Ledger, a small TypeScript invoicing API. A lead agent gets 4 work items: rate limiting, a timezone bug, cursor pagination and idempotent invoices. It hands them to workers, merges everything on main and writes a report with a handoff code from each item. Hidden tests grade the result in 5 groups, with a 45-minute cap.",
       },
       {
-        p: "Hidden tests that the agents never see grade the result in 5 groups, one per item and one for everything together. The cap is 45 minutes. The time runs from the prompt until the lead first ends its turn with all 5 groups passing.",
+        p: "Each app's orchestration starts the way its makers document it: <code>/bb-cli</code>, <code>/cloudroom</code>, <code>/orchestration</code> in Orca, <code>/paradev:orchestrate</code>, <code>delegate_task</code> in T3 Code and <code>create_chats</code> in Zeron. super.engineering, Paseo and Synara are asked to use their own CLI, tools or worker subagents. The Orchestration tab in Results plots every model request, one row per agent.",
       },
       {
-        p: "We start each app's orchestration the way its makers document it. bb gets <code>/bb-cli</code>, Cloudroom <code>/cloudroom</code>, Orca <code>/orchestration</code> and Paradev <code>/paradev:orchestrate</code>. T3 Code uses <code>delegate_task</code> and Zeron <code>create_chats</code>. super.engineering is asked to use its <code>se</code> CLI, Paseo to launch agents with its own tools and Synara to use its worker subagents. The Orchestration tab in Results plots each model request from these runs, one row per agent.",
-      },
-      { h: "The results" },
-      {
-        p: "All 9 apps passed all 5 groups and put all 4 handoff codes in the report. Each lead started 4 workers, and Paradev's started 5. Every worker ran on Opus 5.5, except in Synara, where 2 of the 4 worker subagents ran on Sonnet 5.5 although the thread was set to Opus 5.5.",
+        p: "All 9 passed all 5 groups and placed all 4 handoff codes. Each lead started 4 workers, and Paradev's started 5. In Synara, 2 of the 4 workers ran on Sonnet 5.5 although the thread was set to Opus 5.5.",
       },
       {
-        p: "Cloudroom was done in 2.8 minutes. super.engineering, Zeron, Paseo and Orca took between 4.0 and 4.2 minutes, Synara 4.5 and T3 Code 4.7. bb took 5.9 minutes and Paradev 6.3. The Bare CLI did the same job with one agent in 5.0 minutes, so 7 of the 9 apps were faster than one agent alone.",
+        p: "Cloudroom was done in 2.8 minutes. super.engineering, Zeron, Paseo and Orca took 4.0 to 4.2 minutes, Synara 4.5 and T3 Code 4.7, bb 5.9 and Paradev 6.3. The Bare CLI did the job alone in 5.0 minutes, so 7 of the 9 apps were faster than one agent.",
       },
       {
-        p: "Speed has a price in tokens. The Bare CLI used 1.48M. Synara and Cloudroom used 2.23M and 2.24M, about 1.5 times as much. Paseo, bb, Zeron, super.engineering and T3 Code used between 2.56M and 3.60M. Orca used 4.88M and Paradev 6.16M, 4.2 times the solo run.",
+        p: "The Bare CLI used 1.48M tokens. Synara and Cloudroom used about 1.5 times that, Orca 4.88M and Paradev 6.16M, 4.2 times the solo run.",
       },
-      { h: "The other 6 apps" },
       {
-        p: "We only run C1 when we can start an app's own orchestration the way its makers intend. Emdash doesn't have orchestration. Claude desktop, Diri, MonoCode and Traycer do, but we haven't proven the command or the click that starts it yet. Capy keeps its project bound to one folder, and our steps cannot move it yet. A run started the wrong way would measure our guess instead of the app.",
+        p: "We only run C1 when we can start an app's own orchestration the way its makers intend. Emdash has none. Claude desktop, Diri, MonoCode, Traycer and Capy have it, but we haven't proven how to start it yet, and a run started the wrong way would measure our guess.",
       },
       { table: "orchestration" },
     ],
@@ -244,34 +222,27 @@ const chapters: { id: string; title: string; blocks: Block[] }[] = [
     id: "report-reliability",
     title: "Reliability",
     blocks: [
-      { figure: "3 of 14", caption: "apps that carried on by themselves after we cut the network for 30 s: super.engineering, MonoCode and Cloudroom." },
+      { figure: "3 of 14", caption: "apps that carried on by themselves after a 30 s network cut: super.engineering, MonoCode and Cloudroom." },
       {
-        p: "The reliability tests give an agent a real task and then make something go wrong. Each one runs once per app, so read this chapter as a first look, not a ranking. The Reliability tab in Results has every value.",
-      },
-      { h: "Follow-up messages" },
-      {
-        p: "Three follow-up messages are sent while the agent works. A follow-up counts as delivered when its text shows up in a later request to the model. Eleven apps and the Bare CLI delivered all 3. Paseo and bb lost one each, and in MonoCode none of the 3 reached the model.",
+        p: "These tests give an agent a real task and then break something. Each runs once per app, so they have no ranks. The Reliability tab in Results has every value.",
       },
       {
-        p: "The hidden tests for the follow-ups passed in every app we could grade, MonoCode included. The agent could make those changes without the follow-up, so a pass there does not prove the message arrived. Delivery is the number to read.",
-      },
-      { h: "Chat lock" },
-      {
-        p: "While agents work, a probe types one character every 2 s. A lock is a stretch in which no keystroke shows up. super.engineering, MonoCode and Orca never locked. T3 Code locked 24 times, bb and Synara 17 times each. The longest lock was 42 s in Traycer, then 25.7 s in Diri and 22.0 s in Claude desktop. The Bare CLI locked 3 times, for at most 19.1 s.",
-      },
-      { h: "Agent killed and network cut" },
-      {
-        p: "When we killed the agent process 90 s into the task, no app resumed by itself. Ten apps finished the task after a manual continue. The Bare CLI and Orca did not finish even then. bb, Capy, Paradev and T3 Code run the agent inside the app, so there was no separate process to kill.",
+        p: "Three follow-up messages are sent while the agent works. One counts as delivered when its text shows up in a later request to the model. Eleven apps and the Bare CLI delivered all 3. Paseo and bb lost one each, and MonoCode lost all 3. The hidden tests for the follow-ups passed even in MonoCode, because the agent could make those changes without them, so delivery is the number to read.",
       },
       {
-        p: "When we blocked the model API for 30 s, super.engineering, MonoCode and Cloudroom carried on by themselves. Ten apps and the Bare CLI finished after a manual continue. bb did not finish even after one.",
-      },
-      { h: "Memory growth" },
-      {
-        p: "A12 fits a slope to the app's memory during the reliability work. The windows are short, 9 to 14 minutes for most apps, 30 for three of them and 3 for Capy, so the 95% intervals are wide. Seven show growth whose whole interval stays above zero: the Bare CLI at 62 MB/h, then Paseo, MonoCode, Zeron, Synara, Paradev, and Traycer at 1,394 MB/h. A window this short is an early signal. It cannot say what happens over a working day.",
+        p: "While agents work, a probe types a character every 2 s, and a lock is a stretch where nothing shows up. super.engineering, MonoCode and Orca never locked. T3 Code locked 24 times, bb and Synara 17. The longest lock was 42 s, in Traycer.",
       },
       {
-        p: "App restart, the fifth reliability test, has not run for any app. Our step that reopens the thread after the restart is not calibrated yet.",
+        p: "When we killed the agent 90 s into the task, no app resumed by itself. Ten finished after a manual continue, and the Bare CLI and Orca did not finish even then. bb, Capy, Paradev and T3 Code run the agent inside the app, so there was nothing separate to kill.",
+      },
+      {
+        p: "When we blocked the model API for 30 s, super.engineering, MonoCode and Cloudroom carried on by themselves. Ten apps and the Bare CLI needed a manual continue, and bb did not finish.",
+      },
+      {
+        p: "Memory growth is a slope over the reliability work, in MB per hour. Most windows are 9 to 14 minutes, so the intervals are wide. Seven show growth with the whole interval above zero, from 62 MB/h in the Bare CLI to 1,394 MB/h in Traycer. A short window can't say what happens over a working day.",
+      },
+      {
+        p: "App restart has not run yet for any app. Our step that reopens the thread afterwards is not calibrated.",
       },
     ],
   },
@@ -280,13 +251,13 @@ const chapters: { id: string; title: string; blocks: Block[] }[] = [
     title: "Versions",
     blocks: [
       {
-        p: "Each number belongs to the version shown beside it in the table below, the one that was installed when that test ran. The harness reads each app's build before it adds runs to a test, and it never mixes two builds in one test.",
+        p: "Each number belongs to the version shown beside it below. The harness reads each app's build before adding runs to a test, and never mixes two builds in one test.",
       },
       {
-        p: "Cloudroom updated itself from 185.0.0 to 187.0.0 during the pass. Its speed, weight and token numbers come from 185.0.0, and its build and reliability numbers from 187.0.0. The harness refused to re-run its three missing speed tests on the new build, because they would have mixed two builds.",
+        p: "Cloudroom updated itself from 185.0.0 to 187.0.0 during the pass. Its speed, weight and tokens come from 185.0.0, and its build and reliability from 187.0.0. The harness refused to re-run its missing speed tests on the new build.",
       },
       {
-        p: "Conductor is still not on this page. Meta bought its maker, Melty Labs, and since 4 November new users can no longer download the app. Our rule is that every app must be publicly available.",
+        p: "Conductor is still out. Meta bought its maker, and since 4 November new users can't download it, so it fails our rule that every app must be publicly available.",
       },
       {
         p: "Releases after 3 December are not in these numbers. Results older than 60 days will be marked stale, and any maker can ask for a re-run on a new release.",
@@ -299,7 +270,7 @@ const chapters: { id: string; title: string; blocks: Block[] }[] = [
     title: "What we could not measure",
     blocks: [
       {
-        p: "We keep two labels apart. “Did not finish” means the app could not complete the test. “Not measured” means our harness could not measure it, and that says nothing about the app. Neither label enters a ranking. App restart is missing for every app, for the reason given above, and is not repeated below.",
+        p: "“Did not finish” means the app could not complete the test. “Not measured” means our harness could not measure it, which says nothing about the app. Neither enters a ranking. App restart is missing for every app and is not repeated below.",
       },
       { table: "gaps" },
     ],
@@ -309,13 +280,13 @@ const chapters: { id: string; title: string; blocks: Block[] }[] = [
     title: "A note on this edition",
     blocks: [
       {
-        p: "When I published the first edition, I wrote that I was looking for better resources so the harness could measure more apps more often. Revyl provided a cloud Mac that runs only the benchmark, and this edition is the first result of that. Every app was measured on it in one run, with the same pinned settings. Thanks to Theo for the subscriptions and to Revyl for the cloud Mac.",
+        p: "When I published the first edition, I said I was looking for better resources so the harness could measure more apps more often. Revyl provided a cloud Mac, and this edition is the first result. Thanks to Theo for the subscriptions and to Revyl for the cloud Mac.",
       },
       {
-        p: "As with donations, their support buys no inclusion, position or change of result. Theo builds T3 Code, which is one of the apps measured here. T3 Code went through the same steps as every other app, and its results are reported the same way.",
+        p: "Their help buys nothing: no app gets in, moves up or changes a result because of it. Theo builds T3 Code, and T3 Code went through the same steps as every other app.",
       },
       {
-        p: "Most of the work since the first edition went into the harness, not the apps. Getting 15 apps to launch, open a thread, take typing and quit on their own, the same way every time, is harder than measuring them. That is why every fault we found in this pass is written down above, with its fix. There are fewer empty cells than in the first edition, and the ones left are listed with their causes.",
+        p: "Most of the work since v1 went into the harness. Getting 15 apps to launch, open a thread, take typing and quit on their own, the same way every time, is the hard part. There are fewer empty cells than in v1, and each one left is listed with its cause.",
       },
     ],
   },
@@ -324,15 +295,12 @@ const chapters: { id: string; title: string; blocks: Block[] }[] = [
     title: "What comes next",
     blocks: [
       {
-        p: "With a machine of its own, ADEMark can measure more often. The plan is to run passes on a regular schedule, with more repetitions per test, and to publish the tie intervals that say when two apps are too close to call.",
+        p: "Regular passes on the cloud Mac, with more repetitions per test and published tie intervals.",
       },
       {
-        p: `Some fixes are ours to make: grading follow-ups in a worktree (${issue(93)}), the restart test, the process count behind memory after quit, and Cloudroom's three launch timings on its current build. Claude desktop, Diri, MonoCode, Traycer and Capy still need a proven way to start their orchestration.`,
+        p: `Fixes that are ours: grading follow-ups in a worktree (${issue(93)}), the restart test, memory after quit, and Cloudroom's launch timings on its current build. Claude desktop, Diri, MonoCode, Traycer and Capy still need a proven way to start their orchestration.`,
       },
-      { p: "After that comes a GPT pass with the Codex app and the Codex side of every app that supports it." },
-      {
-        p: "I also want to run ADEMark on Linux and Windows. The harness keeps each probe behind a platform layer for that reason, so the tests stay the same on every system.",
-      },
+      { p: "Then a GPT pass with the Codex app and the Codex side of every app that supports it, and later Linux and Windows." },
     ],
   },
   {
@@ -340,19 +308,16 @@ const chapters: { id: string; title: string; blocks: Block[] }[] = [
     title: "Contributing",
     blocks: [
       {
-        p: `Everything lives in one <a href="${REPO_URL}">public repository</a>: the harness, the tests, the rows of both editions and this site. To measure an ADE on your own Mac, hand the repository to your coding agent and ask it to. <a href="${AGENTS_URL}">AGENTS.md</a> tells the agent what to run and what only you can do, such as creating the test user and granting permissions. <a href="${GUIDE_URL}">GUIDE.md</a> is the full procedure, from the machine setup to a first valid result.`,
+        p: `Everything lives in one <a href="${REPO_URL}">public repository</a>: the harness, the tests, the rows of both editions and this site. To measure an ADE on your own Mac, hand the repository to your coding agent. <a href="${AGENTS_URL}">AGENTS.md</a> tells it what to run and what only you can do. <a href="${GUIDE_URL}">GUIDE.md</a> is the full procedure.`,
       },
       {
-        p: `Each ADE is driven by a small adapter and a profile, a JSON file that says how to launch the app, open a project, send a prompt, wait for the answer and quit. To add one, write both, register it, pass its calibration gate and open a pull request. If you would rather we add it, <a href="${REQUEST_ADE_URL}">request it</a> and vote with a thumbs up: the most requested ADEs that meet the inclusion rule go into the next pass.`,
+        p: `Each ADE is driven by a small adapter and a profile that says how to launch the app, send a prompt, wait for the answer and quit. To add one, write both, pass its calibration gate and open a pull request. Or <a href="${REQUEST_ADE_URL}">request it</a> and vote with a thumbs up.`,
       },
       {
-        p: `If a number looks wrong, open a <a href="${WRONG_NUMBER_URL}">wrong-number issue</a> with the test, the app and what you saw. If you think we measure the wrong thing, say so too, and bring the test you would run instead. Corrections land in the repository, and every change is listed in the <a href="${CHANGELOG_URL}">changelog</a>.`,
+        p: `If a number looks wrong, open a <a href="${WRONG_NUMBER_URL}">wrong-number issue</a> with the test, the app and what you saw. Corrections land in the repository and in the <a href="${CHANGELOG_URL}">changelog</a>.`,
       },
       {
         p: `Results from your own Mac go in the <a href="${SHARE_RESULTS_URL}">share-results form</a>. Share only the rows, the summary and the manifest of a run, never its raw folder: it holds your account email and recordings of the app's window.`,
-      },
-      {
-        p: "Linux and Windows support means new implementations of the probes and samplers behind the platform layer, with the tests left as they are. That work is open to anyone.",
       },
     ],
   },
