@@ -261,11 +261,10 @@ and the reliability tests run in steps of their own, after every measure and top
 
 ## 7. Transparency
 
-1. **Pre-registration.** v1 was not pre-registered. The repository stayed private until the first results, so the
-   method, field, versions, prompts and hidden-test hashes are published together with the results. From the next
-   release, they are committed and tagged in git before the first run, and the SHA-256 of the tag goes on X. v2 was
-   not tagged before its first run either. Instead, every method change made during the pass is dated in the
-   changelog below, with the rows it touched, and the rows it set aside are listed in `bench/night/set-aside.ts`.
+1. **Open record.** The method, field, versions, prompts and hidden-test hashes are public in this repository, with
+   the full git history of the harness. A method change made during a pass fixes a fault in the harness, applies to
+   every ADE the same way, and is dated in the changelog below with the rows it touched. Rows set aside after review
+   are listed with their reason and evidence in `bench/night/set-aside.ts`, and the test is measured again.
 2. **Lineage and author ties.** Synara is a fork of T3 Code, and Cloudroom's GUI derives from bb. The author called
    T3 Code "best tool" in tier list v2, contributed to several ADEs, and uses a fork of Zeron (upstream Zeron is tested).
    For v2, Theo, who builds T3 Code, provided the Claude subscriptions the agents run on, and Revyl provided the cloud

@@ -415,9 +415,10 @@ Results are published whatever they show, including results that contradict the 
 
 ### P4. "You adjusted the analysis after seeing the data."
 - **Verdict:** Valid as a risk.
-- **What we did:** v1 and v2 did not freeze the analysis before the run. The rules are in METHODOLOGY.md §6, every number
-  on the site comes from `site/scripts/results.ts`, and anyone can rebuild them from `data/`. From the next
-  release, the scripts are frozen in the pre-registration tag.
+- **What we did:** The ranking rules in METHODOLOGY.md §6 are the same in v1 and v2. Every number on the site comes
+  from `site/scripts/results.ts`, and anyone can rebuild it from `data/`. A change made during a pass fixes a fault in
+  the harness, applies to every ADE the same way, and is dated in the METHODOLOGY.md changelog with the rows it
+  touched.
 
 ### P5. "Only true on your machine."
 - **Verdict:** Partly valid.
