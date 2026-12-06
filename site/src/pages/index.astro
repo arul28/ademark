@@ -1,10 +1,11 @@
 ---
 import "../styles/global.css";
-// The hero's title and text are Host Grotesk, and the title waits for it, so it is the one font worth preloading.
+// The hero's title and text are Host Grotesk, so it is the one font worth preloading.
 import heroFont from "@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2?url";
 import Nav from "../components/Nav.astro";
 import Hero from "../components/Hero.astro";
 import HeroUnfold from "../components/HeroUnfold.astro";
+import HeroApple from "../components/HeroApple.astro";
 import Results from "../components/Results.astro";
 import Compare from "../components/Compare.astro";
 import Report from "../components/Report.astro";
@@ -16,10 +17,10 @@ import { X_HANDLE } from "../data/links";
 
 const url = "https://ademark.dev/";
 const title = "ADEMark: ADEs, measured. The open ADE benchmark";
-const description = "First results of the open ADE benchmark. The apps you run coding agents in, tested side by side for launch speed, memory, tokens and orchestration.";
-// A new file name for the results card, so X and other crawlers do not reuse the cached teaser card.
-const image = `${url}og-results.png`;
-const imageAlt = "ADEMark. Every ADE, measured. Test by test on one Mac, so you can pick the one that fits how you work. First results, 12 November 2026.";
+const description = "Second edition of the open ADE benchmark. The apps you run coding agents in, tested side by side for launch speed, memory, tokens, orchestration and reliability.";
+// A new file name for each edition's card, so X and other crawlers do not reuse a cached card.
+const image = `${url}og-v2.png`;
+const imageAlt = "ADEMark. Every ADE, measured. Test by test on one Mac, so you can pick the one that fits how you work. Second edition, 6 December 2026.";
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -86,12 +87,13 @@ const structuredData = {
     <main>
       {import.meta.env.DEV ? (
         <>
-          <div data-hero-option="poster"><Hero /></div>
+          <div data-hero-option="poster" hidden><Hero /></div>
           <div data-hero-option="unfold" hidden><HeroUnfold /></div>
+          <div data-hero-option="apple-product"><HeroApple variant="product" /></div>
           <script is:inline set:html={`const o = new URLSearchParams(location.search).get("hero"); if (o) document.querySelectorAll("[data-hero-option]").forEach((d) => (d.hidden = d.dataset.heroOption !== o));`} />
         </>
       ) : (
-        <Hero />
+        <HeroApple variant="product" />
       )}
       <Results />
       <Compare />

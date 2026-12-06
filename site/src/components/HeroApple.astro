@@ -1,0 +1,343 @@
+---
+// Apple-style heroes, three ways, one file. Type is the site's own Host Grotesk, as in the nav and every section.
+// "product": centred headline, sentence, a pill and a "›" link, then the product shot cut by the fold: the orb.
+// "chooser": centred headline over a strip of the apps tested, mark over name, the way apple.com lists its Macs.
+// "keynote": a black stage edge to edge, one very large line, the pink only on the full stop, the orb below.
+import Mark from "./Mark.astro";
+import { REQUEST_ADE_URL } from "../data/links";
+import { ADES } from "../data/results";
+
+interface Props {
+  variant: "product" | "chooser" | "keynote";
+}
+const { variant } = Astro.props;
+const apps = [...ADES].sort((a, b) => a.name.localeCompare(b.name));
+const chevron = `<svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+---
+<section class:list={["hero", variant]} data-apple-hero={variant}>
+  {variant === "product" && <canvas class="sphere" aria-hidden="true" data-sphere data-decals={JSON.stringify(apps.map((a) => a.mark).filter(Boolean))}></canvas>}
+  <div class="wrap stack">
+    <h1 class="title">ADEs, measured<span class="stop">.</span></h1>
+    <p class="sub enter" style="--d:180ms">
+      The apps you run coding agents in, tested side by side. Pick the one that fits how you work.
+    </p>
+    <div class="ctas enter" style="--d:250ms" data-ctas>
+      <a class="pill" href="#results">See results</a>
+      <a class="more" href={REQUEST_ADE_URL}>Request an ADE <Fragment set:html={chevron} /></a>
+    </div>
+
+    {variant === "chooser" && (
+      <ul class="strip enter" style="--d:320ms" aria-label="The apps tested">
+        {apps.map((a) => (
+          <li><Mark app={a} size={36} /><span set:html={a.name.replace(".", ".<wbr>")} /></li>
+        ))}
+      </ul>
+    )}
+  </div>
+
+  {variant === "keynote" && (
+    <div class="shot enter enter--shot" style="--d:300ms" aria-hidden="true">
+      <img class="orb orb--light" src="/orb.svg" alt="" width="640" height="640" />
+      <img class="orb orb--dark" src="/orb-dark.svg" alt="" width="640" height="640" />
+    </div>
+  )}
+</section>
+
+<script>
+  import { mountOrb } from "../scripts/orb";
+
+  // The product shot is the brand orb, live: it develops from its centre on load, turns slowly, turns with the
+  // scroll, and with a mouse it can be spun by hand and keeps its momentum. The hero is one screen tall and the
+  // fold cuts the sphere, so the page asks to be scrolled. The marks of the apps tested are printed on it as stickers
+  // and pass by as it turns.
+  const hero = document.querySelector<HTMLElement>('[data-apple-hero="product"]');
+  const canvas = hero?.querySelector<HTMLCanvasElement>("[data-sphere]");
+  const ctas = hero?.querySelector<HTMLElement>("[data-ctas]");
+  if (hero && canvas && ctas) {
+    const fine = matchMedia("(pointer: fine)").matches;
+    const place = (width: number, height: number) => {
+      const top = ctas.getBoundingClientRect().bottom - hero.getBoundingClientRect().top + (width < 900 ? 40 : 64);
+      // The sphere starts just under the actions and is sized from the height left, so the fold always cuts it
+      // (about a third of its height shows), on a short laptop and on a tall screen alike.
+      const fit = (height - top) / 0.65;
+      const radius = width < 900 ? Math.max(width * 0.62, Math.min(fit, width * 1.1)) : Math.min(Math.max(fit, 300), Math.max(600, width * 0.42));
+      return { cx: width / 2, cy: top + radius, radius };
+    };
+    setTimeout(
+      () => mountOrb(canvas, hero, ctas, {
+        place,
+        drag: fine,
+        lens: false,
+        clickPing: false,
+        autoPing: false,
+        scrollSpin: 0.004,
+        decals: JSON.parse(canvas.dataset.decals ?? "[]"),
+      }),
+      260,
+    );
+  }
+</script>
+
+<style>
+  /* Load sequence, seen once a visit, done by about 1.1 s (Emil Kowalski's rules: ease-out on entry, strong
+     custom curve, short stagger, no blur, nothing from scale 0). The title rises out of its own line, the pink
+     full stop lands last, the sentence and actions follow 70 ms apart, the product shot settles in. */
+  .title {
+    animation: title-in 640ms cubic-bezier(0.23, 1, 0.32, 1) 60ms backwards;
+  }
+  @keyframes title-in {
+    from {
+      clip-path: inset(100% -0.1em -0.25em -0.1em);
+      transform: translateY(0.18em);
+    }
+    to {
+      clip-path: inset(-0.2em -0.1em -0.25em -0.1em);
+      transform: none;
+    }
+  }
+  .stop {
+    display: inline-block;
+    animation: stop-in 360ms cubic-bezier(0.23, 1, 0.32, 1) 560ms backwards;
+  }
+  @keyframes stop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.35em);
+    }
+  }
+  .enter {
+    animation: enter 560ms cubic-bezier(0.23, 1, 0.32, 1) var(--d, 0ms) backwards;
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  .enter--shot {
+    animation-name: shot-in;
+    animation-duration: 800ms;
+  }
+  @keyframes shot-in {
+    from {
+      opacity: 0;
+      transform: translateY(32px) scale(0.97);
+    }
+  }
+  /* After load the shot moves only with the scroll: it rises a little faster than the page, the way a product
+     shot does on apple.com. Nothing moves on its own. */
+  @supports (animation-timeline: scroll()) {
+    .orb {
+      animation: orb-lift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 70vh;
+    }
+    @keyframes orb-lift {
+      to {
+        transform: translateY(-14%) scale(1.04);
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .title,
+    .stop,
+    .enter,
+    .enter--shot {
+      animation: fade 300ms ease backwards;
+    }
+    .orb {
+      animation: none;
+    }
+    @keyframes fade {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+
+  .hero {
+    position: relative;
+    overflow: hidden;
+    min-height: calc(100svh - 73px);
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-sans);
+  }
+  /* Exactly one screen under the nav: the fold cuts the sphere. */
+  .hero.product {
+    height: calc(100svh - 73px);
+    min-height: 640px;
+  }
+  .sphere {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .stack {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-top: 96px;
+  }
+
+  /* Display type the Apple way: tight tracking that grows with size, short leading, weight 600. */
+  .title {
+    margin: 0;
+    font: 600 clamp(56px, 8vw, 104px) / 1.02 var(--font-sans);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .stop {
+    color: var(--color-signal);
+  }
+  .sub {
+    max-width: 38ch;
+    margin: 24px 0 0;
+    font: 500 clamp(19px, 1.9vw, 26px) / 1.3 var(--font-sans);
+    letter-spacing: -0.012em;
+    color: var(--color-text-muted);
+    text-wrap: balance;
+  }
+
+  .ctas {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    margin-top: 36px;
+  }
+  /* The pill responds on press, not on release. */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: var(--radius-mark); /* 8 px, the radius of every control on the site */
+    background: var(--color-text);
+    color: var(--color-ground);
+    font: 600 16px / 20px var(--font-sans);
+    transition:
+      transform 100ms ease-out,
+      background-color 160ms ease;
+  }
+  .pill:active {
+    transform: scale(0.97);
+  }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 500 16px / 20px var(--font-sans);
+    letter-spacing: -0.01em;
+    color: var(--color-text);
+  }
+  .more :global(svg) {
+    transition: transform 160ms ease-out;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pill:hover {
+      background: var(--color-primary-hover);
+    }
+    .more:hover :global(svg) {
+      transform: translateX(2px);
+    }
+  }
+
+  /* The product shot: large, centred, cut by the fold so the page invites the scroll. */
+  .shot {
+    position: relative;
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    margin-top: 56px;
+    min-height: 300px;
+  }
+  .orb {
+    position: absolute;
+    top: 0;
+    width: min(760px, 86vw);
+    height: auto;
+  }
+  .orb--dark {
+    display: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    .orb--light {
+      display: none;
+    }
+    .orb--dark {
+      display: block;
+    }
+  }
+
+  /* Chooser: mark over name, evenly spread, like the strip of Macs on apple.com/mac. */
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(15, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    max-width: 1120px;
+    margin: 96px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .strip li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    font: 500 12px / 16px var(--font-sans);
+    letter-spacing: 0;
+    color: var(--color-text);
+    text-align: center;
+  }
+  .strip :global(.mark) {
+    width: 36px;
+    height: 36px;
+    opacity: 0.85;
+  }
+  .strip {
+    margin-bottom: 64px;
+  }
+  .hero.chooser {
+    justify-content: center;
+  }
+  .hero.chooser .stack {
+    padding-top: 0;
+  }
+
+  /* Keynote: one black stage, whatever the system theme, and white type on it. */
+  .hero.keynote {
+    background: #000;
+    color: #f5f5f7;
+    --color-text: #f5f5f7;
+    --color-text-muted: #86868b;
+    --color-ground: #000;
+    --color-primary-hover: #d2d2d7;
+    --mark-filter: brightness(0) invert(1);
+  }
+  .hero.keynote .title {
+    font-size: clamp(64px, 10.5vw, 148px);
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+  }
+  .hero.keynote .orb--light {
+    display: none;
+  }
+  .hero.keynote .orb--dark {
+    display: block;
+  }
+
+  @media (max-width: 900px) {
+    .stack {
+      padding-top: 64px;
+    }
+    .strip {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      row-gap: 28px;
+      margin-top: 56px;
+    }
+  }
+</style>
