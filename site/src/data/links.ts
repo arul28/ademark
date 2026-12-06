@@ -12,3 +12,5 @@ export const CHANGELOG_URL = `${REPO_URL}/blob/main/CHANGELOG.md`;
 export const DATA_URL = `${REPO_URL}/tree/main/data`;
 // The footer shows the donate button only while this is set.
 export const KOFI_URL = "https://ko-fi.com/zqkra";
+export const METHOD_URL = `${REPO_URL}/blob/main/METHODOLOGY.md`;
+export const issueUrl = (n: number) => `${REPO_URL}/issues/${n}`;

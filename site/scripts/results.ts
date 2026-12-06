@@ -1,9 +1,9 @@
 // Writes src/data/results.json, the only source of numbers on the site.
 //
-// Inputs (both are in the repository, in data/v1, redacted by bench/export/export.ts):
+// Inputs (both are in the repository, in data/v2, redacted by bench/export/export.ts):
 // 1. The medians of the night, one file per run, made with the harness's merge rule
-//    (bench/control/topup.ts mergeAttempts): ADEMARK_SUMMARY, default data/v1/summary.json.
-// 2. The raw rows of the token blocks: ADEMARK_RESULTS, default data/v1/runs.
+//    (bench/control/topup.ts mergeAttempts): ADEMARK_SUMMARY, default data/v2/summary.json.
+// 2. The raw rows of the token blocks: ADEMARK_RESULTS, default data/v2/runs.
 //    B1 and B3 totals are summed per repetition from these rows, never from the medians of their parts.
 //
 // Run: bun scripts/results.ts
@@ -11,11 +11,11 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const SUMMARY = process.env.ADEMARK_SUMMARY ?? new URL("../../data/v1/summary.json", import.meta.url).pathname;
-const RESULTS = process.env.ADEMARK_RESULTS ?? new URL("../../data/v1/runs", import.meta.url).pathname;
+const SUMMARY = process.env.ADEMARK_SUMMARY ?? new URL("../../data/v2/summary.json", import.meta.url).pathname;
+const RESULTS = process.env.ADEMARK_RESULTS ?? new URL("../../data/v2/runs", import.meta.url).pathname;
 const OUT = new URL("../src/data/results.json", import.meta.url).pathname;
 
-type Stat = { m: number; lo: number; hi: number; n: number };
+type Stat = { m: number; lo: number; hi: number; n: number; [extra: string]: number };
 type Gap = { why: string };
 
 const summary = JSON.parse(readFileSync(SUMMARY, "utf8"));
@@ -25,6 +25,10 @@ const median = (xs: number[]) => {
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 };
 const stat = (xs: number[]): Stat => ({ m: median(xs), lo: Math.min(...xs), hi: Math.max(...xs), n: xs.length });
+
+// A12 carries its 95 % interval and window, C3 its probe count: one row each, so lo and hi say nothing.
+const EXTRA = ["ci_lo", "ci_hi", "window_min", "probes", "lost"];
+const extraOf = (t: Record<string, unknown>) => Object.fromEntries(EXTRA.filter((k) => typeof t[k] === "number").map((k) => [k, t[k]]));
 
 const PARTS = ["fresh-input", "cache-write", "cache-read", "output", "side-tokens"];
 
@@ -59,7 +63,7 @@ for (const [id, app] of Object.entries<any>(summary.apps)) {
     tests[key] =
       t.median === null || t.median === undefined
         ? { why: t.reason ?? "no valid row" }
-        : { m: t.median, lo: t.min, hi: t.max, n: t.n };
+        : { m: t.median, lo: t.min, hi: t.max, n: t.n, ...extraOf(t) };
   }
   const b1 = tokenTotals(app.folders?.tokens ?? null, "B1");
   const b3 = tokenTotals(app.folders?.tokens ?? null, "B3");
