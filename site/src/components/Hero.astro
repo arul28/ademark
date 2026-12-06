@@ -3,7 +3,6 @@
 // halftone dots and the title in one line edge to edge. The rest of the page stays plain, so the hero reads as
 // its own sheet.
 import Mark from "./Mark.astro";
-import { REQUEST_ADE_URL } from "../data/links";
 import { ADES } from "../data/results";
 
 // The apps under the sentence that names them, in alphabetical order, as the rest of the site draws their marks.
@@ -72,7 +71,6 @@ const apps = [...ADES].sort((a, b) => a.name.localeCompare(b.name));
           See results
           <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M2 7l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
         </a>
-        <a class="btn" href={REQUEST_ADE_URL}>Request an ADE</a>
       </div>
     </div>
   </div>

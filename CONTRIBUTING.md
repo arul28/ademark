@@ -1,12 +1,8 @@
 # Contributing
 
-## Request an ADE
+## Add an ADE
 
-Open an [ADE request](https://github.com/zqkra/ademark/issues/new?template=ade-request.yml). Vote on requests with a thumbs up. An ADE enters when it meets the inclusion rule in [METHODOLOGY.md](METHODOLOGY.md) section 2: a macOS desktop app, publicly downloadable, that runs coding agents on a local repository.
-
-## Add an ADE yourself
-
-Write its adapter and profile, register it, and pass its calibration gate, as [GUIDE.md](GUIDE.md) section 5 says. Then open a pull request with those files and the gate file.
+An ADE can enter when it meets the inclusion rule in [METHODOLOGY.md](METHODOLOGY.md) section 2: a macOS desktop app, publicly downloadable, that runs coding agents on a local repository. Write its adapter and profile, register it, and pass its calibration gate, as [GUIDE.md](GUIDE.md) section 5 says. Then open a pull request with those files and the gate file.
 
 ## Share results from your Mac
 
