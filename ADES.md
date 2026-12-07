@@ -821,7 +821,7 @@ Adapter `codex-app`:
 | Field | Value |
 |---|---|
 | Adapter ID | `daex` (`bench/adapters/daex.ts`) |
-| Maker, URL, license | the DAEX maintainers, https://daex.dev (formerly https://ade-app.dev), github.com/arul28/ADE, AGPL-3.0-only (LICENSE file) |
+| Maker, URL, license | the DAEX maintainers, https://daex.dev (formerly https://ade-app.dev), github.com/arul28/DAEX, AGPL-3.0-only (LICENSE file) |
 | Version | read at freeze from `CFBundleShortVersionString` and the main-binary SHA-256 of `/Applications/ADE.app` (`com.ade.desktop`, localized display name `DAEX`). Record the release channel (stable or beta) |
 | Family | EL-SDK |
 | Data to move aside | `~/.daex` (machine home: runtime database, logs, tool cache, `projects.json`; legacy `~/.ade` symlink if present) and `~/Library/Application Support/ade-desktop` (Electron userData; keeps package name for in-place upgrades). Login: `~/.daex/secrets/` and `~/.daex/account-*.json`, `~/.daex/account-vault.json.enc` (rule 12). Also per project: `<project>/.daex/` (or `.ade/` when tracked; lane worktrees in `.daex/worktrees/`). Logs in `~/Library/Logs/ade-desktop` |

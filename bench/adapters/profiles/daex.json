@@ -3,8 +3,8 @@
   "ade": "daex",
   "app": {
     "path": "/Applications/ADE.app",
-    "version": "1.2.140-beta.3",
-    "bundleSha256": "d0baf439ef456a64c10d40e8ea5abb73ebd00e0dccc134f8352b8c211f6d8ec2",
+    "version": "1.2.140",
+    "bundleSha256": "eedf52f2cb6f5efece329db7ba07ed08e2621ed7a47565b1a41291c2edc1c328",
     "processNames": [
       "ADE",
       "ADE Helper",
@@ -342,9 +342,9 @@
     "workers": "sessions"
   },
   "notes": [
-    "Submission profile for DAEX (formerly ADE, pinned to 1.2.140-beta.3). Bundle path /Applications/ADE.app, CFBundleIdentifier com.ade.desktop and launchAgent labels com.ade.runtime / com.ade.watchdog remain frozen for in-place updates; the localized display name is DAEX and the brain executable is Contents/MacOS/DAEX Brain.",
+    "Submission profile for DAEX (formerly ADE, pinned to 1.2.140 stable). Bundle path /Applications/ADE.app, CFBundleIdentifier com.ade.desktop and launchAgent labels com.ade.runtime / com.ade.watchdog remain frozen for in-place updates; the localized display name is DAEX and the brain executable is Contents/MacOS/DAEX Brain.",
     "Home folder on fresh installs is ~/.daex (legacy ~/.ade symlink is listed before ~/.daex in dataDirs so moveAside never leaves a dangling link).",
-    "A2 Relaunch is enabled: DAEX 1.2.140-beta.3 idles its brain with zero background polls and tears down idle prewarmed agent processes after Electron quits, so the quiet gate settles cleanly.",
+    "A2 Relaunch is enabled: DAEX 1.2.140 idles its brain with zero background polls and tears down idle prewarmed agent processes after Electron quits, so the quiet gate settles cleanly.",
     "C1 orchestration uses DAEX subagent chats via `daex new chat --mode chat --lane auto`, which spawn independent Claude Agent SDK worker sessions in per-lane git worktrees under `<worktree>/.daex/worktrees/` (orchestration.workers = sessions).",
     "openProject opens a new chat first (so cmd+k does not put 'Find in this chat' first), opens the project via the command palette, switches to Work (cmd+1), turns Focus off if active (so A11's long and short threads stay visible in the sidebar while A10 streams run), waits for the Opus model pill, and focuses the composer.",
     "The seed holds ~/.daex/tools so resets do not re-download the pinned Claude Code and Codex binaries during timed launches.",
